@@ -30,7 +30,7 @@ type (
 
 	// kit holds the instruments, numbered as they are added to the song
 	kit struct {
-		lead, keys, bass, kick, snare, hat, openHat, vinyl *song.Instrument
+		lead, keys, bass, kick, snare, hat, openHat *song.Instrument
 	}
 
 	// pattern wraps a song pattern with the instruments to play it with
@@ -49,7 +49,6 @@ const (
 	chKick
 	chSnare
 	chHat
-	chVinyl
 )
 
 const (
@@ -80,9 +79,6 @@ var (
 
 	// open hat, longer tail
 	openHatRecipe = recipe.New(2000).Noise(1, 0.28).Square(4100, 0.03).String()
-
-	// vinyl crackle bed, loops under the whole song
-	vinylRecipe = recipe.New(8000).Noise(1, 0.5).Noise(3000, 0.12).String()
 
 	// the loop: Dm9 G13 Cmaj9 A7, a ii-V-I-VI in C with smooth voice leading
 	loop = []chordBar{
@@ -284,7 +280,7 @@ func hook(s *song.Song, k *kit) *song.Pattern {
 	return w.p
 }
 
-// outro thins out to keys and a final held E, then lets the vinyl ring out alone
+// outro thins out to keys and a final held E, then stops
 func outro(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
 
@@ -311,16 +307,9 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 	return w.p
 }
 
-// vinyl starts the crackle bed, which loops until the outro lets it ring out
-func (w pattern) vinyl() {
-	w.p.Hit(0, chVinyl, "C-4", w.k.vinyl, song.VolOpts(0x1A)...)
-}
-
-// intro opens with keys and vinyl alone, hats joining in the last bar
+// intro opens with keys alone, drums joining in the last bar
 func intro(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
-
-	w.vinyl()
 
 	for b, cb := range loop {
 		w.keys(b, cb, 0x34, 0)
@@ -375,7 +364,7 @@ func verseC(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("midnight coffee", 8)
+	s := song.New("midnight coffee", 7)
 
 	s.Timing(speed, tempo)
 
@@ -430,13 +419,6 @@ func main() {
 			Volume: 30,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
-		}),
-		vinyl: s.Instrument(song.Instrument{
-			Name: "vinyl",
-			Recipe: vinylRecipe,
-			Loop: true,
-			Volume: 3,
-			Pan: 128,
 		}),
 	}
 	introP := intro(s, k)
