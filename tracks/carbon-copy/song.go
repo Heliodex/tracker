@@ -222,7 +222,36 @@ var (
 		{pad: [3]string{"D#3", "F#3", "A#3"}, bass: "D#2", melody: []hit{{0, "A#4"}, {4, "D#5"}, {8, "F5"}, {12, "D#5"}}},
 		{pad: [3]string{"C#3", "F-3", "G#3"}, bass: "C#2", melody: []hit{{0, "G#4"}, {6, "C#5"}, {8, "F5"}, {12, "G#4"}}},
 	}
+
+	// The break holds the verse's chords with no drums or bass, and only the lead's long notes
+	breakChords = []chord{
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "F5"}, {8, "D5"}}},
+		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2", melody: []hit{{0, "E5"}, {8, "G4"}}},
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2", melody: []hit{{0, "G5"}, {8, "B4"}}},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "A4"}, {8, "D5"}}},
+	}
+
+	// The outro lets the verse's chords fade into a last D minor, with a sparse lead
+	outroChords = []chord{
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2", melody: []hit{{0, "B4"}, {8, "G4"}}},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "A4"}}},
+		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2", melody: []hit{{0, "G4"}, {8, "E4"}}},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "D5"}}},
+	}
 )
+
+// clapRoll rolls the clap into the next section over the last four rows of bar b
+func clapRoll(p *song.Pattern, k *kit, b int) {
+	for i, r := range []int{12, 13, 14, 15} {
+		vol := 0x2C + i*8
+
+		if i == 0 {
+			vol = 0x44
+		}
+
+		p.HitBar(b, r, chClap, "C-4", k.clap, song.VolOpts(vol)...)
+	}
+}
 
 func main() {
 	s := song.New("carbon copy", "Claude Haiku 5.5", chCount)
@@ -283,7 +312,12 @@ func main() {
 	verse := play(s, k, verseChords, layers{pad: 0x2A, bass: 0x2C, drums: 0x2C, lead: 0x30})
 	chorus := play(s, k, chorusChords, layers{pad: 0x2E, bass: 0x30, drums: 0x34, lead: 0x36})
 
-	s.Play(intro, verse, chorus)
+	brk := play(s, k, breakChords, layers{pad: 0x2A, lead: 0x30})
+	clapRoll(brk, k, 3)
+
+	outro := play(s, k, outroChords, layers{pad: 0x28, bass: 0x26, lead: 0x2C})
+
+	s.Play(intro, verse, chorus, brk, chorus, outro)
 
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
