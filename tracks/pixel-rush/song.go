@@ -220,6 +220,13 @@ var (
 		{{0, "C-5"}, {4, "E-5"}, {8, "G-5"}, {12, "E-5"}},
 		{{0, "F#5"}, {4, "D-5"}, {8, "A-4"}, {14, "D-5"}},
 	}
+	// closing breakdown lead: a rising line that settles on the D chord, leaning into verse 1
+	breakLead = [][]hit{
+		{{0, "E-4"}, {4, "G-4"}, {8, "B-4"}, {12, "E-5"}},
+		{{0, "G-5"}, {6, "E-5"}, {8, "C-5"}, {12, "E-5"}},
+		{{0, "D-5"}, {4, "G-4"}, {8, "B-4"}, {12, "D-5"}},
+		{{0, "F#4"}, {4, "A-4"}, {8, "D-5"}, {12, "F#5"}},
+	}
 	// outro lead, reusing the verse phrase then a final E
 	outroLead = [][]hit{
 		{{0, "B-4"}, {6, "G-4"}, {8, "A-4"}, {12, "B-4"}},
@@ -630,6 +637,51 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 	return w.p
 }
 
+// breakdownOpen follows the big chorus: it cuts the harmony that rings on from the chorus, then thins to the arp and a half-time bass
+func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	w.crash(0, 0x2C)
+
+	// the chorus harmony is not played here, so a note off on its first row cuts the ringing chord
+	w.p.Hit(0, chHarm, "###", nil)
+
+	for b, cb := range verseChords {
+		w.arp(b, cb, 2, 0x2C)
+		w.play(chLead, b, verse1Lead[b], k.mellow, 0x34)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x34)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x30)...)
+	}
+
+	return w.p
+}
+
+// breakdownClose leads back into verse 1: the arp swells, the bass returns, hats come back and a snare pickup rolls into the verse
+func breakdownClose(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	for b, cb := range verseChords {
+		w.arp(b, cb, 2, 0x28+b*8)
+		w.play(chLead, b, breakLead[b], k.mellow, 0x30+b*4)
+
+		if b < 2 {
+			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x30)...)
+		} else {
+			w.bass(b, cb, verseBass(cb), 0x3C)
+			w.hats(b, 2, 0x20, 0x28)
+		}
+	}
+
+	w.p.Hit(song.At(3, 0), chKick, "C-2", k.kick)
+	w.p.Hit(song.At(3, 8), chKick, "C-2", k.kick)
+
+	for i, r := range []int{8, 10, 12, 13, 14, 15} {
+		w.p.Hit(song.At(3, r), chSnare, "C-4", k.snare, song.VolOpts(0x24+i*4)...)
+	}
+
+	return w.p
+}
+
 func main() {
 	s := song.New("pixel rush", "MiMo V2.6 Flash", 9)
 
@@ -728,6 +780,8 @@ func main() {
 	finalP := chorus(s, k, chorus1Lead, chorus1Harm, true)
 	final2P := chorus(s, k, chorus2Lead, chorus2Harm, true)
 	breakP := breakdown(s, k)
+	breakOpenP := breakdownOpen(s, k)
+	breakCloseP := breakdownClose(s, k)
 	outroP := outro(s, k)
 
 	// verses lead into chorus pairs, and the bridge, build and breakdown sit only between those pairs
@@ -738,7 +792,7 @@ func main() {
 		bridgeP, bridge2P,
 		breakP, buildP,
 		finalP, final2P,
-		breakP,
+		breakOpenP, breakCloseP,
 		verse1P, verse2P, chorus1P, chorus2P,
 		verse1P, verse2P, finalP, final2P,
 		outroP,
