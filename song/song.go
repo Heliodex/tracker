@@ -51,6 +51,15 @@ type (
 		// OffCycle allows a looping sample to have layers that are not whole cycles, such as a detuned unison that beats.
 		// The loop then has a small click or phase jump at its end. Without it, such a layer is an error (see recipe.Loopable)
 		OffCycle bool
+		// PingPong plays a looping sample forwards, then backwards, rather than jumping back to its start. It needs Loop
+		PingPong bool
+		// LoopStart and LoopLength are the sample loop, in frames. A zero LoopLength loops from LoopStart to the end.
+		// A loop that is not the whole sample is not checked for whole cycles, so keep it to whole cycles yourself
+		LoopStart, LoopLength int
+		// EnvelopeLoop repeats the part of the envelope from point EnvelopeLoopStart to point EnvelopeLoopEnd,
+		// as indices into Envelope. It is separate from the sample loop, and the envelope does not need a sample loop
+		EnvelopeLoop bool
+		EnvelopeLoopStart, EnvelopeLoopEnd int
 		// Volume is the sample volume from 0 to 64. Zero means FullVolume, 64, so set a low value explicitly for quiet
 		Volume int
 		// Pan is the sample panning from 0 (left) to 255 (right). Zero means CentrePan, 128
@@ -192,6 +201,10 @@ func (s *Song) Instrument(ins Instrument) *Instrument {
 		in.pcm, in.sixteen, in.frames = rc.Render(), rc.Sixteen, rc.Frames
 	}
 
+	if in.PingPong && !in.Loop {
+		s.fail("instrument %q: PingPong needs Loop", in.Name)
+	}
+
 	s.instruments = append(s.instruments, &in)
 
 	return &in
@@ -249,6 +262,29 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	}
 
 	li.VolFlags = 1
+
+	if ins.EnvelopeLoop {
+		start, end := ins.EnvelopeLoopStart, ins.EnvelopeLoopEnd
+
+		if start < 0 || end < start || end >= len(points) {
+			return loadtext.Instrument{}, fmt.Errorf("instrument %q: envelope loop %d to %d is not between two of its %d points", ins.Name, start, end, len(points))
+		}
+
+		li.VolFlags |= 4
+		li.VolLoopStart = uint8(start)
+		li.VolLoopEnd = uint8(end)
+	}
+
+	// the sample loop covers LoopStart to LoopStart+LoopLength, or to the end when LoopLength is zero
+	length := ins.frames - ins.LoopStart
+	if ins.LoopLength > 0 {
+		length = ins.LoopLength
+	}
+
+	if ins.LoopStart < 0 || length < 1 || ins.LoopStart+length > ins.frames {
+		return loadtext.Instrument{}, fmt.Errorf("instrument %q: sample loop from %d for %d frames is outside its %d frames", ins.Name, ins.LoopStart, length, ins.frames)
+	}
+
 	sample := loadtext.Sample{
 		Volume: uint8(volume),
 		Panning: uint8(pan),
@@ -258,11 +294,17 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 
 	copy(sample.Name[:], ins.Name)
 
-	// the loop length is the whole sample, even for a one-shot, where the loop mode ignores it
-	sample.LoopLength = uint32(ins.frames)
+	// a one-shot ignores the loop mode, but still has a loop length
+	sample.LoopStart = uint32(ins.LoopStart)
+	sample.LoopLength = uint32(length)
 
+	// XM loop modes: 1 forward, 2 ping-pong
 	if ins.Loop {
 		sample.LoopMode = 1
+
+		if ins.PingPong {
+			sample.LoopMode = 2
+		}
 	}
 
 	li.Samples = []loadtext.Sample{sample}
