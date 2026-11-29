@@ -62,25 +62,25 @@ var (
 	stabCh = [2]int{chStab1, chStab2}
 
 	// A soft, warm lead of a triangle with a little sine on top
-	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.26).Sine(recipe.Note(256, "C-5"), 0.06).Square(recipe.Note(256, "C-4"), 0.02).String()
+	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.9).Sine(recipe.Note(256, "C-5"), 0.2).Square(recipe.Note(256, "C-4"), 0.07).String()
 
 	// A round sine and saw bass, pitched to C-4 and played two octaves down
-	bassRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.14).Sine(recipe.Note(256, "C-4"), 0.24).String()
+	bassRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Sine(recipe.Note(256, "C-4"), 0.9).String()
 
 	// A soft, wide pad of a triangle over a sine an octave below
-	padRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.12).Sine(recipe.Note(1024, "C-3"), 0.08).Triangle(recipe.Note(1024, "C-5"), 0.03).String()
+	padRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.45).Sine(recipe.Note(1024, "C-3"), 0.3).Triangle(recipe.Note(1024, "C-5"), 0.1).String()
 
 	// A bright, plucky stab of a square with a sine an octave up
-	stabRecipe = recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.07).Sine(recipe.Note(1024, "C-5"), 0.1).Triangle(recipe.Note(1024, "C-4"), 0.08).String()
+	stabRecipe = recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.24).Sine(recipe.Note(1024, "C-5"), 0.37).Triangle(recipe.Note(1024, "C-4"), 0.3).String()
 
 	// A punchy sub kick, one-shot, played at C-4 so its 60 Hz sine sounds at its own pitch
-	kickRecipe = recipe.New(3000).Sine(60, 0.9).Sine(120, 0.1).NoiseLevel(0.04).String()
+	kickRecipe = recipe.New(3000).Sine(60, 0.95).Sine(120, 0.12).NoiseLevel(0.06).String()
 
 	// A dry clap made of two noise bursts
-	clapRecipe = recipe.New(2400).NoiseLevel(0.42).Triangle(190, 0.08).String()
+	clapRecipe = recipe.New(2400).NoiseLevel(0.9).Triangle(190, 0.22).String()
 
 	// A short bright closed hat
-	hatRecipe = recipe.New(500).NoiseLevel(0.3).String()
+	hatRecipe = recipe.New(500).NoiseLevel(0.9).String()
 
 	// progression is the four-bar loop F - G - Am - G in C major
 	progression = []string{"F", "G", "Am", "G"}
@@ -275,13 +275,13 @@ func main() {
 		}),
 	}
 
-	introP := newSection(s, k, section{padVol: 0x20, bassVol: 0x24})
-	verseAP := newSection(s, k, section{padVol: 0x24, stabVol: 0x1E, bassVol: 0x2A, kickVol: 0x2C, leadVol: 0x30, phrase: verseA})
-	verseBP := newSection(s, k, section{padVol: 0x24, stabVol: 0x1E, bassVol: 0x2A, kickVol: 0x2C, leadVol: 0x30, phrase: verseB})
-	chorusAP := newSection(s, k, section{padVol: 0x2A, stabVol: 0x24, bassVol: 0x2C, kickVol: 0x30, clapVol: 0x30, leadVol: 0x34, phrase: chorusA})
-	chorusBP := newSection(s, k, section{padVol: 0x2A, stabVol: 0x24, bassVol: 0x2C, kickVol: 0x30, clapVol: 0x30, leadVol: 0x34, phrase: chorusB})
-	breakdownP := newSection(s, k, section{padVol: 0x2A, leadVol: 0x30, phrase: verseA})
-	outroP := newSection(s, k, section{padVol: 0x20, bassVol: 0x20, leadVol: 0x24, phrase: verseB})
+	introP := newSection(s, k, section{padVol: 0x2A, bassVol: 0x30})
+	verseAP := newSection(s, k, section{padVol: 0x2E, stabVol: 0x28, bassVol: 0x36, kickVol: 0x3A, leadVol: 0x3C, phrase: verseA})
+	verseBP := newSection(s, k, section{padVol: 0x2E, stabVol: 0x28, bassVol: 0x36, kickVol: 0x3A, leadVol: 0x3C, phrase: verseB})
+	chorusAP := newSection(s, k, section{padVol: 0x34, stabVol: 0x2E, bassVol: 0x3A, kickVol: 0x40, clapVol: 0x3C, leadVol: 0x40, phrase: chorusA})
+	chorusBP := newSection(s, k, section{padVol: 0x34, stabVol: 0x2E, bassVol: 0x3A, kickVol: 0x40, clapVol: 0x3C, leadVol: 0x40, phrase: chorusB})
+	breakdownP := newSection(s, k, section{padVol: 0x34, leadVol: 0x3C, phrase: verseA})
+	outroP := newSection(s, k, section{padVol: 0x2A, bassVol: 0x2C, leadVol: 0x30, phrase: verseB})
 
 	s.Play(
 		introP,
