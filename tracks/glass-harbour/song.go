@@ -80,6 +80,23 @@ var (
 		{{0, "A-5"}, {4, "F-5"}, {8, "C-5"}, {10, "A-4"}, {12, "C-5"}},
 		{{0, "G-5"}, {4, "C-5"}, {8, "E-5"}, {12, "G-5"}, {14, "A-5"}},
 	}
+
+	// verse2 answers the first verse with stepwise motion in the lower register
+	verse2 = [][]hit{
+		{{0, "D-5"}, {3, "C-5"}, {6, "A-4"}, {8, "D-5"}, {12, "F-5"}},
+		{{0, "A#4"}, {2, "D-5"}, {4, "F-5"}, {8, "D-5"}, {10, "C-5"}, {12, "A#4"}},
+		{{0, "C-5"}, {4, "A-4"}, {6, "C-5"}, {8, "F-5"}, {12, "E-5"}, {14, "F-5"}},
+		{{0, "G-5"}, {2, "E-5"}, {4, "C-5"}, {8, "D-5"}, {12, "E-5"}, {14, "C-5"}},
+	}
+
+	// bridge climbs over the chords of bridgeChords and leans on the dominant A at the end
+	bridgeChords = []string{"Gm", "C", "A#", "A"}
+	bridge = [][]hit{
+		{{0, "G-5"}, {4, "A#5"}, {8, "G-5"}, {12, "D-5"}},
+		{{0, "E-5"}, {4, "G-5"}, {6, "C-5"}, {8, "E-5"}, {12, "G-5"}},
+		{{0, "F-5"}, {4, "D-5"}, {6, "F-5"}, {8, "A#5"}, {12, "A-5"}},
+		{{0, "C#5"}, {4, "E-5"}, {8, "A-5"}, {10, "G-5"}, {12, "C#5"}, {14, "E-5"}},
+	}
 )
 
 // bass plays the root of the chord on a syncopated figure, with the octave above on the off-beats
@@ -284,15 +301,73 @@ func main() {
 		leadVol: 0x30,
 		phrase: verse,
 	})
+	intro2 := newSection(s, k, section{
+		padVol: 0x24,
+		bassVol: 0x28,
+		drumStyle: 1,
+	})
+	verse2P := newSection(s, k, section{
+		padVol: 0x28,
+		bassVol: 0x30,
+		drumStyle: 1,
+		leadVol: 0x34,
+		phrase: verse2,
+	})
+	bridgeP := newSection(s, k, section{
+		padVol: 0x28,
+		bassVol: 0x30,
+		drumStyle: 1,
+		leadVol: 0x34,
+		chords: bridgeChords,
+		phrase: bridge,
+	})
+	bridge2P := newSection(s, k, section{
+		padVol: 0x2C,
+		bassVol: 0x38,
+		drumStyle: 2,
+		leadVol: 0x3C,
+		chords: bridgeChords,
+		phrase: bridge,
+		fill: true,
+	})
+	liftP := newSection(s, k, section{
+		padVol: 0x30,
+		bassVol: 0x30,
+		drumStyle: 2,
+		fill: true,
+	})
+	finalChorusP := newSection(s, k, section{
+		padVol: 0x34,
+		bassVol: 0x38,
+		drumStyle: 2,
+		leadVol: 0x44,
+		phrase: chorus,
+		fill: true,
+	})
+	break2P := newSection(s, k, section{
+		padVol: 0x24,
+		leadVol: 0x30,
+		phrase: verse2,
+	})
 	outro := newSection(s, k, section{
-		padVol: 0x20,
+		padVol: 0x24,
 		bassVol: 0x28,
 		drumStyle: 1,
 		leadVol: 0x2C,
 		phrase: chorus,
 	})
+	tail := newSection(s, k, section{
+		padVol: 0x1C,
+	})
 
-	s.Play(intro, verseP, verseP, chorusP, breakP, chorusP, outro)
+	s.Play(
+		intro, intro2,
+		verseP, verseP, chorusP, breakP,
+		verse2P, verse2P, chorusP,
+		bridgeP, bridge2P, liftP,
+		finalChorusP, break2P, chorusP,
+		outro, tail,
+	)
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)
