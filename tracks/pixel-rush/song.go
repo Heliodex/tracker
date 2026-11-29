@@ -730,15 +730,17 @@ func main() {
 	breakP := breakdown(s, k)
 	outroP := outro(s, k)
 
+	// verses lead into chorus pairs, and the bridge, build and breakdown sit only between those pairs
 	s.Play(
 		introP, intro2P,
 		verse1P, verse2P, chorus1P, chorus2P,
-		verse1P, verse2P, chorus1P,
-		bridgeP, bridge2P, buildP, finalP,
-		chorus2P, breakP,
-		verse2P, chorus1P, verse1P, chorus2P,
-		bridge2P, buildP, final2P,
-		breakP, verse1P, chorus1P,
+		verse1P, verse2P, chorus1P, chorus2P,
+		breakP,
+		bridgeP, bridge2P, buildP,
+		finalP, final2P,
+		breakP,
+		verse1P, verse2P, chorus1P, chorus2P,
+		verse1P, verse2P, finalP, final2P,
 		outroP,
 	)
 
