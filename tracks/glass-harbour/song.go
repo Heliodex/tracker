@@ -168,7 +168,7 @@ func (w pattern) drums(b, style int) {
 			vol = 0x28
 		}
 
-		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(0x60+r*4))...)
+		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(0x30+r*10))...)
 	}
 }
 
@@ -365,7 +365,7 @@ func main() {
 			Name: "snare",
 			Recipe: snareRecipe,
 			Volume: 44,
-			Pan: 136,
+			Pan: 96,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
