@@ -554,7 +554,7 @@ func sectionEnergy(section, bar int) int {
 }
 
 func main() {
-	s := song.New("paper satellites", "OpenAI", numChannels)
+	s := song.New("paper satellites", "GPT-6 Luna", numChannels)
 	s.Timing(speed, tempo)
 
 	pad := s.Instrument(song.Instrument{
