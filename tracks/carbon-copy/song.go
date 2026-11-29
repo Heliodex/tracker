@@ -201,26 +201,26 @@ var (
 
 	// The verse walks D minor, C and E minor, following the reference's D2, C2 and E2 bass
 	verseChords = []chord{
-		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
-		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
-		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2"},
-		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
-		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2"},
-		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
-		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2"},
-		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "A4"}, {4, "D5"}, {8, "C5"}, {12, "A4"}}},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "F4"}, {6, "A4"}, {8, "D5"}, {14, "C5"}}},
+		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2", melody: []hit{{0, "E4"}, {4, "G4"}, {8, "C5"}, {12, "G4"}}},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "A4"}, {6, "D5"}, {10, "F5"}, {14, "E5"}}},
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2", melody: []hit{{0, "B4"}, {6, "G4"}, {8, "E5"}, {12, "B4"}}},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "F5"}, {4, "D5"}, {8, "C5"}, {12, "A4"}}},
+		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2", melody: []hit{{0, "G4"}, {6, "E4"}, {8, "C5"}, {14, "G4"}}},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2", melody: []hit{{0, "D5"}, {4, "F5"}, {8, "A4"}, {12, "D5"}}},
 	}
 
 	// The chorus steps down F, E, D sharp and C sharp, as the reference's bass does
 	chorusChords = []chord{
-		{pad: [3]string{"F-3", "A-3", "C-4"}, bass: "F-2"},
-		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2"},
-		{pad: [3]string{"D#3", "F#3", "A#3"}, bass: "D#2"},
-		{pad: [3]string{"C#3", "F-3", "G#3"}, bass: "C#2"},
-		{pad: [3]string{"F-3", "A-3", "C-4"}, bass: "F-2"},
-		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2"},
-		{pad: [3]string{"D#3", "F#3", "A#3"}, bass: "D#2"},
-		{pad: [3]string{"C#3", "F-3", "G#3"}, bass: "C#2"},
+		{pad: [3]string{"F-3", "A-3", "C-4"}, bass: "F-2", melody: []hit{{0, "A5"}, {4, "F5"}, {8, "G5"}, {12, "F5"}}},
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2", melody: []hit{{0, "G5"}, {6, "E5"}, {10, "B4"}, {14, "G4"}}},
+		{pad: [3]string{"D#3", "F#3", "A#3"}, bass: "D#2", melody: []hit{{0, "D#5"}, {4, "F5"}, {8, "A#4"}, {12, "F4"}}},
+		{pad: [3]string{"C#3", "F-3", "G#3"}, bass: "C#2", melody: []hit{{0, "C#5"}, {6, "F5"}, {8, "G#5"}, {12, "F5"}}},
+		{pad: [3]string{"F-3", "A-3", "C-4"}, bass: "F-2", melody: []hit{{0, "C5"}, {4, "F5"}, {8, "A5"}, {12, "F5"}}},
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2", melody: []hit{{0, "B4"}, {6, "E5"}, {8, "G5"}, {14, "E5"}}},
+		{pad: [3]string{"D#3", "F#3", "A#3"}, bass: "D#2", melody: []hit{{0, "A#4"}, {4, "D#5"}, {8, "F5"}, {12, "D#5"}}},
+		{pad: [3]string{"C#3", "F-3", "G#3"}, bass: "C#2", melody: []hit{{0, "G#4"}, {6, "C#5"}, {8, "F5"}, {12, "G#4"}}},
 	}
 )
 
@@ -280,8 +280,8 @@ func main() {
 	}
 
 	intro := play(s, k, introChords, layers{pad: 0x20, bass: 0x20, drums: 0x18, lead: 0x24})
-	verse := play(s, k, verseChords, layers{pad: 0x2A, bass: 0x2C, drums: 0x2C})
-	chorus := play(s, k, chorusChords, layers{pad: 0x2E, bass: 0x30, drums: 0x34})
+	verse := play(s, k, verseChords, layers{pad: 0x2A, bass: 0x2C, drums: 0x2C, lead: 0x30})
+	chorus := play(s, k, chorusChords, layers{pad: 0x2E, bass: 0x30, drums: 0x34, lead: 0x36})
 
 	s.Play(intro, verse, chorus)
 
