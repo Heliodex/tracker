@@ -641,7 +641,10 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
 
-	w.crash(0, 0x2C)
+	// a loud crash, snare and kick mark the drop out of the final chorus
+	w.crash(0, 0x40)
+	w.p.Hit(song.At(0, 0), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
+	w.p.Hit(song.At(0, 0), chKick, "C-2", w.k.kick, song.VolOpts(0x40)...)
 
 	// the chorus harmony is not played here, so a note off on its first row cuts the ringing chord
 	w.p.Hit(0, chHarm, "###", nil)
