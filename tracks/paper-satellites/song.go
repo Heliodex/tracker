@@ -365,6 +365,26 @@ func bassSample(frames int) []float64 {
 	return normalise(out)
 }
 
+func tapeKeysSample(frames int) []float64 {
+	out := make([]float64, frames)
+	cycles := math.Round(base * float64(frames) / rate)
+	partials := []struct {
+		harmonic, amp float64
+	}{
+		{1, 0.60},
+		{2, 0.30},
+		{3, 0.16},
+		{4, 0.075},
+		{6, 0.04},
+	}
+
+	for _, p := range partials {
+		addWave(out, cycles*p.harmonic, p.amp, 0.12*p.harmonic)
+	}
+
+	return normalise(out)
+}
+
 func pluckSample(seconds, brightness float64) []float64 {
 	out := make([]float64, int(seconds*rate))
 	partials := []struct {
@@ -707,9 +727,11 @@ func main() {
 	})
 	lead := s.Instrument(song.Instrument{
 		Name: "tape keys",
-		WAV: toWAV(pluckSample(1.0, 0.075)),
+		WAV: toWAV(tapeKeysSample(256)),
+		Loop: true,
 		Volume: 40,
 		Pan: 128,
+		Envelope: song.Points(0, 0, 1, 64, 8, 45, 16, 28, 24, 17, 32, 10, 40, 4, 48, 0),
 		Fadeout: 12000,
 	})
 	pluck := s.Instrument(song.Instrument{
