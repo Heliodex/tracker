@@ -30,6 +30,38 @@ func TestBadNoteIsReported(t *testing.T) {
 	}
 }
 
+func TestBadRecipeIsReported(t *testing.T) {
+	s := New("x", "", 1)
+
+	s.Instrument(Instrument{
+		Name: "a",
+		Recipe: "Frames: nope\n",
+	})
+
+	if _, err := s.Build(); err == nil {
+		t.Error("expected an error for a bad recipe")
+	}
+}
+
+func TestBuildReportsEveryError(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(2)
+
+	p.Hit(0, 0, "H-4", nil)
+	p.Hit(1, 0, "C-8", nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	for _, want := range []string{"H-4", "C-8"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q does not mention %q", err, want)
+		}
+	}
+}
+
 func TestCreatorIsWritten(t *testing.T) {
 	s := New("demo", "me", 1)
 
@@ -43,24 +75,45 @@ func TestCreatorIsWritten(t *testing.T) {
 	}
 }
 
-func TestLongCreatorIsReported(t *testing.T) {
-	s := New("demo", strings.Repeat("a", 21), 1)
+func TestErrorsNameTheSongLine(t *testing.T) {
+	s := New("x", "", 1)
 
-	if _, err := s.Build(); err == nil {
-		t.Error("expected an error for a creator longer than 20 characters")
+	s.Pattern(1).Hit(0, 0, "H-4", nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	if !strings.Contains(err.Error(), "song_test.go:") {
+		t.Errorf("error %q does not name the song line", err)
 	}
 }
 
-func TestBadRecipeIsReported(t *testing.T) {
+func TestHitBar(t *testing.T) {
 	s := New("x", "", 1)
+	p := s.Pattern(32)
 
-	s.Instrument(Instrument{
-		Name: "a",
-		Recipe: "Frames: nope\n",
-	})
+	p.HitBar(1, 5, 0, "C-4", nil)
 
-	if _, err := s.Build(); err == nil {
-		t.Error("expected an error for a bad recipe")
+	if p.rows[RowsPerBar+5][0].Note == 0 {
+		t.Error("HitBar did not write the row")
+	}
+}
+
+func TestHitBarOutOfRange(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(32)
+
+	p.HitBar(2, 0, 0, "C-4", nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	if !strings.Contains(err.Error(), "bar 2 row 0") {
+		t.Errorf("error %q does not name the bar and row", err)
 	}
 }
 
@@ -98,6 +151,30 @@ func TestInstrumentWithoutEnvelopeGetsFlatEnvelope(t *testing.T) {
 
 	if ih := f.Instruments[0]; ih.VolFlags&1 == 0 || ih.VolPoints != 1 || ih.VolEnv[0].Y != 64 {
 		t.Errorf("got flags %d, %d points, first point %+v; want a flat envelope at 64", ih.VolFlags, ih.VolPoints, ih.VolEnv[0])
+	}
+}
+
+func TestLineErrorsNameTheSongLine(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(1)
+
+	p.Line(0, 0, 1, []string{"H-4"}, nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	if !strings.Contains(err.Error(), "song_test.go:") {
+		t.Errorf("error %q does not name the song line", err)
+	}
+}
+
+func TestLongCreatorIsReported(t *testing.T) {
+	s := New("demo", strings.Repeat("a", 21), 1)
+
+	if _, err := s.Build(); err == nil {
+		t.Error("expected an error for a creator longer than 20 characters")
 	}
 }
 
@@ -181,83 +258,6 @@ func TestPatternRowsAndChannels(t *testing.T) {
 
 	if got := p.Channels(); got != 3 {
 		t.Errorf("Channels() = %d, want 3", got)
-	}
-}
-
-func TestHitBar(t *testing.T) {
-	s := New("x", "", 1)
-	p := s.Pattern(32)
-
-	p.HitBar(1, 5, 0, "C-4", nil)
-
-	if p.rows[RowsPerBar+5][0].Note == 0 {
-		t.Error("HitBar did not write the row")
-	}
-}
-
-func TestHitBarOutOfRange(t *testing.T) {
-	s := New("x", "", 1)
-	p := s.Pattern(32)
-
-	p.HitBar(2, 0, 0, "C-4", nil)
-
-	_, err := s.Build()
-	if err == nil {
-		t.Fatal("expected an error")
-	}
-
-	if !strings.Contains(err.Error(), "bar 2 row 0") {
-		t.Errorf("error %q does not name the bar and row", err)
-	}
-}
-
-func TestBuildReportsEveryError(t *testing.T) {
-	s := New("x", "", 1)
-	p := s.Pattern(2)
-
-	p.Hit(0, 0, "H-4", nil)
-	p.Hit(1, 0, "C-8", nil)
-
-	_, err := s.Build()
-	if err == nil {
-		t.Fatal("expected an error")
-	}
-
-	for _, want := range []string{"H-4", "C-8"} {
-		if !strings.Contains(err.Error(), want) {
-			t.Errorf("error %q does not mention %q", err, want)
-		}
-	}
-}
-
-func TestErrorsNameTheSongLine(t *testing.T) {
-	s := New("x", "", 1)
-
-	s.Pattern(1).Hit(0, 0, "H-4", nil)
-
-	_, err := s.Build()
-	if err == nil {
-		t.Fatal("expected an error")
-	}
-
-	if !strings.Contains(err.Error(), "song_test.go:") {
-		t.Errorf("error %q does not name the song line", err)
-	}
-}
-
-func TestLineErrorsNameTheSongLine(t *testing.T) {
-	s := New("x", "", 1)
-	p := s.Pattern(1)
-
-	p.Line(0, 0, 1, []string{"H-4"}, nil)
-
-	_, err := s.Build()
-	if err == nil {
-		t.Fatal("expected an error")
-	}
-
-	if !strings.Contains(err.Error(), "song_test.go:") {
-		t.Errorf("error %q does not name the song line", err)
 	}
 }
 

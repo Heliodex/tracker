@@ -50,12 +50,6 @@ func Steps(from, to, step int) (rows []int) {
 	return
 }
 
-// VolPan returns one option that sets the volume column and panning, so it can be passed to Hit without the
-// spread that VolOpts needs. A zero volume sets the volume column to zero, unlike VolOpts, which sets no option
-func VolPan(volume, pan int) Opt {
-	return Combine(Vol(volume), Pan(pan))
-}
-
 // VolOpts returns the volume option when vol is set, followed by any extra options. A zero volume sets none
 func VolOpts(vol int, extra ...Opt) []Opt {
 	var opts []Opt
@@ -65,4 +59,10 @@ func VolOpts(vol int, extra ...Opt) []Opt {
 	}
 
 	return append(opts, extra...)
+}
+
+// VolPan returns one option that sets the volume column and panning, so it can be passed to Hit without the
+// spread that VolOpts needs. A zero volume sets the volume column to zero, unlike VolOpts, which sets no option
+func VolPan(volume, pan int) Opt {
+	return Combine(Vol(volume), Pan(pan))
 }

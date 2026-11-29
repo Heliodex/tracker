@@ -12,6 +12,7 @@ import (
 // Flats are accepted for the common roots D, E, G, A and B.
 func parseChord(name string) (tone string, minor bool, err error) {
 	name = strings.TrimSpace(name)
+
 	if name == "" {
 		return "", false, fmt.Errorf("unknown chord %q: use a root A-G, an optional # or b, and m for minor", name)
 	}
@@ -25,9 +26,9 @@ func parseChord(name string) (tone string, minor bool, err error) {
 		return "", false, fmt.Errorf("unknown chord %q: use a root A-G, an optional # or b, and m for minor", name)
 	}
 
-	rest := name[1:]
+	var accidental byte
 
-	accidental := byte(0)
+	rest := name[1:]
 	if rest != "" && (rest[0] == '#' || rest[0] == 'b') {
 		accidental = rest[0]
 		rest = rest[1:]
@@ -59,6 +60,7 @@ func parseChord(name string) (tone string, minor bool, err error) {
 	}
 
 	tone = string(letter)
+
 	if accidental == '#' {
 		tone += "#"
 	} else {

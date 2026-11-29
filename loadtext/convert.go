@@ -261,8 +261,8 @@ func (tf *TextFormat) ToFile() (*types.File, error) {
 
 	h.Name = tf.Name
 	h.Reserved1A = 0x1A
-
 	tracker := trimName(tf.Tracker[:])
+
 	if tracker == "" {
 		tracker = "tracker"
 	}

@@ -7,10 +7,10 @@ import (
 
 func TestTryTriadAcceptsFlats(t *testing.T) {
 	tests := map[string][]string{
+		"Ab": {"G#3", "C-4", "D#4"},
 		"Bb": {"A#3", "D-4", "F-4"},
 		"Bbm": {"A#3", "C#4", "F-4"},
 		"Eb": {"D#3", "G-3", "A#3"},
-		"Ab": {"G#3", "C-4", "D#4"},
 	}
 
 	for chord, want := range tests {

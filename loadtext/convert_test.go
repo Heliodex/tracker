@@ -20,6 +20,40 @@ func TestToFileRejectsBadPatternCount(t *testing.T) {
 	}
 }
 
+// TestTrackerRoundTrip checks the optional Tracker line survives text -> XM -> text
+func TestTrackerRoundTrip(t *testing.T) {
+	text := strings.Replace(sample, "Name: cool guy\n", "Name: cool guy\nTracker: me\n", 1)
+
+	tf, err := ReadText(strings.NewReader(text))
+	if err != nil {
+		t.Fatalf("ReadText: %v", err)
+	}
+
+	f, err := tf.ToFile()
+	if err != nil {
+		t.Fatalf("ToFile: %v", err)
+	}
+
+	if got := trimName(f.Head.TrackerName[:]); got != "me" {
+		t.Errorf("got tracker name %q, want %q", got, "me")
+	}
+
+	tf2, err := FromFile(f)
+	if err != nil {
+		t.Fatalf("FromFile: %v", err)
+	}
+
+	var out bytes.Buffer
+
+	if err := WriteText(&out, tf2); err != nil {
+		t.Fatalf("WriteText: %v", err)
+	}
+
+	if got := out.String(); got != text {
+		t.Errorf("output mismatch:\n%s\nwant:\n%s", got, text)
+	}
+}
+
 // TestXMPatternsSurviveLoad checks the cells read back from XM match the cells that were written
 func TestXMPatternsSurviveLoad(t *testing.T) {
 	tf, err := ReadText(strings.NewReader(sample))
@@ -55,40 +89,6 @@ func TestXMPatternsSurviveLoad(t *testing.T) {
 				}
 			}
 		}
-	}
-}
-
-// TestTrackerRoundTrip checks the optional Tracker line survives text -> XM -> text
-func TestTrackerRoundTrip(t *testing.T) {
-	text := strings.Replace(sample, "Name: cool guy\n", "Name: cool guy\nTracker: me\n", 1)
-
-	tf, err := ReadText(strings.NewReader(text))
-	if err != nil {
-		t.Fatalf("ReadText: %v", err)
-	}
-
-	f, err := tf.ToFile()
-	if err != nil {
-		t.Fatalf("ToFile: %v", err)
-	}
-
-	if got := trimName(f.Head.TrackerName[:]); got != "me" {
-		t.Errorf("got tracker name %q, want %q", got, "me")
-	}
-
-	tf2, err := FromFile(f)
-	if err != nil {
-		t.Fatalf("FromFile: %v", err)
-	}
-
-	var out bytes.Buffer
-
-	if err := WriteText(&out, tf2); err != nil {
-		t.Fatalf("WriteText: %v", err)
-	}
-
-	if got := out.String(); got != text {
-		t.Errorf("output mismatch:\n%s\nwant:\n%s", got, text)
 	}
 }
 

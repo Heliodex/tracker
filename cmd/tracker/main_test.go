@@ -251,6 +251,71 @@ func TestExportFolderRejectsBothFlags(t *testing.T) {
 	}
 }
 
+func TestOpusCommand(t *testing.T) {
+	const songGo = `package main
+
+import (
+	"log"
+
+	"github.com/Heliodex/tracker/song"
+)
+
+func main() {
+	s := song.New("tiny", "Tester", 1)
+	ins := s.Instrument(song.Instrument{Name: "tone", Recipe: "Frames: 64\nLayer: sine 130 0.5\n"})
+	p := s.Pattern(1)
+
+	p.Hit(0, 0, "C-4", ins)
+	s.Play(p)
+
+	if err := s.WriteBeside(); err != nil {
+		log.Fatal(err)
+	}
+}
+`
+
+	if err := checkOpusTools(); err != nil {
+		t.Skip(err)
+	}
+
+	// the song is built with go run, so its folder must be inside this module
+	root, err := os.MkdirTemp(filepath.Join("..", "..", "tracks"), "opustest-")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() {
+		os.RemoveAll(root)
+	})
+
+	dir := filepath.Join(root, "track1")
+
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.WriteFile(filepath.Join(dir, "song.go"), []byte(songGo), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	out := filepath.Join(root, "out")
+
+	var stdout, stderr bytes.Buffer
+
+	if err := run([]string{"opus", "-tracks", root, "-out", out}, nil, &stdout, &stderr); err != nil {
+		t.Fatalf("opus: %v\n%s", err, stderr.String())
+	}
+
+	data, err := os.ReadFile(filepath.Join(out, "1: tiny - Tester.opus"))
+	if err != nil {
+		t.Fatalf("Opus file missing: %v\n%s", err, stdout.String())
+	}
+
+	if !bytes.HasPrefix(data, []byte("OggS")) {
+		t.Error("the Opus file is not an Ogg stream")
+	}
+}
+
 func TestRenderNeedsWavOutput(t *testing.T) {
 	dir := t.TempDir()
 	in := filepath.Join(dir, "lead.txt")
@@ -307,12 +372,14 @@ func TestRenderRefusesBesideRecipe(t *testing.T) {
 }
 
 func TestSongOpusName(t *testing.T) {
+	const want string = "10: low tide - DeepSeek V4.1 Flash.opus"
+
 	got, err := songOpusName("tracks/track10", "low tide", "DeepSeek V4.1 Flash")
 	if err != nil {
 		t.Fatalf("songOpusName: %v", err)
 	}
 
-	if want := "10: low tide - DeepSeek V4.1 Flash.opus"; got != want {
+	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 
@@ -322,70 +389,6 @@ func TestSongOpusName(t *testing.T) {
 
 	if _, err := songOpusName("tracks/other", "low tide", "me"); err == nil {
 		t.Error("expected an error for a folder that is not trackN")
-	}
-}
-
-func TestOpusCommand(t *testing.T) {
-	if err := checkOpusTools(); err != nil {
-		t.Skip(err)
-	}
-
-	// the song is built with go run, so its folder must be inside this module
-	root, err := os.MkdirTemp(filepath.Join("..", "..", "tracks"), "opustest-")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	t.Cleanup(func() {
-		os.RemoveAll(root)
-	})
-
-	dir := filepath.Join(root, "track1")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-
-	const songGo = `package main
-
-import (
-	"log"
-
-	"github.com/Heliodex/tracker/song"
-)
-
-func main() {
-	s := song.New("tiny", "Tester", 1)
-	ins := s.Instrument(song.Instrument{Name: "tone", Recipe: "Frames: 64\nLayer: sine 130 0.5\n"})
-	p := s.Pattern(1)
-
-	p.Hit(0, 0, "C-4", ins)
-	s.Play(p)
-
-	if err := s.WriteBeside(); err != nil {
-		log.Fatal(err)
-	}
-}
-`
-
-	if err := os.WriteFile(filepath.Join(dir, "song.go"), []byte(songGo), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	out := filepath.Join(root, "out")
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"opus", "-tracks", root, "-out", out}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("opus: %v\n%s", err, stderr.String())
-	}
-
-	data, err := os.ReadFile(filepath.Join(out, "1: tiny - Tester.opus"))
-	if err != nil {
-		t.Fatalf("Opus file missing: %v\n%s", err, stdout.String())
-	}
-
-	if !bytes.HasPrefix(data, []byte("OggS")) {
-		t.Error("the Opus file is not an Ogg stream")
 	}
 }
 

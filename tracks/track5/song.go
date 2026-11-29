@@ -218,6 +218,21 @@ func (w pattern) keys(b int, cb chordBar, vol, stabVol int) {
 	}
 }
 
+// intro opens with keys alone, drums joining in the last bar
+func intro(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	for b, cb := range loop {
+		w.keys(b, cb, 0x34, 0)
+
+		if b == 3 {
+			w.drums(b, verseKicks, false, true)
+		}
+	}
+
+	return w.p
+}
+
 // openHats breathes on the swung offbeats of the hook
 func (w pattern) openHats(b int) {
 	for i, r := range []int{7, 15} {
@@ -300,21 +315,6 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 
 	for _, ch := range []int{chKeysLo, chKeysHi} {
 		w.p.Hit(rows-2, ch, "###", nil)
-	}
-
-	return w.p
-}
-
-// intro opens with keys alone, drums joining in the last bar
-func intro(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
-
-	for b, cb := range loop {
-		w.keys(b, cb, 0x34, 0)
-
-		if b == 3 {
-			w.drums(b, verseKicks, false, true)
-		}
 	}
 
 	return w.p

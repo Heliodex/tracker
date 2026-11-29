@@ -32,23 +32,8 @@ func TestErrors(t *testing.T) {
 	}
 }
 
-func render(t *testing.T, text string) ([]uint8, bool) {
-	t.Helper()
-
-	pcm, sixteen, err := Render(strings.NewReader(text))
-	if err != nil {
-		t.Fatalf("Render: %v", err)
-	}
-
-	return pcm, sixteen
-}
-
 func TestFrames(t *testing.T) {
-	tests := map[float64]int{
-		0.5: 4182,
-		1: 8363,
-		0.55: 4600,
-	}
+	tests := map[float64]int{0.5: 4182, 0.55: 4600, 1: 8363}
 
 	for seconds, want := range tests {
 		if got := Frames(seconds); got != want {
@@ -63,14 +48,15 @@ func TestMaxFrequency(t *testing.T) {
 	}
 }
 
-func TestNoiseFrequencyIsOptional(t *testing.T) {
-	short, _ := render(t, "Frames: 64\nLayer: noise 0.4\n")
-	bright, _ := render(t, "Frames: 64\nLayer: noise 6000 0.4\n")
-	plain, _ := render(t, "Frames: 64\nLayer: noise 1000 0.4\n")
+func render(t *testing.T, text string) ([]uint8, bool) {
+	t.Helper()
 
-	if !bytes.Equal(short, bright) || !bytes.Equal(bright, plain) {
-		t.Error("noise frequency changes the rendered sample")
+	pcm, sixteen, err := Render(strings.NewReader(text))
+	if err != nil {
+		t.Fatalf("Render: %v", err)
 	}
+
+	return pcm, sixteen
 }
 
 func TestCommentsAndBlankLines(t *testing.T) {
@@ -100,6 +86,15 @@ func TestLengthAndBits(t *testing.T) {
 
 	if !sixteen || len(pcm) != 200 {
 		t.Errorf("16-bit: got %d bytes, sixteen %v", len(pcm), sixteen)
+	}
+}
+
+func TestNoiseFrequencyIsOptional(t *testing.T) {
+	short, _ := render(t, "Frames: 64\nLayer: noise 0.4\n")
+	bright, _ := render(t, "Frames: 64\nLayer: noise 6000 0.4\n")
+
+	if plain, _ := render(t, "Frames: 64\nLayer: noise 1000 0.4\n"); !bytes.Equal(short, bright) || !bytes.Equal(bright, plain) {
+		t.Error("noise frequency changes the rendered sample")
 	}
 }
 

@@ -59,12 +59,6 @@ const (
 	maxFrames = 1 << 20
 )
 
-// Frames returns the number of frames at Rate for a duration in seconds, rounded to the nearest frame.
-// Use it for sample lengths instead of int(seconds * Rate), which truncates and fails for untyped constants.
-func Frames(seconds float64) int {
-	return int(math.Round(seconds * Rate))
-}
-
 const (
 	sine wave = iota
 	square
@@ -74,6 +68,12 @@ const (
 )
 
 var waveNames = map[string]wave{"noise": noise, "saw": saw, "sine": sine, "square": square, "triangle": triangle}
+
+// Frames returns the number of frames at Rate for a duration in seconds, rounded to the nearest frame.
+// Use it for sample lengths instead of int(seconds * Rate), which truncates and fails for untyped constants.
+func Frames(seconds float64) int {
+	return int(math.Round(seconds * Rate))
+}
 
 // parseLayer parses "wave freq amp [duty=x] [phase=x]", or "noise amp" for a noise layer
 func parseLayer(value string) (layer, error) {
@@ -105,7 +105,6 @@ func parseLayer(value string) (layer, error) {
 		l.freq = 1000
 	} else {
 		freq, err := strconv.ParseFloat(fields[1], 64)
-
 		if err != nil || freq <= 0 || freq > MaxFrequency {
 			return layer{}, fmt.Errorf("frequency must be above 0 and at most %d Hz (Rate / 2), got %q", MaxFrequency, fields[1])
 		}
@@ -114,7 +113,6 @@ func parseLayer(value string) (layer, error) {
 	}
 
 	amp, err := strconv.ParseFloat(fields[2], 64)
-
 	if err != nil || amp < 0 || amp > 1 {
 		return layer{}, fmt.Errorf("amplitude must be between 0 and 1, got %q", fields[2])
 	}

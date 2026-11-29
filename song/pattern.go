@@ -47,18 +47,20 @@ func Pan(v int) Opt {
 	}
 }
 
-// Hit plays note on channel ch at row row, replacing whatever the cell held before.
-// note is a tracker note name such as "C-4", or "###" for note off.
-// ins is the instrument to play, or nil for none
-func (p *Pattern) Hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
-	p.hit(row, ch, note, ins, opts...)
+// Channels returns the number of channels in the song
+func (p *Pattern) Channels() int {
+	return p.song.channels
+}
+
+// Rows returns the number of rows in the pattern
+func (p *Pattern) Rows() int {
+	return len(p.rows)
 }
 
 // hit is Hit without the caller frame, so errors point at the song code
 func (p *Pattern) hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 	if row < 0 || row >= len(p.rows) || ch < 0 || ch >= p.song.channels {
-		p.song.failAt(3, "pattern %d has %d rows (0-%d) and %d channels (0-%d); got row %d, channel %d",
-			p.index, len(p.rows), len(p.rows)-1, p.song.channels, p.song.channels-1, row, ch)
+		p.song.failAt(3, "pattern %d has %d rows (0-%d) and %d channels (0-%d); got row %d, channel %d", p.index, len(p.rows), len(p.rows)-1, p.song.channels, p.song.channels-1, row, ch)
 		return
 	}
 
@@ -89,38 +91,34 @@ func (p *Pattern) hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 	}
 }
 
-// Rows returns the number of rows in the pattern
-func (p *Pattern) Rows() int {
-	return len(p.rows)
-}
-
-// Channels returns the number of channels in the song
-func (p *Pattern) Channels() int {
-	return p.song.channels
+// Hit plays note on channel ch at row row, replacing whatever the cell held before.
+// note is a tracker note name such as "C-4", or "###" for note off.
+// ins is the instrument to play, or nil for none
+func (p *Pattern) Hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
+	p.hit(row, ch, note, ins, opts...)
 }
 
 // HitBar is Hit with the row counted from the start of bar, where a bar is RowsPerBar rows
 func (p *Pattern) HitBar(bar, row, ch int, note string, ins *Instrument, opts ...Opt) {
 	if bar < 0 || row < 0 || row >= RowsPerBar || bar*RowsPerBar+row >= len(p.rows) {
-		p.song.failAt(2, "pattern %d has %d rows (0-%d); bar %d row %d is outside it",
-			p.index, len(p.rows), len(p.rows)-1, bar, row)
+		p.song.failAt(2, "pattern %d has %d rows (0-%d); bar %d row %d is outside it", p.index, len(p.rows), len(p.rows)-1, bar, row)
 		return
 	}
 
 	p.hit(bar*RowsPerBar+row, ch, note, ins, opts...)
 }
 
-// Line plays notes on channel ch, one every step rows, starting at row start
-func (p *Pattern) Line(ch, start, step int, notes []string, ins *Instrument, opts ...Opt) {
-	for i, note := range notes {
-		p.hit(start+i*step, ch, note, ins, opts...)
-	}
-}
-
 // HitRows plays the same note at each of the given rows
 func (p *Pattern) HitRows(ch int, rows []int, note string, ins *Instrument, opts ...Opt) {
 	for _, r := range rows {
 		p.hit(r, ch, note, ins, opts...)
+	}
+}
+
+// Line plays notes on channel ch, one every step rows, starting at row start
+func (p *Pattern) Line(ch, start, step int, notes []string, ins *Instrument, opts ...Opt) {
+	for i, note := range notes {
+		p.hit(start+i*step, ch, note, ins, opts...)
 	}
 }
 

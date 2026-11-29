@@ -5,20 +5,6 @@ import (
 	"testing"
 )
 
-func TestNoteBadNamePanics(t *testing.T) {
-	for _, name := range []string{"", "H-4", "C-", "C-8", "C-x", "..."} {
-		func() {
-			defer func() {
-				if recover() == nil {
-					t.Errorf("Note(256, %q): expected a panic", name)
-				}
-			}()
-
-			Note(256, name)
-		}()
-	}
-}
-
 func TestNoteAcceptsSpellingVariants(t *testing.T) {
 	for _, name := range []string{"C-4", "C4", "c4", "C#-4", "Bb3", "A#-3"} {
 		if _, err := TryNote(256, name); err != nil {
@@ -31,15 +17,17 @@ func TestNoteAcceptsSpellingVariants(t *testing.T) {
 	}
 }
 
-func TestTryNoteReportsBadNames(t *testing.T) {
-	for _, name := range []string{"", "H-4", "C-8", "...", "###"} {
-		if _, err := TryNote(256, name); err == nil {
-			t.Errorf("TryNote(256, %q): expected an error", name)
-		}
-	}
+func TestNoteBadNamePanics(t *testing.T) {
+	for _, name := range []string{"", "H-4", "C-", "C-8", "C-x", "..."} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("Note(256, %q): expected a panic", name)
+				}
+			}()
 
-	if _, err := TryNote(0, "C-4"); err == nil {
-		t.Error("TryNote with no frames: expected an error")
+			Note(256, name)
+		}()
 	}
 }
 
@@ -84,5 +72,17 @@ func TestNoteWithinHalfCycleOfPitch(t *testing.T) {
 	half := Rate / float64(frames) / 2
 	if got := Note(frames, "A-4"); got < 440-half || got > 440+half {
 		t.Errorf("Note(%d, A-4) = %v, want within %v of 440", frames, got, half)
+	}
+}
+
+func TestTryNoteReportsBadNames(t *testing.T) {
+	for _, name := range []string{"", "H-4", "C-8", "...", "###"} {
+		if _, err := TryNote(256, name); err == nil {
+			t.Errorf("TryNote(256, %q): expected an error", name)
+		}
+	}
+
+	if _, err := TryNote(0, "C-4"); err == nil {
+		t.Error("TryNote with no frames: expected an error")
 	}
 }

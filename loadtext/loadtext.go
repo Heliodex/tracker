@@ -211,6 +211,16 @@ func parseRow(s string, numChannels int) ([]ChannelData, error) {
 	return row, nil
 }
 
+// hasPrefix reports whether the next line starts with prefix, without reading it
+func (p *parser) hasPrefix(prefix string) (bool, error) {
+	b, err := p.r.Peek(len(prefix))
+	if err != nil && (err != io.EOF || len(b) < len(prefix)) {
+		return false, err
+	}
+
+	return string(b) == prefix, nil
+}
+
 // readLine returns the next line without its line ending
 func (p *parser) readLine() (string, error) {
 	line, err := p.r.ReadString('\n')
@@ -236,16 +246,6 @@ func (p *parser) field(name string) (string, error) {
 	}
 
 	return strings.TrimPrefix(rest, " "), nil
-}
-
-// hasPrefix reports whether the next line starts with prefix, without reading it
-func (p *parser) hasPrefix(prefix string) (bool, error) {
-	b, err := p.r.Peek(len(prefix))
-	if err != nil && (err != io.EOF || len(b) < len(prefix)) {
-		return false, err
-	}
-
-	return string(b) == prefix, nil
 }
 
 func parseOrder(p *parser, tf *TextFormat) error {

@@ -92,22 +92,22 @@ const (
 	DefaultFadeout = 256
 )
 
-// fail records an error, which Build returns with every other error in the song
-func (s *Song) fail(format string, args ...any) {
-	s.failAt(3, format, args...)
-}
-
 // failAt records an error with the source location of the song code that caused it. skip counts the frames
 // above failAt: 2 for a direct call from a method such as HitBar, and 3 when a private helper such as hit
 // stands between the song code and the method.
 func (s *Song) failAt(skip int, format string, args ...any) {
-	prefix := ""
+	var prefix string
 
 	if _, file, line, ok := runtime.Caller(skip); ok {
 		prefix = fmt.Sprintf("%s:%d: ", filepath.Base(file), line)
 	}
 
 	s.errs = append(s.errs, fmt.Errorf("%s%s", prefix, fmt.Sprintf(format, args...)))
+}
+
+// fail records an error, which Build returns with every other error in the song
+func (s *Song) fail(format string, args ...any) {
+	s.failAt(3, format, args...)
 }
 
 // New starts a song with the given name and creator, each at most 20 characters, and number of channels from 1 to 32.

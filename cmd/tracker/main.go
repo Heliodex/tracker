@@ -242,6 +242,46 @@ func songGoDir(in string) (string, bool) {
 	return dir, true
 }
 
+// trackNumber returns the number in a song folder name such as track12
+func trackNumber(base string) (int, bool) {
+	digits, ok := strings.CutPrefix(base, "track")
+	if !ok || digits == "" {
+		return 0, false
+	}
+
+	n, err := strconv.Atoi(digits)
+	if err != nil || n < 0 {
+		return 0, false
+	}
+
+	return n, true
+}
+
+// songOpusName returns the Opus file name for a song, as "N: name - creator.opus", where N is the number in the
+// song folder name
+func songOpusName(dir, name, creator string) (string, error) {
+	number, ok := trackNumber(filepath.Base(filepath.Clean(dir)))
+	if !ok {
+		return "", fmt.Errorf("%s: folder is not named trackN", dir)
+	}
+
+	if name == "" {
+		return "", errors.New("song has no name")
+	}
+
+	if creator == "" || creator == "tracker" {
+		return "", errors.New("song has no creator, set it in song.New")
+	}
+
+	for _, s := range []string{name, creator} {
+		if strings.ContainsAny(s, `/\`) {
+			return "", fmt.Errorf("%q cannot be used in a file name", s)
+		}
+	}
+
+	return fmt.Sprintf("%d: %s - %s.opus", number, name, creator), nil
+}
+
 // writeOutput writes data to path, or stdout for "-", refusing to overwrite unless force is set
 func writeOutput(path string, force bool, data []byte, stdout io.Writer) error {
 	if path == "-" {
@@ -379,172 +419,6 @@ func build(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	return renderOpus(out, opus, force, stderr)
 }
 
-// trackNumber returns the number in a song folder name such as track12
-func trackNumber(base string) (int, bool) {
-	digits, ok := strings.CutPrefix(base, "track")
-	if !ok || digits == "" {
-		return 0, false
-	}
-
-	n, err := strconv.Atoi(digits)
-	if err != nil || n < 0 {
-		return 0, false
-	}
-
-	return n, true
-}
-
-// songOpusName returns the Opus file name for a song, as "N: name - creator.opus", where N is the number in the
-// song folder name
-func songOpusName(dir, name, creator string) (string, error) {
-	number, ok := trackNumber(filepath.Base(filepath.Clean(dir)))
-	if !ok {
-		return "", fmt.Errorf("%s: folder is not named trackN", dir)
-	}
-
-	if name == "" {
-		return "", errors.New("song has no name")
-	}
-
-	if creator == "" || creator == "tracker" {
-		return "", errors.New("song has no creator, set it in song.New")
-	}
-
-	for _, s := range []string{name, creator} {
-		if strings.ContainsAny(s, `/\`) {
-			return "", fmt.Errorf("%q cannot be used in a file name", s)
-		}
-	}
-
-	return fmt.Sprintf("%d: %s - %s.opus", number, name, creator), nil
-}
-
-// renderSongOpus rebuilds a song from its source, so the creator comes from the song's own data, and renders the
-// module to its file in outDir. It returns the path of the Opus file.
-func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (string, error) {
-	// the module is derived from the source, so replacing an older one is intended
-	if err := build([]string{"-f", "-no-opus", dir}, nil, stdout, stderr); err != nil {
-		return "", err
-	}
-
-	xm := filepath.Join(dir, "song.xm")
-
-	data, err := os.ReadFile(xm)
-	if err != nil {
-		return "", err
-	}
-
-	f, err := load.Read(bytes.NewBuffer(data))
-	if err != nil {
-		return "", fmt.Errorf("%s: %w", xm, err)
-	}
-
-	name := strings.TrimRight(string(f.Head.Name[:]), "\x00")
-	creator := strings.TrimRight(string(f.Head.TrackerName[:]), "\x00")
-
-	fileName, err := songOpusName(dir, name, creator)
-	if err != nil {
-		return "", err
-	}
-
-	path := filepath.Join(outDir, fileName)
-
-	if err := renderOpus(xm, path, force, stderr); err != nil {
-		return "", err
-	}
-
-	return path, nil
-}
-
-// opus exports every song in a tracks folder to an Opus file named after the song, its number and its creator
-func opus(args []string, stdout, stderr io.Writer) error {
-	var (
-		tracksDir string
-		outDir string
-		force bool
-	)
-
-	fs := flag.NewFlagSet("opus", flag.ContinueOnError)
-
-	fs.SetOutput(stderr)
-	fs.StringVar(&tracksDir, "tracks", "tracks", "folder holding the song folders")
-	fs.StringVar(&outDir, "out", "opus", "folder to write the Opus files to")
-	fs.BoolVar(&force, "f", false, "overwrite existing Opus files")
-
-	positional, err := parseArgs(fs, args)
-	if err != nil {
-		return err
-	}
-
-	if len(positional) != 0 {
-		fmt.Fprintf(stderr, "tracker opus: expected no inputs, got %d\n\n%s", len(positional), usage)
-		return errUsage
-	}
-
-	if err := checkOpusTools(); err != nil {
-		return err
-	}
-
-	entries, err := os.ReadDir(tracksDir)
-	if err != nil {
-		return err
-	}
-
-	type track struct {
-		dir string
-		number int
-	}
-
-	var tracks []track
-
-	for _, e := range entries {
-		if !e.IsDir() {
-			continue
-		}
-
-		dir := filepath.Join(tracksDir, e.Name())
-
-		if _, ok := songGoDir(dir); !ok {
-			if _, err := os.Stat(filepath.Join(dir, project.SongFile)); err != nil {
-				continue
-			}
-		}
-
-		number, ok := trackNumber(e.Name())
-		if !ok {
-			return fmt.Errorf("%s: folder is not named trackN", dir)
-		}
-
-		tracks = append(tracks, track{dir, number})
-	}
-
-	if len(tracks) == 0 {
-		return fmt.Errorf("no song folders in %s", tracksDir)
-	}
-
-	sort.Slice(tracks, func(i, j int) bool {
-		return tracks[i].number < tracks[j].number
-	})
-
-	if err := os.MkdirAll(outDir, 0o755); err != nil {
-		return err
-	}
-
-	var errs []error
-
-	for _, t := range tracks {
-		path, err := renderSongOpus(t.dir, outDir, force, stdout, stderr)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", t.dir, err))
-			continue
-		}
-
-		fmt.Fprintln(stdout, path)
-	}
-
-	return errors.Join(errs...)
-}
-
 func export(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	var o options
 
@@ -648,6 +522,131 @@ func render(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 
 	return writeOutput(o.out, o.force, file, stdout)
+}
+
+// renderSongOpus rebuilds a song from its source, so the creator comes from the song's own data, and renders the
+// module to its file in outDir. It returns the path of the Opus file.
+func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (string, error) {
+	// the module is derived from the source, so replacing an older one is intended
+	if err := build([]string{"-f", "-no-opus", dir}, nil, stdout, stderr); err != nil {
+		return "", err
+	}
+
+	xm := filepath.Join(dir, "song.xm")
+
+	data, err := os.ReadFile(xm)
+	if err != nil {
+		return "", err
+	}
+
+	f, err := load.Read(bytes.NewBuffer(data))
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", xm, err)
+	}
+
+	name := strings.TrimRight(string(f.Head.Name[:]), "\x00")
+	creator := strings.TrimRight(string(f.Head.TrackerName[:]), "\x00")
+
+	fileName, err := songOpusName(dir, name, creator)
+	if err != nil {
+		return "", err
+	}
+
+	path := filepath.Join(outDir, fileName)
+
+	if err := renderOpus(xm, path, force, stderr); err != nil {
+		return "", err
+	}
+
+	return path, nil
+}
+
+// opus exports every song in a tracks folder to an Opus file named after the song, its number and its creator
+func opus(args []string, stdout, stderr io.Writer) error {
+	type track struct {
+		dir string
+		number int
+	}
+
+	var (
+		tracksDir, outDir string
+		force bool
+	)
+
+	fs := flag.NewFlagSet("opus", flag.ContinueOnError)
+
+	fs.SetOutput(stderr)
+	fs.StringVar(&tracksDir, "tracks", "tracks", "folder holding the song folders")
+	fs.StringVar(&outDir, "out", "opus", "folder to write the Opus files to")
+	fs.BoolVar(&force, "f", false, "overwrite existing Opus files")
+
+	positional, err := parseArgs(fs, args)
+	if err != nil {
+		return err
+	}
+
+	if len(positional) != 0 {
+		fmt.Fprintf(stderr, "tracker opus: expected no inputs, got %d\n\n%s", len(positional), usage)
+		return errUsage
+	}
+
+	if err := checkOpusTools(); err != nil {
+		return err
+	}
+
+	entries, err := os.ReadDir(tracksDir)
+	if err != nil {
+		return err
+	}
+
+	var tracks []track
+
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+
+		dir := filepath.Join(tracksDir, e.Name())
+
+		if _, ok := songGoDir(dir); !ok {
+			if _, err := os.Stat(filepath.Join(dir, project.SongFile)); err != nil {
+				continue
+			}
+		}
+
+		number, ok := trackNumber(e.Name())
+		if !ok {
+			return fmt.Errorf("%s: folder is not named trackN", dir)
+		}
+
+		tracks = append(tracks, track{dir, number})
+	}
+
+	if len(tracks) == 0 {
+		return fmt.Errorf("no song folders in %s", tracksDir)
+	}
+
+	sort.Slice(tracks, func(i, j int) bool {
+		return tracks[i].number < tracks[j].number
+	})
+
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		return err
+	}
+
+	var errs []error
+
+	for _, t := range tracks {
+		path, err := renderSongOpus(t.dir, outDir, force, stdout, stderr)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", t.dir, err))
+			continue
+		}
+
+		fmt.Fprintln(stdout, path)
+	}
+
+	return errors.Join(errs...)
 }
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
