@@ -136,11 +136,11 @@ func (w pattern) drums(b, style int) {
 	}
 
 	for _, r := range kicks {
-		w.p.Hit(song.At(b, r), chKick, "C-2", w.k.kick, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, r), chKick, "C-2", w.k.kick, song.VolOpts(0x40)...)
 	}
 
 	for _, r := range []int{4, 12} {
-		w.p.Hit(song.At(b, r), chSnare, "C-4", w.k.snare, song.VolOpts(0x34)...)
+		w.p.Hit(song.At(b, r), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
 	}
 
 	for r := range song.RowsPerBar {
@@ -154,7 +154,7 @@ func (w pattern) drums(b, style int) {
 			vol = 0x26
 		}
 
-		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(0x40+r*6))...)
+		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(vol*3/2, song.Pan(0x40+r*6))...)
 	}
 }
 
@@ -256,7 +256,7 @@ func main() {
 			Name: "bass",
 			Recipe: bassRecipe,
 			Loop: true,
-			Volume: 48,
+			Volume: 60,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 2, 64),
 		}),
@@ -264,7 +264,7 @@ func main() {
 			Name: "lead",
 			Recipe: leadRecipe,
 			Loop: true,
-			Volume: 34,
+			Volume: 44,
 			Pan: 96,
 			Envelope: song.Points(0, 0, 2, 64),
 			Fadeout: 512,
@@ -272,21 +272,21 @@ func main() {
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
 			Recipe: kickRecipe,
-			Volume: 58,
+			Volume: 64,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
 		snare: s.Instrument(song.Instrument{
 			Name: "snare",
 			Recipe: snareRecipe,
-			Volume: 44,
+			Volume: 56,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
 			Recipe: hatRecipe,
-			Volume: 30,
+			Volume: 44,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
