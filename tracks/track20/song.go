@@ -3,7 +3,7 @@
 //
 // The track has no drum kit and no electronic bass: it is built from struck bronze, a bamboo flute and hand drums.
 // Two gangsa metallophones are tuned a few cents apart, as a gamelan's paired instruments are, so every interlocking
-// figure shimmers. The form follows a Balinese gong cycle: an unmetered suling opening, a slow entrance, then
+// figure shimmers. The form follows a Balinese gong cycle: a still suling opening, a slow entrance, then
 // alternating gilak sections that grow faster and denser before the gongs close the piece. Every sample is
 // synthesised here.
 //
@@ -58,7 +58,8 @@ type (
 		jublag, polos, sangsih, reyong, suling, trompong int
 		kendang, ceng, kajar, jegogan, air int
 		dense bool
-		sulingFrom int
+		slowGongs bool
+		kendangFrom, sulingFrom int
 		fill, roll bool
 	}
 )
@@ -101,7 +102,7 @@ var (
 	// c, d, f, g, a# is a rough twelve-tone stand-in for pelog
 	scale = [12]bool{true, false, true, false, false, true, false, true, false, false, true, false}
 
-	// themeA is the calm opening figure; themeB is its rhythmic, lower answer
+	// themeA is the first dance figure; themeB is its rhythmic, lower answer
 	themeA = theme{
 		bar("C-5 . . . D-5 . C-5 . A#4 . C-5 . D-5 . F-5 ."),
 		bar("G-5 . F-5 . D-5 . C-5 . D-5 . . . C-5 . . ."),
@@ -143,6 +144,17 @@ var (
 		bar("F-5 . . . D-5 . . . C-5 . . . . . . ."),
 		bar("A#4 . . . C-5 . . . D-5 . . . F-5 . . ."),
 		bar("C-5 . . . . . . . . . . . . . . ."),
+	}
+	// themeH is the searching solo that interrupts the dance
+	themeH = theme{
+		bar("G-5 . . . A#5 . . . G-5 . . . F-5 . . ."),
+		bar("D-5 . . . F-5 . . . G-5 . . . A#5 . . ."),
+		bar("C-6 . . . A#5 . . . G-5 . . . F-5 . . ."),
+		bar("D-5 . . . C-5 . . . . . . . . . . ."),
+		bar("F-5 . . . G-5 . . . A#5 . . . C-6 . . ."),
+		bar("D-6 . . . C-6 . . . A#5 . . . G-5 . . ."),
+		bar("F-5 . . . D-5 . . . C-5 . . . A#4 . . ."),
+		bar("G-4 . . . F-4 . . . . . . . . . . ."),
 	}
 	// themeE is the closing descent, one note ringing into the next
 	themeE = theme{
@@ -540,8 +552,31 @@ func (w pattern) tempo(row, tempo int) {
 	w.p.Hit(row, chFX, "...", nil, effect(0x0F, tempo))
 }
 
-// gongs marks the colotomic cycle: the great gong every four bars, the kempur halfway, and the small gongs on the beats
-func (w pattern) gongs(b int) {
+// gongs marks the colotomic cycle. The fast form sounds the great gong every four bars; the slow one, used for the
+// still sections, lets a single gong span all eight.
+func (w pattern) gongs(b int, slow bool) {
+	if slow {
+		if b == 0 {
+			w.p.Hit(0, chGong, "C-4", w.k.gong, song.Vol(0x46))
+		}
+
+		if b == 4 {
+			w.p.Hit(0, chKempur, "C-4", w.k.kempur, song.Vol(0x40))
+		}
+
+		if b%2 == 0 {
+			for _, r := range []int{4, 12} {
+				w.p.Hit(at(b, r), chKempyang, "C-4", w.k.kempyang, song.VolOpts(0x24, song.Pan(0x78))...)
+			}
+		}
+
+		if b == 7 {
+			w.p.Hit(at(b, 12), chKemong, "C-4", w.k.kemong, song.VolOpts(0x30, song.Pan(0x98))...)
+		}
+
+		return
+	}
+
 	if b%4 == 0 {
 		w.p.Hit(at(b, 0), chGong, "C-4", w.k.gong, song.Vol(0x46))
 	}
@@ -551,7 +586,7 @@ func (w pattern) gongs(b int) {
 	}
 
 	for _, r := range []int{4, 12} {
-		w.p.Hit(at(b, r), chKempyang, "C-4", w.k.kempyang, song.VolOpts(0x26, song.Pan(0x70))...)
+		w.p.Hit(at(b, r), chKempyang, "C-4", w.k.kempyang, song.VolOpts(0x26, song.Pan(0x78))...)
 	}
 
 	if b%4 == 3 {
@@ -565,7 +600,7 @@ func (w pattern) jegogan(b int, roots []string, vol int) {
 		return
 	}
 
-	w.p.Hit(at(b, 0), chJegogan, roots[b%len(roots)], w.k.jegogan, song.VolOpts(vol, song.Pan(0x68))...)
+	w.p.Hit(at(b, 0), chJegogan, roots[b%len(roots)], w.k.jegogan, song.VolOpts(vol, song.Pan(0x80))...)
 }
 
 // jublag plays the pokok at the slow structural pulse, on every quarter of the bar
@@ -578,7 +613,7 @@ func (w pattern) jublag(b int, line []string, vol int) {
 		}
 
 		prev = note
-		w.p.Hit(at(b, r), chJublag, transpose(note, -12), w.k.jublag, song.VolOpts(vol, song.Pan(0x58))...)
+		w.p.Hit(at(b, r), chJublag, transpose(note, -12), w.k.jublag, song.VolOpts(vol, song.Pan(0x78))...)
 	}
 }
 
@@ -636,7 +671,7 @@ func (w pattern) reyong(b int, line []string, vol int) {
 		}
 
 		prev = note
-		w.p.Hit(at(b, r), chReyong, transpose(note, -12), w.k.reyong, song.VolOpts(vol, song.Pan(0x78))...)
+		w.p.Hit(at(b, r), chReyong, transpose(note, -12), w.k.reyong, song.VolOpts(vol, song.Pan(0x84))...)
 	}
 }
 
@@ -673,7 +708,7 @@ func (w pattern) trompong(b int, line []string, vol int) {
 		return
 	}
 
-	w.p.Hit(at(b, 14), chTrompong, note, w.k.trompong, song.VolOpts(vol, song.Pan(0x88))...)
+	w.p.Hit(at(b, 14), chTrompong, note, w.k.trompong, song.VolOpts(vol, song.Pan(0x8C))...)
 }
 
 // kendang plays the hand-drum pattern: style 1 is sparse, 2 is a flowing two-beat and 3 is busy
@@ -785,7 +820,7 @@ func sectionPattern(s *song.Song, k *kit, sec section) *song.Pattern {
 	for b := range bars {
 		line := sec.theme[b%len(sec.theme)]
 
-		w.gongs(b)
+		w.gongs(b, sec.slowGongs)
 
 		if sec.jegogan > 0 {
 			w.jegogan(b, sec.roots, sec.jegogan)
@@ -811,7 +846,7 @@ func sectionPattern(s *song.Song, k *kit, sec section) *song.Pattern {
 			w.trompong(b, line, sec.trompong)
 		}
 
-		if sec.kendang > 0 {
+		if sec.kendang > 0 && b >= sec.kendangFrom {
 			w.kendang(b, sec.kendang)
 		}
 
@@ -824,7 +859,7 @@ func sectionPattern(s *song.Song, k *kit, sec section) *song.Pattern {
 		}
 
 		if sec.air > 0 {
-			w.drone(b, sec.air, 0x60)
+			w.drone(b, sec.air, 0x80)
 		}
 	}
 
@@ -834,7 +869,7 @@ func sectionPattern(s *song.Song, k *kit, sec section) *song.Pattern {
 
 	if sec.roll {
 		for _, b := range []int{6, 7} {
-			w.ceng(b, 0x1C, true)
+			w.ceng(b, 0x26, true)
 		}
 	}
 
@@ -855,14 +890,14 @@ func buildSection(s *song.Song, k *kit) *song.Pattern {
 	for b := range bars {
 		line := themeA[b]
 
-		w.gongs(b)
+		w.gongs(b, false)
 
 		if b%2 == 0 {
 			w.jegogan(b, rootsC, 0x34)
 		}
 
-		if b >= 1 && b%4 == 0 {
-			w.jublag(b, line, 0x32)
+		if b >= 2 {
+			w.jublag(b, line, 0x2C+b)
 		}
 
 		if b >= 2 {
@@ -897,9 +932,7 @@ func buildSection(s *song.Song, k *kit) *song.Pattern {
 			style = 3
 		}
 
-		if b >= 1 {
-			w.kendang(b, style)
-		}
+		w.kendang(b, style)
 
 		if b >= 3 {
 			w.ceng(b, 0x1E+b, b >= 6)
@@ -907,10 +940,6 @@ func buildSection(s *song.Song, k *kit) *song.Pattern {
 
 		if b >= 2 {
 			w.kajar(b, 0x1E)
-		}
-
-		if b == 0 {
-			w.drone(b, 0x1C, 0x60)
 		}
 	}
 
@@ -938,12 +967,13 @@ func tail(s *song.Song, k *kit) *song.Pattern {
 
 	w.p.Hit(0, chGong, "C-4", k.gong, song.Vol(0x46))
 	w.p.Hit(0, chJegogan, "C-4", k.jegogan, song.Vol(0x2E))
-	w.p.Hit(0, chAir, "C-4", k.air, song.VolOpts(0x20, song.Pan(0x60))...)
 	w.p.Hit(at(2, 0), chKempur, "C-4", k.kempur, song.Vol(0x38))
 
-	for _, ch := range []int{chAir, chSuling, chPolos, chSangsih, chReyong, chTrompong} {
+	for _, ch := range []int{chSuling, chPolos, chSangsih, chReyong, chTrompong} {
 		w.p.Hit(63, ch, "###", nil)
 	}
+
+	w.p.Hit(60, chAir, "###", nil)
 
 	return w.p
 }
@@ -1015,7 +1045,7 @@ func main() {
 			WAV: toWAV(sulingSample(8192)),
 			Loop: true,
 			Volume: 44,
-			Pan: 104,
+			Pan: 124,
 			Envelope: song.Points(0, 0, 6, 64, 48, 54),
 			Fadeout: 2048,
 		}),
@@ -1057,53 +1087,54 @@ func main() {
 	patterns := []*song.Pattern{
 		sectionPattern(s, k, section{
 			theme: themeD, tempo: 100, roots: rootsF, jegogan: 0x2E,
-			suling: 0x3C, trompong: 0x28, air: 0x1E, sulingFrom: 0,
+			suling: 0x3C, trompong: 0x28, air: 0x1C, sulingFrom: 0, slowGongs: true,
 		}),
 		sectionPattern(s, k, section{
 			theme: themeA, tempo: 112, roots: rootsC, jegogan: 0x32, jublag: 0x34,
 			polos: 0x30, reyong: 0x2C, suling: 0x3A, trompong: 0x28,
-			kendang: 1, ceng: 0x20, kajar: 0x1C, air: 0x1C, sulingFrom: 4,
+			kendang: 1, ceng: 0x20, kajar: 0x1C, air: 0, sulingFrom: 4,
 		}),
 		sectionPattern(s, k, section{
 			theme: themeA, tempo: 130, roots: rootsC, jegogan: 0x36, jublag: 0x36,
 			polos: 0x38, sangsih: 0x30, reyong: 0x32, suling: 0x3C, trompong: 0x2A,
-			kendang: 2, ceng: 0x22, kajar: 0x1E, air: 0x18, dense: true, fill: true,
+			kendang: 2, ceng: 0x22, kajar: 0x1E, air: 0, dense: true, fill: true,
 		}),
 		sectionPattern(s, k, section{
 			theme: themeA, tempo: 132, roots: rootsC, jegogan: 0x36, jublag: 0x36,
 			polos: 0x3A, sangsih: 0x32, reyong: 0x34, suling: 0x3C, trompong: 0x2C,
-			kendang: 3, ceng: 0x24, kajar: 0x20, air: 0x18, dense: true,
+			kendang: 3, ceng: 0x24, kajar: 0x20, air: 0, dense: true,
 			sulingFrom: 4, fill: true, roll: true,
 		}),
 		sectionPattern(s, k, section{
 			theme: themeB, tempo: 136, roots: rootsF, jegogan: 0x36, jublag: 0x36,
 			polos: 0x3A, sangsih: 0x32, reyong: 0x34, suling: 0x3C, trompong: 0x2C,
-			kendang: 3, ceng: 0x24, kajar: 0x20, air: 0x18, dense: true, fill: true,
+			kendang: 3, ceng: 0x24, kajar: 0x20, air: 0, dense: true, fill: true,
 		}),
 		sectionPattern(s, k, section{
-			theme: themeD, tempo: 104, roots: rootsF, jegogan: 0x30, jublag: 0x2A,
-			suling: 0x40, trompong: 0x2A, air: 0x20, sulingFrom: 0,
+			theme: themeH, tempo: 104, roots: rootsF, jegogan: 0x30, jublag: 0x2A,
+			suling: 0x40, trompong: 0x2A, air: 0, sulingFrom: 0, slowGongs: true,
+			kendang: 1, kendangFrom: 6, fill: true,
 		}),
 		buildSection(s, k),
 		sectionPattern(s, k, section{
 			theme: themeC, tempo: 148, roots: rootsC, jegogan: 0x38, jublag: 0x38,
 			polos: 0x3C, sangsih: 0x34, reyong: 0x36, suling: 0x3E, trompong: 0x2E,
-			kendang: 3, ceng: 0x26, kajar: 0x22, air: 0x18, dense: true, fill: true,
+			kendang: 3, ceng: 0x26, kajar: 0x22, air: 0, dense: true, fill: true,
 		}),
 		sectionPattern(s, k, section{
 			theme: themeC, tempo: 150, roots: rootsC, jegogan: 0x38, jublag: 0x38,
 			polos: 0x3C, sangsih: 0x34, reyong: 0x36, suling: 0x3E, trompong: 0x2E,
-			kendang: 3, ceng: 0x26, kajar: 0x22, air: 0x18, dense: true,
+			kendang: 3, ceng: 0x26, kajar: 0x22, air: 0, dense: true,
 			sulingFrom: 4, fill: true, roll: true,
 		}),
 		sectionPattern(s, k, section{
 			theme: themeB, tempo: 142, roots: rootsF, jegogan: 0x36, jublag: 0x38,
 			polos: 0x3C, sangsih: 0x34, reyong: 0x34, suling: 0x3C, trompong: 0x2C,
-			kendang: 3, ceng: 0x24, kajar: 0x20, air: 0x18, dense: true, fill: true,
+			kendang: 3, ceng: 0x24, kajar: 0x20, air: 0, dense: true, fill: true,
 		}),
 		sectionPattern(s, k, section{
 			theme: themeE, tempo: 116, roots: rootsC, jegogan: 0x32, jublag: 0x2C,
-			polos: 0x22, reyong: 0x2A, suling: 0x3E, trompong: 0x2A, air: 0x20,
+			polos: 0x22, reyong: 0x2A, suling: 0x3E, trompong: 0x2A, air: 0, slowGongs: true,
 		}),
 		tail(s, k),
 	}
