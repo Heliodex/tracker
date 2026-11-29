@@ -275,12 +275,12 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 	p := s.Pattern(song.RowsPerBar)
 
 	for i, note := range cMaj.pad {
-		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x1C, song.Pan(0x38+i*0x45))...)
+		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x16, song.Pan(0x38+i*0x45))...)
 		p.Hit(14, chPadL+i, "###", nil)
 	}
 
 	p.Hit(0, chBass, cMaj.bass, k.bass, song.VolOpts(0x22)...)
-	p.Hit(0, chLead, "G-5", k.lead, song.VolOpts(0x18, song.Pan(0xA0))...)
+	p.Hit(0, chLead, "G-5", k.lead, song.VolOpts(0x12, song.Pan(0xA0))...)
 	p.Hit(14, chBass, "###", nil)
 	p.Hit(14, chLead, "###", nil)
 
@@ -548,14 +548,14 @@ func pattern(s *song.Song, k *kit, section int, progression []chord) *song.Patte
 	for bar := range bars {
 		c := w.pick(bar)
 		energy := sectionEnergy(section, bar)
-		padVol, bassVol := 0x19, 0x2C
+		padVol, bassVol := 0x13, 0x2C
 
 		if energy >= 2 {
-			padVol, bassVol = 0x20, 0x34
+			padVol, bassVol = 0x1A, 0x34
 		}
 
 		if energy >= 3 {
-			padVol, bassVol = 0x24, 0x38
+			padVol, bassVol = 0x1E, 0x38
 		}
 
 		w.pads(bar, c, padVol)
@@ -574,7 +574,7 @@ func pattern(s *song.Song, k *kit, section int, progression []chord) *song.Patte
 
 		if section >= 2 && section <= 5 || section >= 6 && section <= 10 {
 			if section != 6 || bar >= 2 {
-				w.melody(bar, c, 0x27+energy, (section+bar)%3 == 2)
+				w.melody(bar, c, 0x1F+energy, (section+bar)%3 == 2)
 			}
 		}
 
