@@ -28,12 +28,13 @@ type (
 		k *kit
 	}
 
-	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression
+	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression.
+	// release fades the pads out late in the last bar
 	section struct {
 		padVol, bassVol, drumStyle, leadVol int
 		chords []string
 		phrase [][]hit
-		fill bool
+		fill, release bool
 	}
 )
 
@@ -212,6 +213,12 @@ func (w pattern) arrange(sec section) {
 	if sec.fill {
 		w.fill(3)
 	}
+
+	if sec.release {
+		for i := range 3 {
+			w.p.Hit(song.At(3, 8), chPad+i, "###", nil)
+		}
+	}
 }
 
 // newSection starts a pattern of four bars and lays out the section in it
@@ -358,6 +365,8 @@ func main() {
 	})
 	tail := newSection(s, k, section{
 		padVol: 0x1C,
+		chords: []string{"Dm", "Dm", "Dm", "Dm"},
+		release: true,
 	})
 
 	s.Play(
