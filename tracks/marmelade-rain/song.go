@@ -1,10 +1,10 @@
-// Command track15 writes "marmelade rain", an atmospheric jungle track, as an XM module, song.xm, in this folder.
+// Command marmelade-rain writes "marmelade rain", an atmospheric jungle track, as an XM module, song.xm, in this folder.
 //
 // The track takes its cue from marmelade_dream.xm: a hazy, vocal-heavy breakbeat at a slow jungle tempo, stitched
 // together from chopped breaks and long detuned pads. Every sample here is synthesised in this file rather than taken
 // from that module, so the folder holds only this program.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track15, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/marmelade-rain, or with tracker build.
 package main
 
 import (

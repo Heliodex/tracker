@@ -1,4 +1,4 @@
-// Command track20 writes "bronze garden", a gamelan-inspired piece in a five-note pelog scale, as an XM module,
+// Command bronze-garden writes "bronze garden", a gamelan-inspired piece in a five-note pelog scale, as an XM module,
 // song.xm, in this folder.
 //
 // The track has no drum kit and no electronic bass: it is built from struck bronze, a bamboo flute and hand drums.
@@ -7,7 +7,7 @@
 // alternating gilak sections that grow faster and denser before the gongs close the piece. Every sample is
 // synthesised here.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track20, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/bronze-garden, or with tracker build.
 package main
 
 import (
@@ -194,7 +194,7 @@ func at(bar, row int) int {
 func bar(s string) []string {
 	notes := strings.Fields(s)
 	if len(notes) != 16 {
-		panic("track20: bar has " + strings.TrimSpace(s) + ", want 16 notes")
+		panic("bronze-garden: bar has " + strings.TrimSpace(s) + ", want 16 notes")
 	}
 
 	return notes
@@ -714,7 +714,7 @@ func transpose(note string, semis int) string {
 
 	v := int(n) + semis
 	if v < 1 || v > 96 {
-		panic("track20: " + note + " transposed out of range")
+		panic("bronze-garden: " + note + " transposed out of range")
 	}
 
 	return types.Note(v).String()

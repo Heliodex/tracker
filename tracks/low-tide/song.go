@@ -1,6 +1,6 @@
-// Command track10 writes "low tide", a deep house track in F minor, as an XM module, song.xm, in this folder.
+// Command low-tide writes "low tide", a deep house track in F minor, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track10, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/low-tide, or with tracker build.
 package main
 
 import (

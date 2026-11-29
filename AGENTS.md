@@ -37,9 +37,9 @@ The text format is now write-only: `tracker export` writes it for inspection, bu
 
 ## Writing a song as Go code
 
-- `s.Instrument` adds a sample and its playback settings. A recipe is inline text; see `recipe/recipe.go` for the syntax. A `song.go` can also synthesise samples in memory and pass WAV bytes to `song.Instrument`, so a folder needs no sample files. Keep looping samples to whole cycles, as for a recipe: see `tracks/track15/song.go`.
+- `s.Instrument` adds a sample and its playback settings. A recipe is inline text; see `recipe/recipe.go` for the syntax. A `song.go` can also synthesise samples in memory and pass WAV bytes to `song.Instrument`, so a folder needs no sample files. Keep looping samples to whole cycles, as for a recipe: see `tracks/marmelade-rain/song.go`.
 - `s.Pattern` adds a fixed-size grid. `Hit`, `HitBar`, `Line` and `HitRows` write cells; `Play` appends patterns to the order. `RowsPerBar` is 16.
-- Existing tracks use `//go:embed samples` for WAV files that are not recipes; track2 and track13 are examples.
+- Existing tracks use `//go:embed samples` for WAV files that are not recipes; tracks/cool-guy is an example.
 - To listen to a recipe alone, render it outside the song folder: `go run ./cmd/tracker render -o /tmp/lead.wav path/to/recipe.txt`.
 
 ## Rules
@@ -66,7 +66,7 @@ Export every song to the top-level `opus/` folder with:
 
     go run ./cmd/tracker opus -f
 
-This builds each song folder in `tracks/` and writes `opus/N: name - creator.opus`, where N is the number in the folder name, such as `track10`.
+This builds each song folder in `tracks/` and writes `opus/name - creator.opus`.
 
 ## Samples and mixing
 

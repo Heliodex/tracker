@@ -1,6 +1,6 @@
-// Command track9 writes "glass harbour", a slow track in D minor, as an XM module, song.xm, in this folder.
+// Command glass-harbour writes "glass harbour", a slow track in D minor, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track9, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/glass-harbour, or with tracker build.
 package main
 
 import (

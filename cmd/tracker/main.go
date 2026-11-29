@@ -11,8 +11,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/Heliodex/tracker/load"
@@ -37,7 +35,7 @@ const usage = `usage:
       and the Opus file is rendered beside it
   tracker opus [-f] [-tracks DIR] [-out DIR]
       build every song folder in tracks (default "tracks") and write its Opus file to out
-      (default "opus"), named "N: name - creator.opus"
+      (default "opus"), named "name - creator.opus"
   tracker render -o out.wav [-f] recipe.txt
       render a sample recipe to a WAV file, to listen to it
 
@@ -237,29 +235,8 @@ func songGoDir(in string) (string, bool) {
 	return dir, true
 }
 
-// trackNumber returns the number in a song folder name such as track12
-func trackNumber(base string) (int, bool) {
-	digits, ok := strings.CutPrefix(base, "track")
-	if !ok || digits == "" {
-		return 0, false
-	}
-
-	n, err := strconv.Atoi(digits)
-	if err != nil || n < 0 {
-		return 0, false
-	}
-
-	return n, true
-}
-
-// songOpusName returns the Opus file name for a song, as "N: name - creator.opus", where N is the number in the
-// song folder name
-func songOpusName(dir, name, creator string) (string, error) {
-	number, ok := trackNumber(filepath.Base(filepath.Clean(dir)))
-	if !ok {
-		return "", fmt.Errorf("%s: folder is not named trackN", dir)
-	}
-
+// songOpusName returns the Opus file name for a song, as "name - creator.opus"
+func songOpusName(name, creator string) (string, error) {
 	if name == "" {
 		return "", errors.New("song has no name")
 	}
@@ -274,7 +251,7 @@ func songOpusName(dir, name, creator string) (string, error) {
 		}
 	}
 
-	return fmt.Sprintf("%d: %s - %s.opus", number, name, creator), nil
+	return fmt.Sprintf("%s - %s.opus", name, creator), nil
 }
 
 // writeOutput writes data to path, or stdout for "-", refusing to overwrite unless force is set
@@ -464,7 +441,7 @@ func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (s
 	name := strings.TrimRight(string(f.Head.Name[:]), "\x00")
 	creator := strings.TrimRight(string(f.Head.TrackerName[:]), "\x00")
 
-	fileName, err := songOpusName(dir, name, creator)
+	fileName, err := songOpusName(name, creator)
 	if err != nil {
 		return "", err
 	}
@@ -478,13 +455,8 @@ func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (s
 	return path, nil
 }
 
-// opus exports every song in a tracks folder to an Opus file named after the song, its number and its creator
+// opus exports every song in a tracks folder to an Opus file named after the song and its creator
 func opus(args []string, stdout, stderr io.Writer) error {
-	type track struct {
-		dir string
-		number int
-	}
-
 	var (
 		tracksDir, outDir string
 		force bool
@@ -516,7 +488,7 @@ func opus(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 
-	var tracks []track
+	var dirs []string
 
 	for _, e := range entries {
 		if !e.IsDir() {
@@ -526,26 +498,15 @@ func opus(args []string, stdout, stderr io.Writer) error {
 		dir := filepath.Join(tracksDir, e.Name())
 
 		if _, ok := songGoDir(dir); !ok {
-			if _, err := os.Stat(filepath.Join(dir, project.SongFile)); err != nil {
-				continue
-			}
+			continue
 		}
 
-		number, ok := trackNumber(e.Name())
-		if !ok {
-			return fmt.Errorf("%s: folder is not named trackN", dir)
-		}
-
-		tracks = append(tracks, track{dir, number})
+		dirs = append(dirs, dir)
 	}
 
-	if len(tracks) == 0 {
+	if len(dirs) == 0 {
 		return fmt.Errorf("no song folders in %s", tracksDir)
 	}
-
-	sort.Slice(tracks, func(i, j int) bool {
-		return tracks[i].number < tracks[j].number
-	})
 
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return err
@@ -553,10 +514,10 @@ func opus(args []string, stdout, stderr io.Writer) error {
 
 	var errs []error
 
-	for _, t := range tracks {
-		path, err := renderSongOpus(t.dir, outDir, force, stdout, stderr)
+	for _, dir := range dirs {
+		path, err := renderSongOpus(dir, outDir, force, stdout, stderr)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", t.dir, err))
+			errs = append(errs, fmt.Errorf("%s: %w", dir, err))
 			continue
 		}
 

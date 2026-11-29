@@ -1,4 +1,4 @@
-// Command track18 writes "paper satellites", an original C-major breakbeat shaped by the pulse and tonal centre of
+// Command paper-satellites writes "paper satellites", an original C-major breakbeat shaped by the pulse and tonal centre of
 // the supplied reference. The reference suggests a 120 BPM 4/4 groove, kick on beats one and three, a firm two/four
 // backbeat with occasional sixteenth pickups, and a C / Am / F / G harmonic vocabulary. All samples and phrases
 // below are newly synthesised and written as an XM module beside this file.

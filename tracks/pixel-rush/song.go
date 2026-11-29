@@ -1,6 +1,6 @@
-// Command track4 writes "pixel rush", a chiptune track, as an XM module, song.xm, in this folder.
+// Command pixel-rush writes "pixel rush", a chiptune track, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track4, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/pixel-rush, or with tracker build.
 package main
 
 import (

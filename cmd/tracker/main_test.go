@@ -12,8 +12,8 @@ import (
 )
 
 func TestBuildSongGo(t *testing.T) {
-	// track5 is a song.go folder, which the program builds into song.xm
-	const dir string = "../../tracks/track5"
+	// midnight-coffee is a song.go folder, which the program builds into song.xm
+	const dir string = "../../tracks/midnight-coffee"
 
 	var stdout, stderr bytes.Buffer
 
@@ -34,7 +34,7 @@ func TestBuildSongGo(t *testing.T) {
 func TestBuildSongGoRejectsOutput(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"build", "-no-opus", "-o", "x.xm", "../../tracks/track5"}, nil, &stdout, &stderr); err == nil {
+	if err := run([]string{"build", "-no-opus", "-o", "x.xm", "../../tracks/midnight-coffee"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
 	}
 }
@@ -135,7 +135,7 @@ func main() {
 		os.RemoveAll(root)
 	})
 
-	dir := filepath.Join(root, "track1")
+	dir := filepath.Join(root, "tiny")
 
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
@@ -153,7 +153,7 @@ func main() {
 		t.Fatalf("opus: %v\n%s", err, stderr.String())
 	}
 
-	data, err := os.ReadFile(filepath.Join(out, "1: tiny - Tester.opus"))
+	data, err := os.ReadFile(filepath.Join(out, "tiny - Tester.opus"))
 	if err != nil {
 		t.Fatalf("Opus file missing: %v\n%s", err, stdout.String())
 	}
@@ -219,9 +219,9 @@ func TestRenderRefusesBesideRecipe(t *testing.T) {
 }
 
 func TestSongOpusName(t *testing.T) {
-	const want string = "10: low tide - DeepSeek V4.1 Flash.opus"
+	const want string = "low tide - DeepSeek V4.1 Flash.opus"
 
-	got, err := songOpusName("tracks/track10", "low tide", "DeepSeek V4.1 Flash")
+	got, err := songOpusName("low tide", "DeepSeek V4.1 Flash")
 	if err != nil {
 		t.Fatalf("songOpusName: %v", err)
 	}
@@ -230,13 +230,10 @@ func TestSongOpusName(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 
-	if _, err := songOpusName("tracks/track10", "low tide", "tracker"); err == nil {
+	if _, err := songOpusName("low tide", "tracker"); err == nil {
 		t.Error("expected an error for a song with no creator")
 	}
 
-	if _, err := songOpusName("tracks/other", "low tide", "me"); err == nil {
-		t.Error("expected an error for a folder that is not trackN")
-	}
 }
 
 func TestUnknownCommand(t *testing.T) {

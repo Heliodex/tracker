@@ -1,6 +1,6 @@
-// Command track2 writes "cool guy", an XM module, song.xm, in this folder.
+// Command cool-guy writes "cool guy", an XM module, song.xm, in this folder.
 //
-// Run it from anywhere inside the repository with go run ./tracks/track2, or with tracker build.
+// Run it from anywhere inside the repository with go run ./tracks/cool-guy, or with tracker build.
 package main
 
 import (

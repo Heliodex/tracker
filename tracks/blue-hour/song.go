@@ -1,6 +1,6 @@
-// Command track6 writes "blue hour", a drum-and-bass track, as an XM module, song.xm, in this folder.
+// Command blue-hour writes "blue hour", a drum-and-bass track, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track6, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/blue-hour, or with tracker build.
 package main
 
 import (

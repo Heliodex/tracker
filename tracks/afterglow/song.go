@@ -1,6 +1,6 @@
-// Command track7 writes "afterglow", an uplifting trance track, as an XM module, song.xm, in this folder.
+// Command afterglow writes "afterglow", an uplifting trance track, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track7, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/afterglow, or with tracker build.
 package main
 
 import (

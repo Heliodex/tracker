@@ -1,6 +1,6 @@
-// Command track5 writes "midnight coffee", a lo-fi hip-hop track, as an XM module, song.xm, in this folder.
+// Command midnight-coffee writes "midnight coffee", a lo-fi hip-hop track, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/track5, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/midnight-coffee, or with tracker build.
 package main
 
 import (
