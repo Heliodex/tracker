@@ -180,7 +180,7 @@ func (w pattern) fill(b int) {
 
 // melody plays a phrase of lead notes in bar b, each held until the next note
 func (w pattern) melody(b int, phrase []hit, vol int) {
-	w.line(b, chLead, w.k.lead, phrase, vol, song.Vibrato(4, 2))
+	w.line(b, chLead, w.k.lead, phrase, vol, song.Vibrato(4, 2), song.Pan(0x00))
 }
 
 // line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options
@@ -214,7 +214,7 @@ func (w pattern) arp(b int, chord string, vol int) {
 	order := []int{0, 1, 2, 1}
 
 	for i, r := range []int{0, 2, 4, 6, 8, 10, 12, 14} {
-		w.p.Hit(song.At(b, r), chPluck, tones[order[i%len(order)]], w.k.pluck, song.VolOpts(vol, song.Pan(0xFF))...)
+		w.p.Hit(song.At(b, r), chPluck, tones[order[i%len(order)]], w.k.pluck, song.VolOpts(vol, song.Pan(0x70+i*6))...)
 	}
 }
 
@@ -250,7 +250,7 @@ func (w pattern) arrange(sec section) {
 		}
 
 		if sec.counter != nil {
-			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(0x00))
+			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(0xFF))
 		}
 	}
 
