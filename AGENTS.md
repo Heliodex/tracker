@@ -57,6 +57,9 @@ The text format is now write-only: `tracker export` writes it for inspection, bu
 - `Instrument.Volume`, `Pan` and `Fadeout` treat zero as their default (`FullVolume` 64, `CentrePan` 128, `DefaultFadeout` 256), not as a literal zero.
 - `recipe.Builder.New` starts at 16-bit, while a text recipe defaults to 8-bit. Call `Eight()` if 8-bit matters.
 - `tracker export -o` names a folder when the module has instruments, as `-d` does. `tracker build` runs `song.go` and overwrites `song.xm` and `song.opus`.
+- A looping recipe's sine frequencies must be exact multiples of `recipe.Rate / Frames`. A value rounded to six digits, such as `392.016` for 64 frames, fails the loop check, while `392.015625` passes. Print them at full precision, or compute them as `k * recipe.Rate / Frames`.
+- A layer's amplitude must be from 0 to 1, and a sum is only scaled down when it passes full scale. Scale a fitted sample whose fundamental is above 1 by hand, or it will not build.
+- A recipe holds one pitch and one level. A decay belongs in the instrument's `Envelope`, and a pitch glide is not possible, so a sample that sweeps is only an approximation.
 
 ## Creator and exported audio
 
