@@ -104,7 +104,8 @@ func (b *Builder) String() string {
 		fmt.Fprintf(&sb, "Layer: %s %s %s", l.wave, formatFloat(l.freq), formatFloat(l.amp))
 
 		for _, o := range l.opts {
-			sb.WriteString(" " + o)
+			sb.WriteString(" ")
+			sb.WriteString(o)
 		}
 
 		sb.WriteString("\n")
