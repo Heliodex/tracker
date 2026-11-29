@@ -448,6 +448,7 @@ func main() {
 		drumStyle: 2,
 		leadVol: 0x44,
 		counterVol: 0x40,
+		arpVol: 0x2C,
 		phrase: chorus,
 		counter: harmonize(chorus),
 		fill: true,
