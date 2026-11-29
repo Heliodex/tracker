@@ -31,12 +31,13 @@ type (
 	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression.
 	// counter answers the lead in the gaps between its notes, at counterVol
 	// arpVol plays an eighth-note pluck arpeggio over the chords
+	// swapPan puts the lead on the right and the counter on the left
 	// release fades the pads out late in the last bar
 	section struct {
 		padVol, bassVol, drumStyle, leadVol, counterVol, arpVol int
 		chords []string
 		phrase, counter [][]hit
-		fill, release bool
+		fill, release, swapPan bool
 	}
 )
 
@@ -239,11 +240,15 @@ func (w pattern) arrange(sec section) {
 		chords = progression
 	}
 
-	// the lead moves to the left only when the counter answers it, and is centred otherwise
-	leadPan := 0x80
+	// the lead moves to the left when the counter answers it, and is centred otherwise
+	leadPan, counterPan := 0x80, 0xC0
 
 	if sec.counter != nil {
 		leadPan = 0x40
+	}
+
+	if sec.swapPan {
+		leadPan, counterPan = 0xC0, 0x40
 	}
 
 	for b, chord := range chords {
@@ -257,7 +262,7 @@ func (w pattern) arrange(sec section) {
 		}
 
 		if sec.counter != nil {
-			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(0xC0))
+			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(counterPan))
 		}
 	}
 
@@ -446,6 +451,7 @@ func main() {
 		phrase: chorus,
 		counter: harmonize(chorus),
 		fill: true,
+		swapPan: true,
 	})
 	break2P := newSection(s, k, section{
 		padVol: 0x24,
