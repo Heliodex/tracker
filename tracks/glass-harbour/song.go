@@ -106,24 +106,17 @@ var (
 		{{0, "C#5"}, {4, "E-5"}, {8, "A-5"}, {10, "G-5"}, {12, "C#5"}, {14, "E-5"}},
 	}
 
-	// verseCounter, chorusCounter and verse2Counter sit in the gaps of their lead phrase, a third or so below it
-	verseCounter = [][]hit{
-		{{2, "F-4"}, {10, "A-4"}, {14, "F-4"}},
-		{{2, "F-4"}, {6, "A#4"}, {14, "D-4"}},
-		{{2, "F-4"}, {10, "C-5"}, {14, "F-4"}},
-		{{2, "E-4"}, {6, "G-4"}, {10, "E-4"}},
-	}
-	chorusCounter = [][]hit{
-		{{6, "F-4"}, {10, "A-4"}, {14, "F-4"}},
-		{{6, "D-4"}, {10, "F-4"}, {14, "A#4"}},
-		{{6, "C-4"}, {14, "F-4"}},
-		{{6, "E-4"}, {10, "G-4"}},
-	}
-	verse2Counter = [][]hit{
-		{{10, "A-4"}, {14, "D-4"}},
-		{{6, "D-4"}, {14, "F-4"}},
-		{{2, "F-4"}, {10, "A-4"}},
-		{{6, "G-4"}, {10, "G-4"}},
+	// thirdBelow is the diatonic third under each lead note in D minor, so a harmony moves with the lead
+	thirdBelow = map[string]string{
+		"A-4": "F-4",
+		"A#4": "G-4",
+		"C-5": "A-4",
+		"D-5": "A#4",
+		"E-5": "C-5",
+		"F-5": "D-5",
+		"G-5": "E-5",
+		"A-5": "F-5",
+		"G-4": "E-4",
 	}
 )
 
@@ -272,6 +265,25 @@ func (w pattern) arrange(sec section) {
 	}
 }
 
+// harmonize returns a phrase on the same rows as phrase, with each note moved to its third below
+func harmonize(phrase [][]hit) [][]hit {
+	out := make([][]hit, len(phrase))
+
+	for b, bar := range phrase {
+		for _, h := range bar {
+			note, ok := thirdBelow[h.note]
+
+			if !ok {
+				log.Fatalf("no third below %s", h.note)
+			}
+
+			out[b] = append(out[b], hit{h.row, note})
+		}
+	}
+
+	return out
+}
+
 // newSection starts a pattern of four bars and lays out the section in it
 func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
@@ -362,7 +374,7 @@ func main() {
 		leadVol: 0x34,
 		counterVol: 0x3A,
 		phrase: verse,
-		counter: verseCounter,
+		counter: harmonize(verse),
 	})
 	chorusP := newSection(s, k, section{
 		padVol: 0x30,
@@ -371,7 +383,7 @@ func main() {
 		leadVol: 0x40,
 		counterVol: 0x3E,
 		phrase: chorus,
-		counter: chorusCounter,
+		counter: harmonize(chorus),
 		fill: true,
 	})
 	breakP := newSection(s, k, section{
@@ -392,7 +404,7 @@ func main() {
 		leadVol: 0x34,
 		counterVol: 0x3A,
 		phrase: verse2,
-		counter: verse2Counter,
+		counter: harmonize(verse2),
 	})
 	bridgeP := newSection(s, k, section{
 		padVol: 0x28,
@@ -425,7 +437,7 @@ func main() {
 		leadVol: 0x44,
 		counterVol: 0x40,
 		phrase: chorus,
-		counter: chorusCounter,
+		counter: harmonize(chorus),
 		fill: true,
 	})
 	break2P := newSection(s, k, section{
