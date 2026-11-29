@@ -1,6 +1,6 @@
-// Command untitled-groove writes a 120 BPM four-bar groove in C major, as an XM module, song.xm, in this folder.
+// Command open-window writes "open window", a 120 BPM four-bar groove in C major, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/untitled-groove, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/open-window, or with tracker build.
 package main
 
 import (
@@ -214,7 +214,7 @@ func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
 }
 
 func main() {
-	s := song.New("untitled groove", "Claude Haiku 5.5", numChannels)
+	s := song.New("open window", "Claude Haiku 5.5", numChannels)
 
 	s.Timing(speed, tempo)
 
