@@ -178,16 +178,16 @@ func (w arrangement) drums(bar, level int) {
 	}
 
 	if level >= 2 || bar%2 == 0 {
-		w.p.Hit(at(bar, 4), chSnare, "C-4", w.k.snare, song.VolOpts(0x2E, song.Pan(0x88))...)
-		w.p.Hit(at(bar, 12), chSnare, "C-4", w.k.snare, song.VolOpts(0x40, song.Pan(0x78))...)
+		w.p.Hit(at(bar, 4), chSnare, "C-4", w.k.snare, song.VolOpts(0x2E, song.Pan(0x58))...)
+		w.p.Hit(at(bar, 12), chSnare, "C-4", w.k.snare, song.VolOpts(0x40, song.Pan(0xA8))...)
 
 		if level >= 2 {
-			w.p.Hit(at(bar, 12), chPerc, "C-4", w.k.rim, song.VolOpts(0x24, song.Pan(0x90))...)
+			w.p.Hit(at(bar, 12), chPerc, "C-4", w.k.rim, song.VolOpts(0x24, song.Pan(0x30))...)
 		}
 	}
 
 	if level >= 3 && bar%2 == 1 {
-		w.p.Hit(at(bar, 14), chSnare, "C-4", w.k.snare, song.VolOpts(0x1B, song.Pan(0x90))...)
+		w.p.Hit(at(bar, 14), chSnare, "C-4", w.k.snare, song.VolOpts(0x1B, song.Pan(0xC0))...)
 	}
 
 	for i, row := range []int{0, 2, 4, 6, 8, 10, 12, 14} {
@@ -201,21 +201,21 @@ func (w arrangement) drums(bar, level int) {
 			vol = 0x20
 		}
 
-		pan := 0x68
+		pan := 0x20
 
 		if i%2 == 1 {
-			pan = 0xA0
+			pan = 0xE0
 		}
 
 		w.p.Hit(at(bar, row), chHat, "C-4", w.k.hat, song.VolOpts(vol, song.Pan(pan))...)
 	}
 
 	if level >= 3 {
-		w.p.Hit(at(bar, 6), chPerc, "C-4", w.k.rim, song.VolOpts(0x18, song.Pan(0x60))...)
-		w.p.Hit(at(bar, 14), chPerc, "C-4", w.k.rim, song.VolOpts(0x1C, song.Pan(0xA0))...)
+		w.p.Hit(at(bar, 6), chPerc, "C-4", w.k.rim, song.VolOpts(0x18, song.Pan(0x30))...)
+		w.p.Hit(at(bar, 14), chPerc, "C-4", w.k.rim, song.VolOpts(0x1C, song.Pan(0xD0))...)
 
 		if bar%4 == 0 {
-			w.p.Hit(at(bar, 8), chHat, "C-4", w.k.open, song.VolOpts(0x21, song.Pan(0xB0))...)
+			w.p.Hit(at(bar, 8), chHat, "C-4", w.k.open, song.VolOpts(0x21, song.Pan(0xD0))...)
 		}
 	}
 }
