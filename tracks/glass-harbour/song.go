@@ -225,7 +225,7 @@ func (w pattern) pads(b int, chord string, vol int) {
 		return
 	}
 
-	pans := [3]int{0x50, 0x80, 0xB0}
+	pans := [3]int{0x20, 0x80, 0xE0}
 
 	for i, note := range song.Triad(chord, 3) {
 		w.p.Hit(song.At(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
