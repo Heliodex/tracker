@@ -1,7 +1,7 @@
 // Command sunroom writes "sunroom", a calm, warm song in G major, as an XM module, song.xm, in this folder.
 //
 // The feel follows the reference track: 92 BPM, a I-V-vi-IV loop, felt keys, a round bass, brushed percussion,
-// a breathy flute and a music-box melody, with a slow build and a long fade. Every sample is synthesised here.
+// a soft clarinet and a music-box melody, with a slow build and a long fade. Every sample is synthesised here.
 //
 // Build it from the repository root with go run ./tracks/sunroom, or with tracker build. Render the module with
 //
@@ -42,7 +42,7 @@ type (
 
 	// kit holds the instruments, numbered as they are added to the song
 	kit struct {
-		keys, pad, air, bass, sub, flute, bell, pluck, kick, brush, shaker, ride, swell *song.Instrument
+		keys, pad, air, bass, sub, clarinet, bell, pluck, kick, brush, shaker, ride, swell *song.Instrument
 	}
 
 	// arr wraps a song pattern with the instruments to play it with
@@ -698,7 +698,7 @@ func breath(s *song.Song, k *kit) *song.Pattern {
 		w.keysBar(b, c, 0x11)
 		w.bassBar(b, c, false, 0x26)
 		w.subBar(b, c, 0x17)
-		w.line(b, bridgeTune[b], k.flute, chLead, 0x2A, 0x74)
+		w.line(b, bridgeTune[b], k.clarinet, chLead, 0x2A, 0x74)
 		w.arpBar(b, c, 0x12)
 
 		if b%2 == 1 {
@@ -788,7 +788,7 @@ func lift(s *song.Song, k *kit, second bool) *song.Pattern {
 		w.bassBar(b, c, true, 0x3A)
 		w.subBar(b, c, 0x1F)
 		w.drums(b, 2)
-		w.line(b, tune[b], k.flute, chLead, 0x2F, 0x74)
+		w.line(b, tune[b], k.clarinet, chLead, 0x2F, 0x74)
 		w.arpBar(b, c, 0x15)
 
 		if b%2 == 1 {
@@ -1046,10 +1046,13 @@ func brushSample(seed uint64) []float64 {
 	return normalise(fadeOut(out, 150))
 }
 
-// fluteSample is a breathy flute with a slow vibrato, tuned to C-4. It has no attack or release of its own: the
-// instrument's envelope and fadeout shape each note, so the shape stays the same whatever the pitch. The sample is
-// long enough that the highest notes, which play more than three times faster, still have sound left at a long hold.
-func fluteSample(sec float64, seed uint64) []float64 {
+// clarinetHarmonics are the partial levels of the clarinet: mostly odd harmonics, which give it its hollow, woody warmth
+var clarinetHarmonics = []float64{1, 0, 0.42, 0, 0.18, 0, 0.08, 0, 0.03}
+
+// clarinetSample is a soft, woody clarinet, tuned to C-4. It has no attack or release of its own, so
+// the instrument's envelope and fadeout shape each note whatever the pitch. The sample is long enough that the
+// highest notes, which play more than three times faster, still have sound left at a long hold.
+func clarinetSample(sec float64, seed uint64) []float64 {
 	n := int(sec * rate)
 	out := make([]float64, n)
 	r := &rng{
@@ -1059,12 +1062,16 @@ func fluteSample(sec float64, seed uint64) []float64 {
 	var phase, breath float64
 
 	for i := range out {
-		t := float64(i) / rate
-		vib := 1 + 0.0035*math.Sin(2*math.Pi*4.9*t)*math.Min(t/0.4, 1)
-		phase += base * vib / rate
-		breath += 0.30 * (r.next() - breath)
-		s := math.Sin(2*math.Pi*phase) + 0.14*math.Sin(4*math.Pi*phase+0.6) + 0.05*math.Sin(6*math.Pi*phase+1.2)
-		out[i] = s*0.7 + breath*0.35
+		phase += base / rate
+		breath += 0.25 * (r.next() - breath)
+
+		var s float64
+
+		for h, amp := range clarinetHarmonics {
+			s += amp * math.Sin(2*math.Pi*phase*float64(h+1))
+		}
+
+		out[i] = s*0.7 + breath*0.12
 	}
 
 	return normalise(fadeOut(out, 600))
@@ -1257,7 +1264,7 @@ func up(notes []hit) []hit {
 	return out
 }
 
-// verse is the main calm section, with the flute carrying the tune
+// verse is the main calm section, with the clarinet carrying the tune
 func verse(s *song.Song, k *kit, second, final bool) *song.Pattern {
 	w := arr{s.Pattern(rows), k}
 	prog, tune := verseA, themeA
@@ -1272,7 +1279,7 @@ func verse(s *song.Song, k *kit, second, final bool) *song.Pattern {
 		w.bassBar(b, c, second, 0x36)
 		w.subBar(b, c, 0x1D)
 		w.drums(b, 1)
-		w.line(b, tune[b], k.flute, chLead, 0x2A, 0x74)
+		w.line(b, tune[b], k.clarinet, chLead, 0x2A, 0x74)
 
 		switch {
 		case final:
@@ -1299,7 +1306,7 @@ func main() {
 	keys := keysSample(2.6)
 	bass := bassSample(4096)
 	sub := subSample(4096)
-	flute := fluteSample(10, 0xC33)
+	clarinet := clarinetSample(10, 0xC33)
 	bell := bellSample(2.4)
 	pluck := pluckSample(1.1)
 	kick := kickSample()
@@ -1351,9 +1358,9 @@ func main() {
 			Envelope: song.Points(0, 0, 12, 64, 200, 58),
 			Fadeout: 6000,
 		}),
-		flute: s.Instrument(song.Instrument{
-			Name: "soft flute",
-			WAV: toWAV(flute),
+		clarinet: s.Instrument(song.Instrument{
+			Name: "soft clarinet",
+			WAV: toWAV(clarinet),
 			Volume: 46,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 3, 64),
