@@ -239,7 +239,7 @@ func (w arrangement) melody(bar int, c chord, volume int, variation bool) {
 }
 
 func (w arrangement) pads(bar int, c chord, volume int) {
-	pans := [3]int{0x38, 0x80, 0xC8}
+	pans := [3]int{0x00, 0x80, 0xFF}
 
 	for i, note := range c.pad {
 		ch := chPadL + i
@@ -273,14 +273,15 @@ func (w arrangement) fade(row, volume int) {
 
 func ending(s *song.Song, k *kit) *song.Pattern {
 	p := s.Pattern(song.RowsPerBar)
+	pans := [3]int{0x00, 0x80, 0xFF}
 
 	for i, note := range cMaj.pad {
-		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x16, song.Pan(0x38+i*0x45))...)
+		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x16, song.Pan(pans[i]))...)
 		p.Hit(14, chPadL+i, "###", nil)
 	}
 
 	p.Hit(0, chBass, cMaj.bass, k.bass, song.VolOpts(0x22)...)
-	p.Hit(0, chLead, "G-5", k.lead, song.VolOpts(0x12, song.Pan(0xA0))...)
+	p.Hit(0, chLead, "G-5", k.lead, song.VolOpts(0x18, song.Pan(0xA0))...)
 	p.Hit(14, chBass, "###", nil)
 	p.Hit(14, chLead, "###", nil)
 
@@ -574,7 +575,7 @@ func pattern(s *song.Song, k *kit, section int, progression []chord) *song.Patte
 
 		if section >= 2 && section <= 5 || section >= 6 && section <= 10 {
 			if section != 6 || bar >= 2 {
-				w.melody(bar, c, 0x1F+energy, (section+bar)%3 == 2)
+				w.melody(bar, c, 0x27+energy, (section+bar)%3 == 2)
 			}
 		}
 
