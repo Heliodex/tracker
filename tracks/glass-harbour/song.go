@@ -67,7 +67,7 @@ var (
 	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.3).Sine(recipe.Note(256, "C-5"), 0.06).String()
 	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-5"), 0.1).Sine(recipe.Note(256, "C-6"), 0.03).String()
 	pluckRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.2).Triangle(recipe.Note(512, "C-5"), 0.05).String()
-	// the kick is played at C-2, two octaves below the base note, so these layers sound at a quarter of their frequency: 60 Hz and 120 Hz
+	// the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
 	kickRecipe = recipe.New(2000).Sine(240, 0.9).Sine(480, 0.2).Noise(2000, 0.03).String()
 	snareRecipe = recipe.New(2400).Noise(900, 0.5).Triangle(200, 0.2).String()
 	hatRecipe = recipe.New(400).Noise(4000, 0.35).String()
@@ -155,7 +155,7 @@ func (w pattern) drums(b, style int) {
 	}
 
 	for _, r := range kicks {
-		w.p.Hit(song.At(b, r), chKick, "C-2", w.k.kick, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, r), chKick, "C-3", w.k.kick, song.VolOpts(0x3C)...)
 	}
 
 	for _, r := range []int{4, 12} {
