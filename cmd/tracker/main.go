@@ -1,4 +1,5 @@
-// Command tracker converts FastTracker II (.xm) modules to and from a text format.
+// Command tracker builds Go songs, exports FastTracker II (.xm) modules to text for inspection, and renders
+// recipes and Opus files.
 package main
 
 import (
@@ -18,7 +19,6 @@ import (
 	"github.com/Heliodex/tracker/loadtext"
 	"github.com/Heliodex/tracker/project"
 	"github.com/Heliodex/tracker/recipe"
-	"github.com/Heliodex/tracker/save"
 	"github.com/Heliodex/tracker/wav"
 )
 
@@ -32,12 +32,7 @@ const usage = `usage:
       convert an XM module to the text format
       modules with instruments become a folder: dir/song.txt and dir/samples/*.wav
       (dir defaults to the module name), other modules print the text to stdout
-  tracker build [-o out.xm] [-f] [-no-opus] module.txt
-  tracker build [-o out.xm] [-f] [-no-opus] folder
-      convert a text module, or a folder holding song.txt, to XM (module.xm by default),
-      and render it beside the XM as an Opus file (module.opus), using openmpt123 and ffmpeg.
-      A default output is rebuilt over an old one; an explicit -o still needs -f
-  tracker build [-f] [-no-opus] folder
+  tracker build [-no-opus] folder
       a folder holding song.go is built by running it with go run; the program writes the module,
       and the Opus file is rendered beside it
   tracker opus [-f] [-tracks DIR] [-out DIR]
@@ -51,8 +46,8 @@ Flags:
   -o FILE   output file, "-" for stdout; for a module with instruments, the export folder
   -f        overwrite existing files
 
-Use "-" as the input to read from stdin. Reading from stdin needs -o with build,
-and -d or -o with export when the module has instruments.
+Use "-" as the input to read from stdin. Reading from stdin needs -o with export,
+and -d or -o when the module has instruments.
 `
 
 var (
@@ -299,14 +294,12 @@ func writeOutput(path string, force bool, data []byte, stdout io.Writer) error {
 	return os.WriteFile(path, data, 0o644)
 }
 
-func build(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
-	var (
-		o options
-		noOpus bool
-	)
+func build(args []string, stdout, stderr io.Writer) error {
+	var noOpus bool
 
-	fs := newFlagSet("build", stderr, &o)
+	fs := flag.NewFlagSet("build", flag.ContinueOnError)
 
+	fs.SetOutput(stderr)
 	fs.BoolVar(&noOpus, "no-opus", false, "do not render the module to an Opus file beside it")
 
 	positional, err := parseArgs(fs, args)
@@ -315,108 +308,32 @@ func build(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 
 	if len(positional) != 1 {
-		fmt.Fprintf(stderr, "tracker build: expected one input, got %d\n\n%s", len(positional), usage)
+		fmt.Fprintf(stderr, "tracker build: expected one folder, got %d\n\n%s", len(positional), usage)
 		return errUsage
 	}
 
 	in := positional[0]
-
-	if dir, ok := songGoDir(in); ok {
-		if o.out != "" {
-			return errors.New("a song.go writes its own output, so -o does not apply")
-		}
-
-		if !noOpus {
-			if err := checkOpusTools(); err != nil {
-				return err
-			}
-		}
-
-		if err := runSongGo(dir, stdout, stderr); err != nil {
-			return err
-		}
-
-		if noOpus {
-			return nil
-		}
-
-		// the program has just written song.xm, so its Opus file replaces any older one
-		return renderOpus(filepath.Join(dir, "song.xm"), filepath.Join(dir, "song.opus"), true, stderr)
+	dir, ok := songGoDir(in)
+	if !ok {
+		return fmt.Errorf("%s: build needs a folder holding song.go", in)
 	}
 
-	// a folder means its song.txt
-	if in != "-" {
-		if info, err := os.Stat(in); err == nil && info.IsDir() {
-			in = filepath.Join(in, project.SongFile)
-		}
-	}
-
-	out := o.out
-	if out == "" {
-		if in == "-" {
-			return errors.New("reading from stdin needs -o")
-		}
-
-		out = strings.TrimSuffix(in, filepath.Ext(in)) + ".xm"
-	}
-
-	if in != "-" && out == in {
-		return fmt.Errorf("output would overwrite the input %s", in)
-	}
-
-	// A default output is generated, so rebuilding replaces it. An explicit -o is the caller's file, so it still
-	// needs -f to overwrite.
-	force := o.force || o.out == ""
-
-	// Opus is rendered beside a file, so it is skipped when the module goes to stdout. Everything is checked
-	// before anything is written, so a missing tool or an existing file doesn't leave a half-finished build.
-	wantOpus := !noOpus && out != "-"
-	opus := opusPath(out)
-
-	if wantOpus {
+	if !noOpus {
 		if err := checkOpusTools(); err != nil {
 			return err
 		}
-
-		if !force {
-			if err := refuseExisting(opus); err != nil {
-				return err
-			}
-		}
 	}
 
-	data, err := readInput(in, stdin)
-	if err != nil {
+	if err := runSongGo(dir, stdout, stderr); err != nil {
 		return err
 	}
 
-	// samples are read relative to the text file, or the current folder for stdin
-	dir := "."
-
-	if in != "-" {
-		dir = filepath.Dir(in)
-	}
-
-	f, err := project.Build(bytes.NewReader(data), dir)
-	if err != nil {
-		return fmt.Errorf("%s: %w", in, err)
-	}
-
-	var xm bytes.Buffer
-
-	if err := save.Write(&xm, f); err != nil {
-		return fmt.Errorf("%s: %w", in, err)
-	}
-
-	if err := writeOutput(out, force, xm.Bytes(), stdout); err != nil {
-		return err
-	}
-
-	if !wantOpus {
+	if noOpus {
 		return nil
 	}
 
-	return renderOpus(out, opus, force, stderr)
+	// the program has just written song.xm, so its Opus file replaces any older one
+	return renderOpus(filepath.Join(dir, "song.xm"), filepath.Join(dir, "song.opus"), true, stderr)
 }
 
 func export(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
@@ -528,7 +445,7 @@ func render(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 // module to its file in outDir. It returns the path of the Opus file.
 func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (string, error) {
 	// the module is derived from the source, so replacing an older one is intended
-	if err := build([]string{"-f", "-no-opus", dir}, nil, stdout, stderr); err != nil {
+	if err := build([]string{"-no-opus", dir}, stdout, stderr); err != nil {
 		return "", err
 	}
 
@@ -659,7 +576,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	case "export":
 		return export(args[1:], stdin, stdout, stderr)
 	case "build":
-		return build(args[1:], stdin, stdout, stderr)
+		return build(args[1:], stdout, stderr)
 	case "opus":
 		return opus(args[1:], stdout, stderr)
 	case "render":

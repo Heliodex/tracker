@@ -1,27 +1,25 @@
-// Package project reads and writes a module as a folder: a song.txt in the text format, and a samples
-// directory holding each sample as a WAV file, or as a recipe that is rendered on build.
+// Package project exports a module as a folder: a song.txt in the text format, and a samples
+// directory holding each sample as a WAV file.
 //
 //	song/
 //	  song.txt
 //	  samples/
-//	    00-00-kick.wav     or     00-00-kick.txt
+//	    00-00-kick.wav
 //
-// A sample's File is its path without an extension. Build uses base.wav if it exists, or base.txt
-// rendered as a recipe, and fails if both exist. A File ending in .wav or .txt is accepted too.
+// The text is written for inspection and is not read back into a module. A sample's File is its
+// path without an extension; Export refuses to replace an existing recipe.
 package project
 
 import (
 	"bytes"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/Heliodex/tracker/loadtext"
-	"github.com/Heliodex/tracker/recipe"
 	"github.com/Heliodex/tracker/types"
 	"github.com/Heliodex/tracker/wav"
 )
@@ -41,92 +39,6 @@ func exists(path string) (bool, error) {
 	}
 
 	return false, err
-}
-
-// loadSample reads the sample data and bit depth from a WAV file, or renders a recipe
-func loadSample(path string, isRecipe bool) (pcm []uint8, sixteen bool, err error) {
-	if isRecipe {
-		fh, err := os.Open(path)
-		if err != nil {
-			return nil, false, err
-		}
-
-		defer fh.Close()
-
-		return recipe.Render(fh)
-	}
-
-	file, err := os.ReadFile(path)
-	if err != nil {
-		return nil, false, err
-	}
-
-	return wav.Decode(file)
-}
-
-// sampleFile finds the file for a sample reference, which is base.wav or base.txt, but not both.
-// It returns true when the file is a recipe.
-func sampleFile(dir, ref string) (path string, isRecipe bool, err error) {
-	base := strings.TrimSuffix(strings.TrimSuffix(ref, ".wav"), ".txt")
-	rel := filepath.FromSlash(base)
-
-	if !filepath.IsLocal(rel) {
-		return "", false, fmt.Errorf("%q is not inside the project folder", ref)
-	}
-
-	wavPath := filepath.Join(dir, rel+".wav")
-	txtPath := filepath.Join(dir, rel+".txt")
-
-	hasWav, err := exists(wavPath)
-	if err != nil {
-		return "", false, err
-	}
-
-	hasTxt, err := exists(txtPath)
-	if err != nil {
-		return "", false, err
-	}
-
-	switch {
-	case hasWav && hasTxt:
-		return "", false, fmt.Errorf("%s has both a .wav and a .txt recipe, remove one", base)
-	case hasWav:
-		return wavPath, false, nil
-	case hasTxt:
-		return txtPath, true, nil
-	}
-
-	return "", false, fmt.Errorf("no sample file for %s, expected a .wav or .txt", base)
-}
-
-// Build reads the text-format module from r, and loads the sample for each sample from inside dir.
-// The result is ready for save.Write.
-func Build(r io.Reader, dir string) (*types.File, error) {
-	tf, err := loadtext.ReadText(r)
-	if err != nil {
-		return nil, err
-	}
-
-	for i := range tf.Instruments {
-		for s := range tf.Instruments[i].Samples {
-			sample := &tf.Instruments[i].Samples[s]
-
-			path, isRecipe, err := sampleFile(dir, sample.File)
-			if err != nil {
-				return nil, fmt.Errorf("instrument %d sample %d: %w", i, s, err)
-			}
-
-			pcm, sixteen, err := loadSample(path, isRecipe)
-			if err != nil {
-				return nil, fmt.Errorf("instrument %d sample %d: %w", i, s, err)
-			}
-
-			sample.Data = pcm
-			sample.Sixteen = sixteen
-		}
-	}
-
-	return tf.ToFile()
 }
 
 // slug turns a sample name into part of a file name

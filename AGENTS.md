@@ -33,7 +33,7 @@ func main() {
 
 Build with `go run ./cmd/tracker build tracks/my-song`, which runs the program, writes `song.xm`, and renders `song.opus` beside it. Use `-no-opus` to skip the render.
 
-The text format still exists for `tracker export`, but new songs are written in Go.
+The text format is now write-only: `tracker export` writes it for inspection, but it is not read back into a module.
 
 ## Writing a song as Go code
 
@@ -56,7 +56,7 @@ The text format still exists for `tracker export`, but new songs are written in 
 - `song.At(bar, row)` does not check the pattern length. Prefer `p.HitBar(bar, row, ch, ...)`, and use `p.Rows()` and `p.Channels()` for bounds.
 - `Instrument.Volume`, `Pan` and `Fadeout` treat zero as their default (`FullVolume` 64, `CentrePan` 128, `DefaultFadeout` 256), not as a literal zero.
 - `recipe.Builder.New` starts at 16-bit, while a text recipe defaults to 8-bit. Call `Eight()` if 8-bit matters.
-- `tracker export -o` names a folder when the module has instruments, as `-d` does. `tracker build` rebuilds its default output over an old one; an explicit `-o` still needs `-f`.
+- `tracker export -o` names a folder when the module has instruments, as `-d` does. `tracker build` runs `song.go` and overwrites `song.xm` and `song.opus`.
 
 ## Creator and exported audio
 

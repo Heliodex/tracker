@@ -8,135 +8,12 @@ import (
 	"testing"
 
 	"github.com/Heliodex/tracker/load"
+	"github.com/Heliodex/tracker/song"
 )
 
-const sampleText = `Name: cool guy
-NumChannels: 2
-NumPatterns: 1
-NumInstruments: 0
-Speed: 6
-Tempo: 125
-LinearSlides: 1
-Order: 0
-
-Pattern 0
-Rows: 1
-Row 000: C-4 01 .. .. .. | ... .. .. .. ..
-`
-
-func TestBuildFromFolder(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "song")
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"export", "-d", dir, "../../track3.xm"}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("export: %v", err)
-	}
-
-	if err := run([]string{"build", "-no-opus", dir}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("build: %v", err)
-	}
-
-	data, err := os.ReadFile(filepath.Join(dir, "song.xm"))
-	if err != nil {
-		t.Fatalf("song.xm not written: %v", err)
-	}
-
-	f, err := load.Read(bytes.NewBuffer(data))
-	if err != nil {
-		t.Fatalf("load.Read: %v", err)
-	}
-
-	if len(f.Instruments) != 3 {
-		t.Errorf("got %d instruments, want 3", len(f.Instruments))
-	}
-}
-
-func TestBuildFromStdinToStdout(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"build", "-no-opus", "-o", "-", "-"}, strings.NewReader(sampleText), &stdout, &stderr); err != nil {
-		t.Fatalf("build: %v", err)
-	}
-
-	if !bytes.HasPrefix(stdout.Bytes(), []byte("Extended Module: ")) {
-		t.Errorf("output is not an XM header")
-	}
-}
-
-func TestBuildNeedsOutputForStdin(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"build", "-no-opus", "-"}, strings.NewReader(sampleText), &stdout, &stderr); err == nil {
-		t.Error("expected an error")
-	}
-}
-
-func TestBuildNoOpusSkipsRender(t *testing.T) {
-	dir := t.TempDir()
-	in := filepath.Join(dir, "plain.txt")
-
-	if err := os.WriteFile(in, []byte(sampleText), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("build: %v", err)
-	}
-
-	if _, err := os.Stat(filepath.Join(dir, "plain.opus")); err == nil {
-		t.Errorf("plain.opus written despite -no-opus")
-	}
-}
-
-func TestBuildOverwritesDefaultOutput(t *testing.T) {
-	dir := t.TempDir()
-	in := filepath.Join(dir, "song.txt")
-
-	if err := os.WriteFile(in, []byte(sampleText), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("first build: %v", err)
-	}
-
-	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err != nil {
-		t.Errorf("second build: %v", err)
-	}
-}
-
-func TestBuildRefusesToOverwriteExplicitOutput(t *testing.T) {
-	dir := t.TempDir()
-	in := filepath.Join(dir, "song.txt")
-	out := filepath.Join(dir, "custom.xm")
-
-	if err := os.WriteFile(in, []byte(sampleText), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"build", "-no-opus", "-o", out, in}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("first build: %v", err)
-	}
-
-	if err := run([]string{"build", "-no-opus", "-o", out, in}, nil, &stdout, &stderr); err == nil {
-		t.Error("expected an error without -f")
-	}
-
-	if err := run([]string{"build", "-no-opus", "-f", "-o", out, in}, nil, &stdout, &stderr); err != nil {
-		t.Errorf("forced build: %v", err)
-	}
-}
-
 func TestBuildSongGo(t *testing.T) {
-	// track3 is a song.go folder, which the program builds into song.xm
-	const dir string = "../../tracks/track3"
+	// track5 is a song.go folder, which the program builds into song.xm
+	const dir string = "../../tracks/track5"
 
 	var stdout, stderr bytes.Buffer
 
@@ -157,53 +34,23 @@ func TestBuildSongGo(t *testing.T) {
 func TestBuildSongGoRejectsOutput(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"build", "-no-opus", "-o", "x.xm", "../../tracks/track3"}, nil, &stdout, &stderr); err == nil {
+	if err := run([]string{"build", "-no-opus", "-o", "x.xm", "../../tracks/track5"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
 	}
 }
 
-func TestBuildWritesOpusAndNoWav(t *testing.T) {
-	const want string = "plain.opus plain.txt plain.xm"
-
-	if err := checkOpusTools(); err != nil {
-		t.Skip(err)
-	}
-
+func TestBuildRejectsTextSong(t *testing.T) {
 	dir := t.TempDir()
-	in := filepath.Join(dir, "plain.txt")
+	in := filepath.Join(dir, "song.txt")
 
-	if err := os.WriteFile(in, []byte(sampleText), 0o644); err != nil {
+	if err := os.WriteFile(in, []byte("Name: x\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"build", in}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("build: %v\n%s", err, stderr.String())
-	}
-
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	var names []string
-
-	for _, e := range entries {
-		names = append(names, e.Name())
-	}
-
-	if strings.Join(names, " ") != want {
-		t.Errorf("got files %v, want %s", names, want)
-	}
-
-	data, err := os.ReadFile(filepath.Join(dir, "plain.opus"))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if !bytes.HasPrefix(data, []byte("OggS")) {
-		t.Errorf("plain.opus is not an Ogg stream")
+	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err == nil {
+		t.Error("expected an error for a text song")
 	}
 }
 
@@ -400,28 +247,15 @@ func TestUnknownCommand(t *testing.T) {
 	}
 }
 
-// buildTextOnly writes sampleText to dir as an XM file, for tests that need a module without instruments
-func buildTextOnly(t *testing.T, dir string) string {
-	t.Helper()
-
-	in := filepath.Join(dir, "plain.txt")
-	out := filepath.Join(dir, "plain.xm")
-
-	if err := os.WriteFile(in, []byte(sampleText), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("build: %v", err)
-	}
-
-	return out
-}
-
 func TestExportTextOnlyToStdout(t *testing.T) {
-	xm := buildTextOnly(t, t.TempDir())
+	xm := filepath.Join(t.TempDir(), "plain.xm")
+
+	s := song.New("x", "", 2)
+	s.Play(s.Pattern(1))
+
+	if err := s.Write(xm); err != nil {
+		t.Fatalf("song.Write: %v", err)
+	}
 
 	var stdout, stderr bytes.Buffer
 
