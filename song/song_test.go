@@ -245,6 +245,22 @@ func TestErrorsNameTheSongLine(t *testing.T) {
 	}
 }
 
+func TestLineErrorsNameTheSongLine(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(1)
+
+	p.Line(0, 0, 1, []string{"H-4"}, nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	if !strings.Contains(err.Error(), "song_test.go:") {
+		t.Errorf("error %q does not name the song line", err)
+	}
+}
+
 func TestRangeChecksAreReported(t *testing.T) {
 	tests := map[string]func(s *Song){
 		"volume too high": func(s *Song) {

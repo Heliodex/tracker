@@ -113,14 +113,14 @@ func (p *Pattern) HitBar(bar, row, ch int, note string, ins *Instrument, opts ..
 // Line plays notes on channel ch, one every step rows, starting at row start
 func (p *Pattern) Line(ch, start, step int, notes []string, ins *Instrument, opts ...Opt) {
 	for i, note := range notes {
-		p.Hit(start+i*step, ch, note, ins, opts...)
+		p.hit(start+i*step, ch, note, ins, opts...)
 	}
 }
 
 // HitRows plays the same note at each of the given rows
 func (p *Pattern) HitRows(ch int, rows []int, note string, ins *Instrument, opts ...Opt) {
 	for _, r := range rows {
-		p.Hit(r, ch, note, ins, opts...)
+		p.hit(r, ch, note, ins, opts...)
 	}
 }
 
