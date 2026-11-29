@@ -1,3 +1,6 @@
 *.xm
+*.s3m
+*.it
 *.test
 song.opus
+opus/
