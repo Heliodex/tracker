@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track9, or with tracker build.
 package main
 
-// glass harbour – Claude Haiku 5.5
-
 import (
 	"log"
 
@@ -204,7 +202,7 @@ func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
 }
 
 func main() {
-	s := song.New("glass harbour", numChannels)
+	s := song.New("glass harbour", "Claude Haiku 5.5", numChannels)
 
 	s.Timing(speed, tempo)
 

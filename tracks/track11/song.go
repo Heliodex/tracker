@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track11, or with tracker build.
 package main
 
-// glass orchard – GPT-6 Luna
-
 import (
 	"log"
 
@@ -285,7 +283,7 @@ func makeKit(s *song.Song) *kit {
 }
 
 func main() {
-	s := song.New("glass orchard", 11)
+	s := song.New("glass orchard", "GPT-6 Luna", 11)
 
 	s.Timing(6, 104)
 

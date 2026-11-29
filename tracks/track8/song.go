@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track8, or with tracker build.
 package main
 
-// neon dusk – Iceman
-
 import (
 	"log"
 
@@ -463,7 +461,7 @@ func verse(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("neon dusk", 10)
+	s := song.New("neon dusk", "Iceman", 10)
 
 	s.Timing(speed, tempo)
 

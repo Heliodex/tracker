@@ -8,8 +8,6 @@
 //	ffmpeg -f libopenmpt -i tracks/sunroom/song.xm -ar 48000 -ac 2 sunroom.wav
 package main
 
-// sunroom – DeepSeek V4.1 Flash
-
 import (
 	"encoding/binary"
 	"log"
@@ -29,19 +27,19 @@ type (
 
 	// hit is one note at a row within its bar, with an optional volume offset
 	hit struct {
-		row  int
+		row int
 		note string
-		vol  int
+		vol int
 	}
 
 	// chord is one bar of harmony: three keys notes, two pad notes, a bass root and fifth, and an arpeggio
 	chord struct {
-		keys  [3]string
-		pad   [2]string
-		bass  string
+		keys [3]string
+		pad [2]string
+		bass string
 		fifth string
-		sub   string
-		arp   [8]string
+		sub string
+		arp [8]string
 	}
 
 	// kit holds the instruments, numbered as they are added to the song
@@ -93,52 +91,52 @@ const (
 var (
 	// the chords are voiced around G3 to E5, leaving room for the bass and the melody
 	chG = chord{
-		keys:  [3]string{"G-4", "B-4", "D-5"},
-		pad:   [2]string{"G-3", "D-4"},
-		bass:  "G-2",
+		keys: [3]string{"G-4", "B-4", "D-5"},
+		pad: [2]string{"G-3", "D-4"},
+		bass: "G-2",
 		fifth: "D-3",
-		sub:   "G-1",
-		arp:   [8]string{"G-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "B-4"},
+		sub: "G-1",
+		arp: [8]string{"G-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "B-4"},
 	}
 	chD = chord{
-		keys:  [3]string{"F#4", "A-4", "D-5"},
-		pad:   [2]string{"A-3", "D-4"},
-		bass:  "D-2",
+		keys: [3]string{"F#4", "A-4", "D-5"},
+		pad: [2]string{"A-3", "D-4"},
+		bass: "D-2",
 		fifth: "A-2",
-		sub:   "D-1",
-		arp:   [8]string{"F#4", "A-4", "D-5", "F#5", "D-5", "A-4", "F#4", "A-4"},
+		sub: "D-1",
+		arp: [8]string{"F#4", "A-4", "D-5", "F#5", "D-5", "A-4", "F#4", "A-4"},
 	}
 	chEm = chord{
-		keys:  [3]string{"G-4", "B-4", "E-5"},
-		pad:   [2]string{"G-3", "E-4"},
-		bass:  "E-2",
+		keys: [3]string{"G-4", "B-4", "E-5"},
+		pad: [2]string{"G-3", "E-4"},
+		bass: "E-2",
 		fifth: "B-2",
-		sub:   "E-1",
-		arp:   [8]string{"G-4", "B-4", "E-5", "G-5", "E-5", "B-4", "G-4", "B-4"},
+		sub: "E-1",
+		arp: [8]string{"G-4", "B-4", "E-5", "G-5", "E-5", "B-4", "G-4", "B-4"},
 	}
 	chC = chord{
-		keys:  [3]string{"G-4", "C-5", "E-5"},
-		pad:   [2]string{"E-4", "G-4"},
-		bass:  "C-2",
+		keys: [3]string{"G-4", "C-5", "E-5"},
+		pad: [2]string{"E-4", "G-4"},
+		bass: "C-2",
 		fifth: "G-2",
-		sub:   "C-1",
-		arp:   [8]string{"G-4", "C-5", "E-5", "G-5", "E-5", "C-5", "G-4", "C-5"},
+		sub: "C-1",
+		arp: [8]string{"G-4", "C-5", "E-5", "G-5", "E-5", "C-5", "G-4", "C-5"},
 	}
 	chAm7 = chord{
-		keys:  [3]string{"G-4", "C-5", "E-5"},
-		pad:   [2]string{"A-3", "E-4"},
-		bass:  "A-2",
+		keys: [3]string{"G-4", "C-5", "E-5"},
+		pad: [2]string{"A-3", "E-4"},
+		bass: "A-2",
 		fifth: "E-3",
-		sub:   "A-1",
-		arp:   [8]string{"A-4", "C-5", "E-5", "G-5", "E-5", "C-5", "A-4", "C-5"},
+		sub: "A-1",
+		arp: [8]string{"A-4", "C-5", "E-5", "G-5", "E-5", "C-5", "A-4", "C-5"},
 	}
 	chBm7 = chord{
-		keys:  [3]string{"F#4", "A-4", "D-5"},
-		pad:   [2]string{"B-3", "F#4"},
-		bass:  "B-2",
+		keys: [3]string{"F#4", "A-4", "D-5"},
+		pad: [2]string{"B-3", "F#4"},
+		bass: "B-2",
 		fifth: "F#3",
-		sub:   "B-1",
-		arp:   [8]string{"B-4", "D-5", "F#5", "A-5", "F#5", "D-5", "B-4", "D-5"},
+		sub: "B-1",
+		arp: [8]string{"B-4", "D-5", "F#5", "A-5", "F#5", "D-5", "B-4", "D-5"},
 	}
 
 	// the progressions
@@ -146,8 +144,8 @@ var (
 	introB = []chord{chG, chD, chC, chD}
 	verseA = []chord{chG, chD, chEm, chC}
 	verseB = []chord{chG, chD, chC, chD}
-	liftA  = []chord{chC, chD, chG, chEm}
-	liftB  = []chord{chC, chD, chG, chD}
+	liftA = []chord{chC, chD, chG, chEm}
+	liftB = []chord{chC, chD, chG, chD}
 	bridge = []chord{chAm7, chEm, chC, chD}
 	outroA = []chord{chG, chC, chG, chD}
 
@@ -929,7 +927,7 @@ func outro(s *song.Song, k *kit, last bool) *song.Pattern {
 }
 
 func main() {
-	s := song.New("sunroom", numChannels)
+	s := song.New("sunroom", "DeepSeek V4.1 Flash", numChannels)
 
 	s.Timing(speed, tempo)
 
@@ -949,98 +947,98 @@ func main() {
 
 	k := &kit{
 		keys: s.Instrument(song.Instrument{
-			Name:    "felt keys",
-			WAV:     toWAV(keys),
-			Volume:  50,
-			Pan:     128,
+			Name: "felt keys",
+			WAV: toWAV(keys),
+			Volume: 50,
+			Pan: 128,
 			Fadeout: 12000,
 		}),
 		pad: s.Instrument(song.Instrument{
-			Name:     "warm pad",
-			WAV:      toWAV(pad),
-			Loop:     true,
-			Volume:   32,
-			Pan:      128,
+			Name: "warm pad",
+			WAV: toWAV(pad),
+			Loop: true,
+			Volume: 32,
+			Pan: 128,
 			Envelope: song.Points(0, 0, 28, 64, 150, 54),
-			Fadeout:  3500,
+			Fadeout: 3500,
 		}),
 		air: s.Instrument(song.Instrument{
-			Name:     "soft air",
-			WAV:      toWAV(air),
-			Loop:     true,
-			Volume:   15,
-			Pan:      128,
+			Name: "soft air",
+			WAV: toWAV(air),
+			Loop: true,
+			Volume: 15,
+			Pan: 128,
 			Envelope: song.Points(0, 0, 80, 64),
-			Fadeout:  8000,
+			Fadeout: 8000,
 		}),
 		bass: s.Instrument(song.Instrument{
-			Name:     "round bass",
-			WAV:      toWAV(bass),
-			Loop:     true,
-			Volume:   58,
-			Pan:      128,
+			Name: "round bass",
+			WAV: toWAV(bass),
+			Loop: true,
+			Volume: 58,
+			Pan: 128,
 			Envelope: song.Points(0, 0, 8, 64, 200, 56),
-			Fadeout:  8000,
+			Fadeout: 8000,
 		}),
 		sub: s.Instrument(song.Instrument{
-			Name:     "deep sub",
-			WAV:      toWAV(sub),
-			Loop:     true,
-			Volume:   44,
-			Pan:      128,
+			Name: "deep sub",
+			WAV: toWAV(sub),
+			Loop: true,
+			Volume: 44,
+			Pan: 128,
 			Envelope: song.Points(0, 0, 12, 64, 200, 58),
-			Fadeout:  6000,
+			Fadeout: 6000,
 		}),
 		flute: s.Instrument(song.Instrument{
-			Name:    "soft flute",
-			WAV:     toWAV(flute),
-			Volume:  46,
-			Pan:     128,
+			Name: "soft flute",
+			WAV: toWAV(flute),
+			Volume: 46,
+			Pan: 128,
 			Fadeout: 14000,
 		}),
 		bell: s.Instrument(song.Instrument{
-			Name:    "music box",
-			WAV:     toWAV(bell),
-			Volume:  36,
-			Pan:     128,
+			Name: "music box",
+			WAV: toWAV(bell),
+			Volume: 36,
+			Pan: 128,
 			Fadeout: 16000,
 		}),
 		pluck: s.Instrument(song.Instrument{
-			Name:    "glass pluck",
-			WAV:     toWAV(pluck),
-			Volume:  28,
-			Pan:     128,
+			Name: "glass pluck",
+			WAV: toWAV(pluck),
+			Volume: 28,
+			Pan: 128,
 			Fadeout: 16000,
 		}),
 		kick: s.Instrument(song.Instrument{
-			Name:   "soft kick",
-			WAV:    toWAV(kick),
+			Name: "soft kick",
+			WAV: toWAV(kick),
 			Volume: 58,
-			Pan:    128,
+			Pan: 128,
 		}),
 		brush: s.Instrument(song.Instrument{
-			Name:   "brush",
-			WAV:    toWAV(brush),
+			Name: "brush",
+			WAV: toWAV(brush),
 			Volume: 38,
-			Pan:    128,
+			Pan: 128,
 		}),
 		shaker: s.Instrument(song.Instrument{
-			Name:   "shaker",
-			WAV:    toWAV(shaker),
+			Name: "shaker",
+			WAV: toWAV(shaker),
 			Volume: 22,
-			Pan:    128,
+			Pan: 128,
 		}),
 		ride: s.Instrument(song.Instrument{
-			Name:   "soft ride",
-			WAV:    toWAV(ride),
+			Name: "soft ride",
+			WAV: toWAV(ride),
 			Volume: 18,
-			Pan:    128,
+			Pan: 128,
 		}),
 		swell: s.Instrument(song.Instrument{
-			Name:   "reverse swell",
-			WAV:    toWAV(swell),
+			Name: "reverse swell",
+			WAV: toWAV(swell),
 			Volume: 28,
-			Pan:    128,
+			Pan: 128,
 		}),
 	}
 

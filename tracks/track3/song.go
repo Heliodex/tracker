@@ -3,8 +3,6 @@
 // Run it from anywhere inside the repository with go run ./tracks/track3-go, or with tracker build.
 package main
 
-// night drive – DeepSeek V4.1 Flash
-
 import (
 	"log"
 	"slices"
@@ -714,7 +712,7 @@ func verseFull(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("night drive", 8)
+	s := song.New("night drive", "DeepSeek V4.1 Flash", 8)
 	k := &kit{
 		lead: s.Instrument(song.Instrument{
 			Name: "lead",

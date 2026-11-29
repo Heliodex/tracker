@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/Heliodex/tracker/load"
@@ -14,7 +15,7 @@ import (
 const squareRecipe = "Frames: 256\nLayer: square 261.34375 0.5\n"
 
 func TestBadNoteIsReported(t *testing.T) {
-	s := New("x", 1)
+	s := New("x", "", 1)
 	ins := s.Instrument(Instrument{
 		Name: "a",
 		Recipe: squareRecipe,
@@ -29,8 +30,29 @@ func TestBadNoteIsReported(t *testing.T) {
 	}
 }
 
+func TestCreatorIsWritten(t *testing.T) {
+	s := New("demo", "me", 1)
+
+	f, err := s.Build()
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+
+	if got := strings.TrimRight(string(f.Head.TrackerName[:]), "\x00"); got != "me" {
+		t.Errorf("got tracker name %q, want %q", got, "me")
+	}
+}
+
+func TestLongCreatorIsReported(t *testing.T) {
+	s := New("demo", strings.Repeat("a", 21), 1)
+
+	if _, err := s.Build(); err == nil {
+		t.Error("expected an error for a creator longer than 20 characters")
+	}
+}
+
 func TestBadRecipeIsReported(t *testing.T) {
-	s := New("x", 1)
+	s := New("x", "", 1)
 
 	s.Instrument(Instrument{
 		Name: "a",
@@ -43,7 +65,7 @@ func TestBadRecipeIsReported(t *testing.T) {
 }
 
 func TestHitReplacesTheCell(t *testing.T) {
-	s := New("x", 1)
+	s := New("x", "", 1)
 	ins := s.Instrument(Instrument{
 		Name: "a",
 		Recipe: squareRecipe,
@@ -59,7 +81,7 @@ func TestHitReplacesTheCell(t *testing.T) {
 }
 
 func TestInstrumentWithoutEnvelopeGetsFlatEnvelope(t *testing.T) {
-	s := New("x", 1)
+	s := New("x", "", 1)
 	ins := s.Instrument(Instrument{
 		Name: "a",
 		Recipe: squareRecipe,
@@ -82,7 +104,7 @@ func TestInstrumentWithoutEnvelopeGetsFlatEnvelope(t *testing.T) {
 func TestLoopWithOffCycleLayerIsReported(t *testing.T) {
 	const detuned = "Frames: 256\nLayer: saw 262.4 0.3\n"
 
-	s := New("x", 1)
+	s := New("x", "", 1)
 
 	s.Instrument(Instrument{
 		Name: "a",
@@ -98,7 +120,7 @@ func TestLoopWithOffCycleLayerIsReported(t *testing.T) {
 func TestOffCycleAllowsDetunedLoop(t *testing.T) {
 	const detuned = "Frames: 256\nLayer: saw 262.4 0.3\n"
 
-	s := New("x", 1)
+	s := New("x", "", 1)
 
 	s.Instrument(Instrument{
 		Name: "a",
@@ -115,7 +137,7 @@ func TestOffCycleAllowsDetunedLoop(t *testing.T) {
 func TestOneShotOffCycleIsAllowed(t *testing.T) {
 	const detuned = "Frames: 256\nLayer: saw 262.4 0.3\n"
 
-	s := New("x", 1)
+	s := New("x", "", 1)
 
 	s.Instrument(Instrument{
 		Name: "a",
@@ -128,7 +150,7 @@ func TestOneShotOffCycleIsAllowed(t *testing.T) {
 }
 
 func TestOutOfRangeHitIsReported(t *testing.T) {
-	s := New("x", 2)
+	s := New("x", "", 2)
 	ins := s.Instrument(Instrument{
 		Name: "a",
 		Recipe: squareRecipe,
@@ -193,7 +215,7 @@ func TestRangeChecksAreReported(t *testing.T) {
 
 	for name, setup := range tests {
 		t.Run(name, func(t *testing.T) {
-			s := New("x", 1)
+			s := New("x", "", 1)
 
 			setup(s)
 
@@ -205,7 +227,7 @@ func TestRangeChecksAreReported(t *testing.T) {
 }
 
 func TestRecipeAndWAVTogetherAreReported(t *testing.T) {
-	s := New("x", 1)
+	s := New("x", "", 1)
 
 	s.Instrument(Instrument{
 		Name: "a",
@@ -252,7 +274,7 @@ func TestWAVSampleIsUsed(t *testing.T) {
 		t.Fatalf("Encode: %v", err)
 	}
 
-	s := New("x", 1)
+	s := New("x", "", 1)
 	ins := s.Instrument(Instrument{
 		Name: "a",
 		WAV: file,
@@ -276,7 +298,7 @@ func TestWAVSampleIsUsed(t *testing.T) {
 }
 
 func TestWriteLoadsBack(t *testing.T) {
-	s := New("demo", 2)
+	s := New("demo", "", 2)
 
 	s.Timing(4, 150)
 

@@ -215,7 +215,7 @@ func pattern8(s *song.Song, k []*song.Instrument) *song.Pattern {
 }
 
 func main() {
-	s := song.New("cool guy", 6)
+	s := song.New("cool guy", "Heliodex", 6)
 
 	s.Timing(3, 190)
 

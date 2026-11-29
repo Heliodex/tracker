@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track7, or with tracker build.
 package main
 
-// afterglow – HungerG
-
 import (
 	"log"
 
@@ -726,7 +724,7 @@ func build(s *song.Song, k *kit, final bool) *song.Pattern {
 }
 
 func main() {
-	s := song.New("afterglow", 14)
+	s := song.New("afterglow", "HungerG", 14)
 
 	s.Timing(speed, tempo)
 

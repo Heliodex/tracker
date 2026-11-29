@@ -98,6 +98,7 @@ func FromFile(f *types.File) (*TextFormat, error) {
 
 	tf := &TextFormat{
 		Name: h.Name,
+		Tracker: h.TrackerName,
 		NumChannels: h.NumChannels,
 		NumPatterns: uint16(len(f.Patterns)),
 		NumInstruments: uint16(len(f.Instruments)),
@@ -261,7 +262,12 @@ func (tf *TextFormat) ToFile() (*types.File, error) {
 	h.Name = tf.Name
 	h.Reserved1A = 0x1A
 
-	copy(h.TrackerName[:], "tracker")
+	tracker := trimName(tf.Tracker[:])
+	if tracker == "" {
+		tracker = "tracker"
+	}
+
+	copy(h.TrackerName[:], tracker)
 
 	h.VersionNumber = 0x0104
 	h.HeaderSize = xmHeaderSize

@@ -5,8 +5,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track16, or with tracker build.
 package main
 
-// golden fever dream – Hy4 flash Free
-
 import (
 	"encoding/binary"
 	"log"
@@ -1182,7 +1180,7 @@ func verseB(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("golden fever dream", numChannels)
+	s := song.New("golden fever dream", "Hy4 Flash", numChannels)
 
 	s.Timing(speed, tempo)
 

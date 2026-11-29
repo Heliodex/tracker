@@ -193,6 +193,16 @@ func WriteText(w io.Writer, tf *TextFormat) error {
 	var b strings.Builder
 
 	fmt.Fprintf(&b, "Name: %s\n", name)
+
+	// "tracker" is the default, so it is left out and an older text file reads the same
+	if tracker := trimName(tf.Tracker[:]); tracker != "" && tracker != "tracker" {
+		if err := checkLine("tracker", tracker); err != nil {
+			return err
+		}
+
+		fmt.Fprintf(&b, "Tracker: %s\n", tracker)
+	}
+
 	fmt.Fprintf(&b, "NumChannels: %d\n", tf.NumChannels)
 	fmt.Fprintf(&b, "NumPatterns: %d\n", tf.NumPatterns)
 	fmt.Fprintf(&b, "NumInstruments: %d\n", tf.NumInstruments)

@@ -3,7 +3,7 @@
 // A song is built from instruments, patterns and an order. Instruments take their samples from recipes
 // (see package recipe), so a song folder needs no other files. A small program writes the module:
 //
-//	s := song.New("demo", 2)
+//	s := song.New("demo", "me", 2)
 //	lead := s.Instrument(song.Instrument{Name: "lead", Recipe: "Frames: 256\nLayer: square 261.34375 0.5\n"})
 //	p := s.Pattern(64)
 //	p.Line(0, 0, 4, song.Triad("C", 4), lead)
@@ -66,7 +66,7 @@ type (
 
 	// Song is a module under construction
 	Song struct {
-		name string
+		name, creator string
 		channels, speed, tempo int
 		linear bool
 		instruments []*Instrument
@@ -85,11 +85,13 @@ func (s *Song) fail(format string, args ...any) {
 	}
 }
 
-// New starts a song with the given name, which is at most 20 characters, and number of channels from 1 to 32.
-// Speed and tempo start at 6 and 125, with linear slides.
-func New(name string, channels int) *Song {
+// New starts a song with the given name and creator, each at most 20 characters, and number of channels from 1 to 32.
+// The creator is written to the module header, where it names who made the song. Speed and tempo start at 6 and 125,
+// with linear slides.
+func New(name, creator string, channels int) *Song {
 	s := &Song{
 		name: name,
+		creator: creator,
 		channels: channels,
 		speed: 6,
 		tempo: 125,
@@ -98,6 +100,10 @@ func New(name string, channels int) *Song {
 
 	if len(name) > 20 {
 		s.fail("song name is longer than 20 characters: %q", name)
+	}
+
+	if len(creator) > 20 {
+		s.fail("creator is longer than 20 characters: %q", creator)
 	}
 
 	if channels < 1 || channels > 32 {
@@ -259,6 +265,7 @@ func (s *Song) Build() (*types.File, error) {
 	}
 
 	copy(tf.Name[:], s.name)
+	copy(tf.Tracker[:], s.creator)
 
 	for _, p := range s.order {
 		tf.OrderTable = append(tf.OrderTable, uint8(p.index))

@@ -6,8 +6,6 @@
 // a verse, a chorus, a bridge, a big chorus, a chorus, and a short outro resolving back to B minor.
 package main
 
-// track12 – Seaglass Alpha
-
 import (
 	"log"
 
@@ -438,7 +436,7 @@ func versePattern(s *song.Song, k *kit, bars []chordBar, arpStep, leadVol int, f
 }
 
 func main() {
-	s := song.New("track12", 8)
+	s := song.New("track12", "Seaglass Alpha", 8)
 
 	s.Timing(6, 124)
 

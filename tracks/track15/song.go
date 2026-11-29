@@ -7,8 +7,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track15, or with tracker build.
 package main
 
-// marmelade rain – DeepSeek V4.1 Flash
-
 import (
 	"encoding/binary"
 	"log"
@@ -1321,7 +1319,7 @@ func voxSample(sec float64, formants [][3]float64, seed uint64) []float64 {
 }
 
 func main() {
-	s := song.New("marmelade rain", numChannels)
+	s := song.New("marmelade rain", "DeepSeek V4.1 Flash", numChannels)
 
 	s.Timing(speed, tempo)
 

@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track5, or with tracker build.
 package main
 
-// midnight coffee – Muse Spark 1.3
-
 import (
 	"log"
 
@@ -364,7 +362,7 @@ func verseC(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("midnight coffee", 7)
+	s := song.New("midnight coffee", "Muse Spark 1.3", 7)
 
 	s.Timing(speed, tempo)
 

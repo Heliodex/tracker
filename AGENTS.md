@@ -47,6 +47,16 @@ Build it with `go run ./cmd/tracker build tracks/my-song`, which runs the progra
 
 A `song.go` can also synthesise its samples in memory and pass WAV bytes to `song.Instrument`, so the folder needs no sample files at all. Keep looping samples to whole cycles, as for a recipe: see `tracks/track15/song.go`.
 
+## Creator and exported audio
+
+Keep the creator in the song's data, not in a comment. `song.New` takes the name, the creator and the number of channels, e.g. `song.New("low tide", "DeepSeek V4.1 Flash", 17)`. The creator is at most 20 characters and is written as the module header's tracker name. In `song.txt`, the optional `Tracker:` line carries it.
+
+Export every song to the top-level `opus/` folder with:
+
+    go run ./cmd/tracker opus -f
+
+This builds each song folder in `tracks/` and writes `opus/N: name - creator.opus`, where N is the number in the folder name, such as `track10`.
+
 ## Samples and mixing
 
 - A volume-column value (`song.Vol`) replaces the sample's own volume for that note. The instrument's `Volume` is only the default when the cell has no volume column, so raising it alone changes nothing on notes that set a volume.

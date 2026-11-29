@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track4, or with tracker build.
 package main
 
-// pixel rush – MiMo V2.6 Flash
-
 import (
 	"log"
 
@@ -610,7 +608,7 @@ func verse2(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("pixel rush", 9)
+	s := song.New("pixel rush", "MiMo V2.6 Flash", 9)
 
 	s.Timing(speed, tempo)
 

@@ -4,8 +4,6 @@
 // The samples come from Voyage to Eternity by Big Jim and Winds of Fjords by minomus.
 package main
 
-// voyage to fjords – Hy4 Flash
-
 import (
 	"embed"
 	"log"
@@ -449,7 +447,7 @@ func verse(s *song.Song, k *kit, heavy bool) *song.Pattern {
 }
 
 func main() {
-	s := song.New("voyage to fjords", 12)
+	s := song.New("voyage to fjords", "Hy4 Flash", 12)
 
 	s.Timing(6, 116)
 

@@ -3,6 +3,7 @@
 // A file looks like this:
 //
 //	Name: cool guy
+//	Tracker: me
 //	NumChannels: 2
 //	NumPatterns: 1
 //	NumInstruments: 1
@@ -45,6 +46,9 @@
 //
 // Each channel cell is a note followed by four hex columns: instrument, volume, effect and effect parameter.
 // "..." is an empty note, "###" is note off, and ".." is a zero value.
+//
+// Tracker is optional, and is who made the module. It is stored in the XM header's tracker name field, which holds up
+// to 20 characters. Without it, the module is marked as "tracker".
 //
 // Sample data is not part of the text. File is the path to a sample, relative to the text file, without its extension.
 // It resolves to a .wav file, or to a .txt recipe, see package project.
@@ -102,6 +106,8 @@ type (
 	// TextFormat is the text representation of a module
 	TextFormat struct {
 		Name [20]uint8
+		// Tracker is who made the module, as the XM header's tracker name. An empty value is written as "tracker"
+		Tracker [20]uint8
 		NumChannels, NumPatterns, NumInstruments, Speed, Tempo uint16
 		LinearSlides bool
 		OrderTable []uint8
@@ -230,6 +236,16 @@ func (p *parser) field(name string) (string, error) {
 	}
 
 	return strings.TrimPrefix(rest, " "), nil
+}
+
+// hasPrefix reports whether the next line starts with prefix, without reading it
+func (p *parser) hasPrefix(prefix string) (bool, error) {
+	b, err := p.r.Peek(len(prefix))
+	if err != nil && (err != io.EOF || len(b) < len(prefix)) {
+		return false, err
+	}
+
+	return string(b) == prefix, nil
 }
 
 func parseOrder(p *parser, tf *TextFormat) error {
@@ -609,6 +625,20 @@ func parseText(p *parser) (*TextFormat, error) {
 
 	if err := copyName(tf.Name[:], name); err != nil {
 		return nil, err
+	}
+
+	// Tracker is optional, so a text file written before it existed still reads
+	if ok, err := p.hasPrefix("Tracker:"); err != nil {
+		return nil, err
+	} else if ok {
+		tracker, err := p.field("Tracker")
+		if err != nil {
+			return nil, err
+		}
+
+		if err := copyName(tf.Tracker[:], tracker); err != nil {
+			return nil, err
+		}
 	}
 
 	numChannels, err := p.intField("NumChannels", 1, maxChannels)

@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track10, or with tracker build.
 package main
 
-// low tide – DeepSeek V4.1 Flash
-
 import (
 	"log"
 	"strconv"
@@ -738,7 +736,7 @@ func drop(s *song.Song, k *kit, answer, final bool) *song.Pattern {
 }
 
 func main() {
-	s := song.New("low tide", 17)
+	s := song.New("low tide", "DeepSeek V4.1 Flash", 17)
 
 	s.Timing(speed, tempo)
 

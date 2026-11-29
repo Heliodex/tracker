@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track14, or with tracker build.
 package main
 
-// drowned waltz – Muse Spark 1.3
-
 import (
 	"log"
 
@@ -330,7 +328,7 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("drowned waltz", numChannels)
+	s := song.New("drowned waltz", "Muse Spark 1.3", numChannels)
 
 	s.Timing(speed, tempo)
 

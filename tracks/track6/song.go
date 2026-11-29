@@ -3,8 +3,6 @@
 // Build it from anywhere inside the repository with go run ./tracks/track6, or with tracker build.
 package main
 
-// blue hour – Hy4 Flash
-
 import (
 	"log"
 	"slices"
@@ -680,7 +678,7 @@ func verseTwo(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("blue hour", 12)
+	s := song.New("blue hour", "Hy4 Flash", 12)
 
 	s.Timing(speed, tempo)
 
