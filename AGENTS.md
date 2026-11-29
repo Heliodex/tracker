@@ -2,50 +2,50 @@
 
 ## Creating a new song
 
-Never copy an existing song folder. Start from the command:
+Songs are Go programs in `tracks/<name>/song.go`. Never copy an existing song folder; start from this minimal file:
 
-    go run ./cmd/tracker new -name "my song" -channels 4 -rows 64 tracks/my-song
+```go
+package main
 
-This writes `tracks/my-song/song.txt` with one empty pattern and no instruments. Then edit `song.txt`.
+import (
+	"log"
 
-Build with `go run ./cmd/tracker build tracks/my-song`, which writes `tracks/my-song/song.xm`.
+	"github.com/Heliodex/tracker/song"
+)
 
-## Adding a pattern
+func main() {
+	s := song.New("my song", "me", 4)
 
-1. Add a `Pattern N` block after the last pattern, with `Rows:` and one `Row NNN:` line per row. Each row has one cell per channel, separated by ` | `.
-2. Increase `NumPatterns` by one.
-3. Add the pattern number to `Order:`.
+	lead := s.Instrument(song.Instrument{
+		Name:   "lead",
+		Recipe: "Frames: 256\nBits: 16\nLayer: square 261.34375 0.5\n",
+	})
 
-## Adding an instrument
+	p := s.Pattern(64)
+	p.HitBar(0, 0, 0, "C-4", lead)
+	s.Play(p)
 
-1. Add an `Instrument N` block after the last instrument, numbered from 0. Copy an existing block's layout, and set `Keymap:` to 96 sample numbers, one per note.
-2. Increase `NumInstruments` by one.
-3. Under the instrument, add a `Sample N` block for each sample, numbered from 0, and set `Samples:` to the count.
-4. Set `File:` to the sample path **without an extension**, e.g. `samples/01-00-lead`.
-5. Create that sample as **one** of:
-   - `samples/01-00-lead.txt`, a recipe (see `recipe/recipe.go` for the syntax), or
-   - `samples/01-00-lead.wav`, mono 8-bit or 16-bit PCM.
+	if err := s.WriteBeside(); err != nil {
+		log.Fatal(err)
+	}
+}
+```
 
-   Never have both. Build fails if both exist.
+Build with `go run ./cmd/tracker build tracks/my-song`, which runs the program, writes `song.xm`, and renders `song.opus` beside it. Use `-no-opus` to skip the render.
 
-To listen to a recipe, render it to a WAV outside the song folder:
-
-    go run ./cmd/tracker render -o /tmp/lead.wav tracks/my-song/samples/01-00-lead.txt
-
-## Rules
-
-- Keep `NumPatterns`, `NumInstruments`, `Rows:` and `Samples:` in step with the blocks they count.
-- Names are at most 22 characters for instruments and samples, and 20 for the song.
-- Loop points in `song.txt` are in frames, not bytes.
-- Stereo samples are not supported.
+The text format still exists for `tracker export`, but new songs are written in Go.
 
 ## Writing a song as Go code
 
-A song can be written as a Go program instead of `song.txt`. Use the `song` package (`song/`) and put the program in the song folder as `song.go`, with `package main`. See `tracks/track3/song.go` for a full example.
+- `s.Instrument` adds a sample and its playback settings. A recipe is inline text; see `recipe/recipe.go` for the syntax. A `song.go` can also synthesise samples in memory and pass WAV bytes to `song.Instrument`, so a folder needs no sample files. Keep looping samples to whole cycles, as for a recipe: see `tracks/track15/song.go`.
+- `s.Pattern` adds a fixed-size grid. `Hit`, `HitBar`, `Line` and `HitRows` write cells; `Play` appends patterns to the order. `RowsPerBar` is 16.
+- Existing tracks use `//go:embed samples` for WAV files that are not recipes; track2 and track13 are examples.
+- To listen to a recipe alone, render it outside the song folder: `go run ./cmd/tracker render -o /tmp/lead.wav path/to/recipe.txt`.
 
-Build it with `go run ./cmd/tracker build tracks/my-song`, which runs the program. The program writes its own `song.xm`, so `-o` doesn't apply. Don't write a generator script outside the repo to produce `song.txt`.
+## Rules
 
-A `song.go` can also synthesise its samples in memory and pass WAV bytes to `song.Instrument`, so the folder needs no sample files at all. Keep looping samples to whole cycles, as for a recipe: see `tracks/track15/song.go`.
+- Names are at most 22 characters for instruments and samples, and 20 for the song.
+- Stereo samples are not supported.
 
 ## Song API traps
 
@@ -60,7 +60,7 @@ A `song.go` can also synthesise its samples in memory and pass WAV bytes to `son
 
 ## Creator and exported audio
 
-Keep the creator in the song's data, not in a comment. `song.New` takes the name, the creator and the number of channels, e.g. `song.New("low tide", "DeepSeek V4.1 Flash", 17)`. The creator is at most 20 characters and is written as the module header's tracker name. In `song.txt`, the optional `Tracker:` line carries it.
+Keep the creator in the song's data, not in a comment. `song.New` takes the name, the creator and the number of channels, e.g. `song.New("low tide", "DeepSeek V4.1 Flash", 17)`. The creator is at most 20 characters and is written as the module header's tracker name; `tracker export` shows it as the optional `Tracker:` line.
 
 Export every song to the top-level `opus/` folder with:
 
