@@ -152,20 +152,7 @@ const (
 )
 
 var (
-	noteMap = map[string]Note{
-		"A#": 11,
-		"A-": 10,
-		"B-": 12,
-		"C#": 2,
-		"C-": 1,
-		"D#": 4,
-		"D-": 3,
-		"E-": 5,
-		"F#": 7,
-		"F-": 6,
-		"G#": 9,
-		"G-": 8,
-	}
+	naturalSemitones = map[byte]int{'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 	notes = [12]string{"C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"}
 )
 
@@ -219,40 +206,69 @@ func (n Note) String() string {
 	return tone + strconv.Itoa(int(octave))
 }
 
+// ParseNote parses a note name. The name is a letter A-G, an optional # or b, an optional separator,
+// and an octave from 0 to 7. It accepts the tracker form and common variants, so "C-4", "C4", "C#4",
+// "A#-4", "Bb3" and "c4" all name the same notes as their canonical forms. "..." is no note, "###" is
+// note off, and "!!!" is an error.
 func ParseNote(s string) (Note, error) {
-	if len(s) != 3 {
-		return 0, fmt.Errorf("invalid note: %s", s)
-	}
+	s = strings.TrimSpace(s)
 
-	if s == "..." {
+	switch s {
+	case "...":
 		return 0, nil
-	}
-
-	if s == "###" {
+	case "###":
 		return 97, nil
-	}
-
-	if s == "!!!" {
+	case "!!!":
 		return 0, fmt.Errorf("note outside range: %s", s)
 	}
 
-	tone := s[:2]
+	if len(s) < 2 || len(s) > 4 {
+		return 0, fmt.Errorf("invalid note %q: use a letter A-G, an optional # or b, an optional -, and an octave 0-7, such as C-4 or A#3", s)
+	}
 
-	octave, err := strconv.Atoi(s[2:])
-	if err != nil {
-		return 0, fmt.Errorf("invalid note octave: %s", s)
+	letter := s[0]
+	if letter >= 'a' && letter <= 'z' {
+		letter -= 'a' - 'A'
+	}
+
+	semi, ok := naturalSemitones[letter]
+	if !ok {
+		return 0, fmt.Errorf("invalid note tone %q: use a letter A-G, such as C-4", s)
+	}
+
+	rest := s[1:]
+
+	switch {
+	case strings.HasPrefix(rest, "#"):
+		semi++
+		rest = rest[1:]
+	case strings.HasPrefix(rest, "b"):
+		semi--
+		rest = rest[1:]
+	}
+
+	rest = strings.TrimPrefix(rest, "-")
+
+	if len(rest) != 1 || rest[0] < '0' || rest[0] > '9' {
+		return 0, fmt.Errorf("invalid note octave %q: use one digit 0-7, such as C-4", s)
+	}
+
+	octave := int(rest[0] - '0')
+
+	switch {
+	case semi < 0:
+		semi += 12
+		octave--
+	case semi > 11:
+		semi -= 12
+		octave++
 	}
 
 	if octave < 0 || octave > 7 {
-		return 0, fmt.Errorf("note octave out of range: %s", s)
+		return 0, fmt.Errorf("note octave out of range: %q (octaves are 0-7)", s)
 	}
 
-	n, ok := noteMap[tone]
-	if !ok {
-		return 0, fmt.Errorf("invalid note tone: %s", s)
-	}
-
-	return n + Note(octave*12), nil
+	return Note(octave*12 + semi + 1), nil
 }
 
 // Pack converts the unpacked pattern data back to packed format

@@ -6,7 +6,7 @@ import (
 )
 
 func TestNoteBadNamePanics(t *testing.T) {
-	for _, name := range []string{"", "C4", "H-4", "C-", "Cb4", "C-x"} {
+	for _, name := range []string{"", "H-4", "C-", "C-8", "C-x", "..."} {
 		func() {
 			defer func() {
 				if recover() == nil {
@@ -16,6 +16,30 @@ func TestNoteBadNamePanics(t *testing.T) {
 
 			Note(256, name)
 		}()
+	}
+}
+
+func TestNoteAcceptsSpellingVariants(t *testing.T) {
+	for _, name := range []string{"C-4", "C4", "c4", "C#-4", "Bb3", "A#-3"} {
+		if _, err := TryNote(256, name); err != nil {
+			t.Errorf("TryNote(256, %q): %v", name, err)
+		}
+	}
+
+	if got, want := Note(256, "Bb3"), Note(256, "A#3"); got != want {
+		t.Errorf("Note(Bb3) = %v, want %v from A#3", got, want)
+	}
+}
+
+func TestTryNoteReportsBadNames(t *testing.T) {
+	for _, name := range []string{"", "H-4", "C-8", "...", "###"} {
+		if _, err := TryNote(256, name); err == nil {
+			t.Errorf("TryNote(256, %q): expected an error", name)
+		}
+	}
+
+	if _, err := TryNote(0, "C-4"); err == nil {
+		t.Error("TryNote with no frames: expected an error")
 	}
 }
 
