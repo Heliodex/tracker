@@ -198,6 +198,30 @@ var (
 			melody: []hit{{0, "C5"}, {8, "A4"}, {12, "E5"}},
 		},
 	}
+
+	// The verse walks D minor, C and E minor, following the reference's D2, C2 and E2 bass
+	verseChords = []chord{
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
+		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2"},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2"},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
+		{pad: [3]string{"C-3", "E-3", "G-3"}, bass: "C-2"},
+		{pad: [3]string{"D-3", "F-3", "A-3"}, bass: "D-2"},
+	}
+
+	// The chorus steps down F, E, D sharp and C sharp, as the reference's bass does
+	chorusChords = []chord{
+		{pad: [3]string{"F-3", "A-3", "C-4"}, bass: "F-2"},
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2"},
+		{pad: [3]string{"D#3", "F#3", "A#3"}, bass: "D#2"},
+		{pad: [3]string{"C#3", "F-3", "G#3"}, bass: "C#2"},
+		{pad: [3]string{"F-3", "A-3", "C-4"}, bass: "F-2"},
+		{pad: [3]string{"E-3", "G-3", "B-3"}, bass: "E-2"},
+		{pad: [3]string{"D#3", "F#3", "A#3"}, bass: "D#2"},
+		{pad: [3]string{"C#3", "F-3", "G#3"}, bass: "C#2"},
+	}
 )
 
 func main() {
@@ -256,8 +280,10 @@ func main() {
 	}
 
 	intro := play(s, k, introChords, layers{pad: 0x20, bass: 0x20, drums: 0x18, lead: 0x24})
+	verse := play(s, k, verseChords, layers{pad: 0x2A, bass: 0x2C, drums: 0x2C})
+	chorus := play(s, k, chorusChords, layers{pad: 0x2E, bass: 0x30, drums: 0x34})
 
-	s.Play(intro)
+	s.Play(intro, verse, chorus)
 
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
