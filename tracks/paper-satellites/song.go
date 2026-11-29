@@ -120,7 +120,7 @@ func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
 			ch, pan = chArpR, 0xFF
 		}
 
-		vol := volume - 4
+		vol := volume - 2
 
 		if i%4 == 0 {
 			vol += 4
@@ -135,7 +135,7 @@ func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
 				nextCh, nextPan = chArpL, 0x00
 			}
 
-			w.p.Hit(at(bar, row+1), nextCh, c.arp[(i+1)%len(c.arp)], w.k.pluck, song.VolOpts(volume-8, song.Pan(nextPan))...)
+			w.p.Hit(at(bar, row+1), nextCh, c.arp[(i+1)%len(c.arp)], w.k.pluck, song.VolOpts(volume-6, song.Pan(nextPan))...)
 		}
 	}
 }
