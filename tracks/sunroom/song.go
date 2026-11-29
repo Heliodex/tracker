@@ -1046,7 +1046,9 @@ func brushSample(seed uint64) []float64 {
 	return normalise(fadeOut(out, 150))
 }
 
-// fluteSample is a breathy flute with a slow vibrato, tuned to C-4
+// fluteSample is a breathy flute with a slow vibrato, tuned to C-4. It has no attack or release of its own: the
+// instrument's envelope and fadeout shape each note, so the shape stays the same whatever the pitch. The sample is
+// long enough that the highest notes, which play more than three times faster, still have sound left at a long hold.
 func fluteSample(sec float64, seed uint64) []float64 {
 	n := int(sec * rate)
 	out := make([]float64, n)
@@ -1061,9 +1063,8 @@ func fluteSample(sec float64, seed uint64) []float64 {
 		vib := 1 + 0.0035*math.Sin(2*math.Pi*4.9*t)*math.Min(t/0.4, 1)
 		phase += base * vib / rate
 		breath += 0.30 * (r.next() - breath)
-		env := math.Min(t/0.07, 1) * math.Min(1, (sec-t)/0.25)
 		s := math.Sin(2*math.Pi*phase) + 0.14*math.Sin(4*math.Pi*phase+0.6) + 0.05*math.Sin(6*math.Pi*phase+1.2)
-		out[i] = (s*0.7 + breath*0.35) * env
+		out[i] = s*0.7 + breath*0.35
 	}
 
 	return normalise(fadeOut(out, 600))
@@ -1298,7 +1299,7 @@ func main() {
 	keys := keysSample(2.6)
 	bass := bassSample(4096)
 	sub := subSample(4096)
-	flute := fluteSample(2.6, 0xC33)
+	flute := fluteSample(10, 0xC33)
 	bell := bellSample(2.4)
 	pluck := pluckSample(1.1)
 	kick := kickSample()
@@ -1355,6 +1356,7 @@ func main() {
 			WAV: toWAV(flute),
 			Volume: 46,
 			Pan: 128,
+			Envelope: song.Points(0, 0, 3, 64),
 			Fadeout: 14000,
 		}),
 		bell: s.Instrument(song.Instrument{
