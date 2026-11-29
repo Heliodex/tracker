@@ -19,6 +19,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/Heliodex/tracker/loadtext"
@@ -71,18 +73,29 @@ type (
 		linear bool
 		instruments []*Instrument
 		patterns, order []*Pattern
-		err error
+		errs []error
 	}
 )
 
 // RowsPerBar is the number of rows in a bar, for laying out a song in bars
 const RowsPerBar = 16
 
-// fail records the first error, which Build returns
+// fail records an error, which Build returns with every other error in the song
 func (s *Song) fail(format string, args ...any) {
-	if s.err == nil {
-		s.err = fmt.Errorf(format, args...)
+	s.failAt(3, format, args...)
+}
+
+// failAt records an error with the source location of the song code that caused it. skip counts the frames
+// above failAt: 2 for a direct call from a method such as HitBar, and 3 when a private helper such as hit
+// stands between the song code and the method.
+func (s *Song) failAt(skip int, format string, args ...any) {
+	prefix := ""
+
+	if _, file, line, ok := runtime.Caller(skip); ok {
+		prefix = fmt.Sprintf("%s:%d: ", filepath.Base(file), line)
 	}
+
+	s.errs = append(s.errs, fmt.Errorf("%s%s", prefix, fmt.Sprintf(format, args...)))
 }
 
 // New starts a song with the given name and creator, each at most 20 characters, and number of channels from 1 to 32.
@@ -247,8 +260,8 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 
 // Build converts the song to an XM file representation, ready to save
 func (s *Song) Build() (*types.File, error) {
-	if s.err != nil {
-		return nil, s.err
+	if len(s.errs) > 0 {
+		return nil, errors.Join(s.errs...)
 	}
 
 	if len(s.order) > 256 {

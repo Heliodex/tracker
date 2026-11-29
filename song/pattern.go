@@ -38,14 +38,20 @@ func Pan(v int) Opt {
 // note is a tracker note name such as "C-4", or "###" for note off.
 // ins is the instrument to play, or nil for none
 func (p *Pattern) Hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
+	p.hit(row, ch, note, ins, opts...)
+}
+
+// hit is Hit without the caller frame, so errors point at the song code
+func (p *Pattern) hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 	if row < 0 || row >= len(p.rows) || ch < 0 || ch >= p.song.channels {
-		p.song.fail("pattern %d: row %d channel %d is out of range", p.index, row, ch)
+		p.song.failAt(3, "pattern %d has %d rows (0-%d) and %d channels (0-%d); got row %d, channel %d",
+			p.index, len(p.rows), len(p.rows)-1, p.song.channels, p.song.channels-1, row, ch)
 		return
 	}
 
 	n, err := types.ParseNote(note)
 	if err != nil {
-		p.song.fail("pattern %d row %d channel %d: %v", p.index, row, ch, err)
+		p.song.failAt(3, "pattern %d row %d channel %d: %v", p.index, row, ch, err)
 		return
 	}
 
@@ -56,7 +62,7 @@ func (p *Pattern) Hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 
 	if ins != nil {
 		if ins.song != p.song {
-			p.song.fail("pattern %d: instrument %q belongs to another song", p.index, ins.Name)
+			p.song.failAt(3, "pattern %d: instrument %q belongs to another song", p.index, ins.Name)
 			return
 		}
 
@@ -65,7 +71,7 @@ func (p *Pattern) Hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 
 	for _, o := range opts {
 		if err := o(c); err != nil {
-			p.song.fail("pattern %d row %d channel %d: %v", p.index, row, ch, err)
+			p.song.failAt(3, "pattern %d row %d channel %d: %v", p.index, row, ch, err)
 		}
 	}
 }

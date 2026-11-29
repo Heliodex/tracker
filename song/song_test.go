@@ -159,8 +159,49 @@ func TestOutOfRangeHitIsReported(t *testing.T) {
 
 	p.Hit(0, 2, "C-4", ins)
 
-	if _, err := s.Build(); err == nil {
-		t.Error("expected an error for a channel out of range")
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error for a channel out of range")
+	}
+
+	for _, want := range []string{"4 rows (0-3)", "2 channels (0-1)"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q does not mention %q", err, want)
+		}
+	}
+}
+
+func TestBuildReportsEveryError(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(2)
+
+	p.Hit(0, 0, "H-4", nil)
+	p.Hit(1, 0, "C-8", nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	for _, want := range []string{"H-4", "C-8"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q does not mention %q", err, want)
+		}
+	}
+}
+
+func TestErrorsNameTheSongLine(t *testing.T) {
+	s := New("x", "", 1)
+
+	s.Pattern(1).Hit(0, 0, "H-4", nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	if !strings.Contains(err.Error(), "song_test.go:") {
+		t.Errorf("error %q does not name the song line", err)
 	}
 }
 
