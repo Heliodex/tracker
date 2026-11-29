@@ -28,9 +28,10 @@ type (
 		k *kit
 	}
 
-	// section describes the layers of a four-bar pattern. A nil phrase plays no lead
+	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression
 	section struct {
 		padVol, bassVol, drumStyle, leadVol int
+		chords []string
 		phrase [][]hit
 		fill bool
 	}
@@ -81,8 +82,6 @@ var (
 	}
 )
 
-// at returns the row of bar b, row r within the bar
-// withVol returns the options for a cell at volume vol, with any extra options
 // bass plays the root of the chord on a syncopated figure, with the octave above on the off-beats
 func (w pattern) bass(b int, chord string, vol int) {
 	if vol == 0 {
@@ -177,7 +176,13 @@ func (w pattern) pads(b int, chord string, vol int) {
 
 // arrange lays out a four-bar section, with the layers that section asks for
 func (w pattern) arrange(sec section) {
-	for b, chord := range progression {
+	chords := sec.chords
+
+	if chords == nil {
+		chords = progression
+	}
+
+	for b, chord := range chords {
 		w.pads(b, chord, sec.padVol)
 		w.bass(b, chord, sec.bassVol)
 		w.drums(b, sec.drumStyle)
