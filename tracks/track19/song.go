@@ -17,7 +17,7 @@ type (
 	}
 
 	kit struct {
-		kick, snare, hat, skank, bass, key0, key1, key2, horn, shaker *song.Instrument
+		kick, snare, hat, skank, bass, key0, key1, key2, horn, melodica, shaker *song.Instrument
 	}
 
 	arrangement struct {
@@ -100,11 +100,16 @@ func main() {
 		Volume: 38, Pan: 128,
 		Envelope: song.Points(0, 64, 4, 40, 12, 10), Fadeout: 800,
 	})
+	melodica := s.Instrument(song.Instrument{
+		Name: "melodica", Recipe: recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.35).Sine(recipe.Note(512, "C-5"), 0.12).String(),
+		Volume: 32, Pan: 128, Loop: true,
+		Envelope: song.Points(0, 0, 3, 64, 30, 48), Fadeout: 3000,
+	})
 	shaker := s.Instrument(song.Instrument{
 		Name: "shaker", Recipe: recipe.New(240).Noise(4000, 0.4).String(),
 		Volume: 24, Pan: 128,
 	})
-	k := &kit{kick: kick, snare: snare, hat: hat, skank: skank, bass: bass, key0: key0, key1: key1, key2: key2, horn: horn, shaker: shaker}
+	k := &kit{kick: kick, snare: snare, hat: hat, skank: skank, bass: bass, key0: key0, key1: key1, key2: key2, horn: horn, melodica: melodica, shaker: shaker}
 
 	sections := []int{0, 1, 2, 1, 2, 3, 5, 2, 4}
 	patterns := make([]*song.Pattern, 0, len(sections))
@@ -209,6 +214,25 @@ func buildPattern(s *song.Song, k *kit, section int) *song.Pattern {
 				w.p.Hit(at(bar, 12), chHorn, triad[0], k.horn, song.VolOpts(0x28)...)
 				w.p.Hit(at(bar, 14), chHorn, "###", nil)
 			}
+		}
+
+		// melodica melody in verses
+		if energy == 1 {
+			melodyBars := [][]string{
+				{"A-4", "E-5", "D-5", "C-5"},
+				{"G-4", "A-4", "C-5", "E-5"},
+				{"A-4", "E-5", "D-5", "C-5"},
+				{"G-4", "E-4", "D-4", "E-4"},
+				{"A-4", "C-5", "D-5", "E-5"},
+				{"G-4", "A-4", "C-5", "E-5"},
+				{"A-4", "E-5", "D-5", "C-5"},
+				{"G-4", "A-4", "G-4", "A-4"},
+			}
+			notes := melodyBars[bar%len(melodyBars)]
+			for i, n := range notes {
+				w.p.Hit(at(bar, i*4), chHorn, n, k.melodica, song.VolOpts(0x24)...)
+			}
+			w.p.Hit(at(bar, 15), chHorn, "###", nil)
 		}
 
 		// fills on last bar of sections
