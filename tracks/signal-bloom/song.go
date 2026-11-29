@@ -340,7 +340,7 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("signal bloom", "Heliodex", 12)
+	s := song.New("signal bloom", "GPT-6 Luna", 12)
 	s.Timing(speed, tempo)
 
 	k := &kit{
