@@ -1,4 +1,4 @@
-# Agent notes
+# Track notes
 
 ## Creating a new song
 
@@ -63,3 +63,16 @@ This builds each song folder in `tracks/` and writes `opus/N: name - creator.opu
 - A looping sample must hold a whole number of cycles of every layer, or it clicks at the loop point. Write pitched layers with `recipe.Note(frames, "C-4")`, which snaps to a whole number of cycles for that frame count, e.g. `recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.3)`. Don't copy the raw frequency between frame counts: 261.34375 is whole cycles for 256 frames but not for 1600.
 - Two copies of a wave with `Phase(0.5)` cancel all odd harmonics, the fundamental included: a saw pad made that way sounds an octave up and hollow. Use harmonic multiples for thickness instead, or a small phase offset when a little beating is wanted.
 - The kick is tuned by note: a 200 Hz sine played at `C-2` sounds at 50 Hz. Don't write the wanted frequency into the recipe if the note is transposed.
+
+# Code style guidelines
+
+## Go
+
+- Use range-over-number `for i := range 5` instead of classic for loops `for i := 0; i < 5; i++` when the index is not mutated inside the loops
+	- Same for range-over-slice `for i := range slice` instead of `for i := 0; i < len(slice); i++`
+- Use guard clauses where possible to reduce nesting and improve readability
+- Put function declarations above their usage in the same file, never below
+
+## Commits
+
+Avoid using conventional commits.
