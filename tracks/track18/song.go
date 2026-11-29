@@ -363,8 +363,11 @@ func (w arrangement) drums(bar, level int) {
 	}
 
 	if level >= 2 || bar%2 == 0 {
-		w.p.Hit(at(bar, 4), chSnare, "C-4", w.k.snare, song.VolOpts(0x36, song.Pan(0x88))...)
-		w.p.Hit(at(bar, 12), chSnare, "C-4", w.k.snare, song.VolOpts(0x3A, song.Pan(0x78))...)
+		w.p.Hit(at(bar, 4), chSnare, "C-4", w.k.snare, song.VolOpts(0x2E, song.Pan(0x88))...)
+		w.p.Hit(at(bar, 12), chSnare, "C-4", w.k.snare, song.VolOpts(0x40, song.Pan(0x78))...)
+		if level >= 2 {
+			w.p.Hit(at(bar, 12), chPerc, "C-4", w.k.rim, song.VolOpts(0x24, song.Pan(0x90))...)
+		}
 	}
 	if level >= 3 && bar%2 == 1 {
 		w.p.Hit(at(bar, 14), chSnare, "C-4", w.k.snare, song.VolOpts(0x1B, song.Pan(0x90))...)
