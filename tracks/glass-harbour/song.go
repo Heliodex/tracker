@@ -19,7 +19,7 @@ type (
 
 	// kit holds the instruments, numbered as they are added to the song
 	kit struct {
-		pad, bass, lead, kick, snare, hat *song.Instrument
+		pad, bass, lead, counter, kick, snare, hat *song.Instrument
 	}
 
 	// pattern wraps a song pattern with the instruments to play it with
@@ -29,11 +29,12 @@ type (
 	}
 
 	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression.
+	// counter answers the lead in the gaps between its notes, at counterVol
 	// release fades the pads out late in the last bar
 	section struct {
-		padVol, bassVol, drumStyle, leadVol int
+		padVol, bassVol, drumStyle, leadVol, counterVol int
 		chords []string
-		phrase [][]hit
+		phrase, counter [][]hit
 		fill, release bool
 	}
 )
@@ -46,7 +47,8 @@ const (
 	chSnare = 5
 	chHat = 6
 	chLead = 7
-	numChannels = 8
+	chCounter = 8
+	numChannels = 9
 )
 
 const (
@@ -60,6 +62,7 @@ var (
 	// layers are at C-4, the sample's base note, so a bass note sounds at its own pitch
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-4"), 0.14).String()
 	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.3).Sine(recipe.Note(256, "C-5"), 0.06).String()
+	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18).Sine(recipe.Note(256, "C-5"), 0.05).String()
 	kickRecipe = recipe.New(2000).Sine(50, 0.9).Sine(100, 0.2).Noise(2000, 0.03).String()
 	snareRecipe = recipe.New(2400).Noise(900, 0.5).Triangle(200, 0.2).String()
 	hatRecipe = recipe.New(400).Noise(4000, 0.35).String()
@@ -98,6 +101,26 @@ var (
 		{{0, "E-5"}, {4, "G-5"}, {6, "C-5"}, {8, "E-5"}, {12, "G-5"}},
 		{{0, "F-5"}, {4, "D-5"}, {6, "F-5"}, {8, "A#5"}, {12, "A-5"}},
 		{{0, "C#5"}, {4, "E-5"}, {8, "A-5"}, {10, "G-5"}, {12, "C#5"}, {14, "E-5"}},
+	}
+
+	// verseCounter, chorusCounter and verse2Counter sit in the gaps of their lead phrase, a third or so below it
+	verseCounter = [][]hit{
+		{{2, "F-4"}, {10, "A-4"}, {14, "F-4"}},
+		{{2, "F-4"}, {6, "A#4"}, {14, "D-4"}},
+		{{2, "F-4"}, {10, "C-5"}, {14, "F-4"}},
+		{{2, "E-4"}, {6, "G-4"}, {10, "E-4"}},
+	}
+	chorusCounter = [][]hit{
+		{{6, "F-4"}, {10, "A-4"}, {14, "F-4"}},
+		{{6, "D-4"}, {10, "F-4"}, {14, "A#4"}},
+		{{6, "C-4"}, {14, "F-4"}},
+		{{6, "E-4"}, {10, "G-4"}},
+	}
+	verse2Counter = [][]hit{
+		{{10, "A-4"}, {14, "D-4"}},
+		{{6, "D-4"}, {14, "F-4"}},
+		{{2, "F-4"}, {10, "A-4"}},
+		{{6, "G-4"}, {10, "G-4"}},
 	}
 )
 
@@ -161,12 +184,17 @@ func (w pattern) fill(b int) {
 
 // melody plays a phrase of lead notes in bar b, each held until the next note
 func (w pattern) melody(b int, phrase []hit, vol int) {
+	w.line(b, chLead, w.k.lead, phrase, vol, song.Vibrato(4, 2))
+}
+
+// line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options
+func (w pattern) line(b, ch int, ins *song.Instrument, phrase []hit, vol int, extra ...song.Opt) {
 	if vol == 0 {
 		return
 	}
 
 	for i, h := range phrase {
-		w.p.Hit(song.At(b, h.row), chLead, h.note, w.k.lead, song.VolOpts(vol, song.Vibrato(4, 2))...)
+		w.p.Hit(song.At(b, h.row), ch, h.note, ins, song.VolOpts(vol, extra...)...)
 
 		off := song.RowsPerBar - 1
 
@@ -175,7 +203,7 @@ func (w pattern) melody(b int, phrase []hit, vol int) {
 		}
 
 		if off > h.row {
-			w.p.Hit(song.At(b, off), chLead, "###", nil)
+			w.p.Hit(song.At(b, off), ch, "###", nil)
 		}
 	}
 }
@@ -208,6 +236,10 @@ func (w pattern) arrange(sec section) {
 
 		if sec.phrase != nil {
 			w.melody(b, sec.phrase[b], sec.leadVol)
+		}
+
+		if sec.counter != nil {
+			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(0xA0))
 		}
 	}
 
@@ -264,6 +296,15 @@ func main() {
 			Envelope: song.Points(0, 0, 2, 64),
 			Fadeout: 512,
 		}),
+		counter: s.Instrument(song.Instrument{
+			Name: "counter",
+			Recipe: counterRecipe,
+			Loop: true,
+			Volume: 40,
+			Pan: 160,
+			Envelope: song.Points(0, 0, 4, 64),
+			Fadeout: 512,
+		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
 			Recipe: kickRecipe,
@@ -294,14 +335,18 @@ func main() {
 		bassVol: 0x30,
 		drumStyle: 1,
 		leadVol: 0x34,
+		counterVol: 0x24,
 		phrase: verse,
+		counter: verseCounter,
 	})
 	chorusP := newSection(s, k, section{
 		padVol: 0x30,
 		bassVol: 0x38,
 		drumStyle: 2,
 		leadVol: 0x40,
+		counterVol: 0x2C,
 		phrase: chorus,
+		counter: chorusCounter,
 		fill: true,
 	})
 	breakP := newSection(s, k, section{
@@ -319,7 +364,9 @@ func main() {
 		bassVol: 0x30,
 		drumStyle: 1,
 		leadVol: 0x34,
+		counterVol: 0x24,
 		phrase: verse2,
+		counter: verse2Counter,
 	})
 	bridgeP := newSection(s, k, section{
 		padVol: 0x28,
@@ -349,7 +396,9 @@ func main() {
 		bassVol: 0x38,
 		drumStyle: 2,
 		leadVol: 0x44,
+		counterVol: 0x30,
 		phrase: chorus,
+		counter: chorusCounter,
 		fill: true,
 	})
 	break2P := newSection(s, k, section{
