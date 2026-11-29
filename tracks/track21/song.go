@@ -448,7 +448,7 @@ func (w pattern) silence(lastRow int) {
 }
 
 func main() {
-	s := song.New("rain on wires", "opencode", numChannels)
+	s := song.New("rain on wires", "Nemotron 3.5 Super", numChannels)
 
 	s.Timing(speed, tempo)
 
