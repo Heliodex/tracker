@@ -10,8 +10,9 @@
 //	s.Play(p)
 //	if err := s.Write("song.xm"); err != nil { log.Fatal(err) }
 //
-// Notes are written as tracker note names, such as "C-4" or "A#3". "###" is note off.
-// Rows are numbered from 0, and a bar is RowsPerBar rows.
+// Notes are written as tracker note names, such as "C-4" or "A#3"; types.ParseNote also accepts common
+// variants such as "C4", "A#-4" and "Bb3". "###" is note off. Rows are numbered from 0, and a bar is RowsPerBar rows;
+// HitBar counts a row from the start of a bar, and TryTriad and TryNote report a bad name instead of panicking.
 package song
 
 import (
@@ -50,14 +51,14 @@ type (
 		// OffCycle allows a looping sample to have layers that are not whole cycles, such as a detuned unison that beats.
 		// The loop then has a small click or phase jump at its end. Without it, such a layer is an error (see recipe.Loopable)
 		OffCycle bool
-		// Volume is the sample volume from 0 to 64. Zero means 64
+		// Volume is the sample volume from 0 to 64. Zero means FullVolume, 64, so set a low value explicitly for quiet
 		Volume int
-		// Pan is the sample panning from 0 (left) to 255 (right). Zero means centre, 128
+		// Pan is the sample panning from 0 (left) to 255 (right). Zero means CentrePan, 128
 		Pan int
 		// Envelope is the volume envelope, as points of tick and volume (0 to 64).
 		// Empty means a flat envelope at full volume, which keeps the note-off fade working
 		Envelope []Point
-		// Fadeout is how fast the volume falls after a note off, from 0 to 65535. Zero means 256
+		// Fadeout is how fast the volume falls after a note off, from 0 to 65535. Zero means DefaultFadeout, 256
 		Fadeout, id int
 		// pcm is the sample data in XM form, rendered from the recipe or read from the WAV
 		pcm []uint8
@@ -77,8 +78,19 @@ type (
 	}
 )
 
-// RowsPerBar is the number of rows in a bar, for laying out a song in bars
-const RowsPerBar = 16
+const (
+	// RowsPerBar is the number of rows in a bar, for laying out a song in bars
+	RowsPerBar = 16
+
+	// FullVolume is the loudest instrument volume
+	FullVolume = 64
+
+	// CentrePan is the centre panning value
+	CentrePan = 128
+
+	// DefaultFadeout is the fadeout used when Instrument.Fadeout is zero
+	DefaultFadeout = 256
+)
 
 // fail records an error, which Build returns with every other error in the song
 func (s *Song) fail(format string, args ...any) {

@@ -47,6 +47,17 @@ Build it with `go run ./cmd/tracker build tracks/my-song`, which runs the progra
 
 A `song.go` can also synthesise its samples in memory and pass WAV bytes to `song.Instrument`, so the folder needs no sample files at all. Keep looping samples to whole cycles, as for a recipe: see `tracks/track15/song.go`.
 
+## Song API traps
+
+- Note names are a letter A-G, an optional `#` or `b`, an optional `-`, and an octave 0-7. `C-4`, `C4`, `A#-4` and `Bb3` all parse; output always uses the three-character form, such as `C-4` or `A#3`. `Triad` and `recipe.Note` panic on a bad name; use `TryTriad` or `TryNote` when the name is data rather than a literal.
+- Recipe layers are limited to `recipe.MaxFrequency` (4181 Hz, or `Rate/2`). A higher frequency aliases. Write sample lengths with `recipe.Frames(seconds)`, not `int(seconds * rate)`, which truncates and fails for untyped constants.
+- Noise has no pitch, so its frequency is ignored. Write `Layer: noise 0.4`, or use `recipe.New(frames).NoiseLevel(0.4)`.
+- `VolOpts` returns `[]song.Opt`, so spread it: `song.VolOpts(vol, pan)...`. For the common case, `song.VolPan(vol, pan)` returns one `Opt` and needs no spread.
+- `song.At(bar, row)` does not check the pattern length. Prefer `p.HitBar(bar, row, ch, ...)`, and use `p.Rows()` and `p.Channels()` for bounds.
+- `Instrument.Volume`, `Pan` and `Fadeout` treat zero as their default (`FullVolume` 64, `CentrePan` 128, `DefaultFadeout` 256), not as a literal zero.
+- `recipe.Builder.New` starts at 16-bit, while a text recipe defaults to 8-bit. Call `Eight()` if 8-bit matters.
+- `tracker export -o` names a folder when the module has instruments, as `-d` does. `tracker build` rebuilds its default output over an old one; an explicit `-o` still needs `-f`.
+
 ## Creator and exported audio
 
 Keep the creator in the song's data, not in a comment. `song.New` takes the name, the creator and the number of channels, e.g. `song.New("low tide", "DeepSeek V4.1 Flash", 17)`. The creator is at most 20 characters and is written as the module header's tracker name. In `song.txt`, the optional `Tracker:` line carries it.

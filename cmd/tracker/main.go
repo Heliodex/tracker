@@ -28,14 +28,15 @@ type options struct {
 }
 
 const usage = `usage:
-  tracker export [-d dir] [-o out.txt] [-f] module.xm
+  tracker export [-d dir | -o dir] [-f] module.xm
       convert an XM module to the text format
       modules with instruments become a folder: dir/song.txt and dir/samples/*.wav
       (dir defaults to the module name), other modules print the text to stdout
   tracker build [-o out.xm] [-f] [-no-opus] module.txt
   tracker build [-o out.xm] [-f] [-no-opus] folder
       convert a text module, or a folder holding song.txt, to XM (module.xm by default),
-      and render it beside the XM as an Opus file (module.opus), using openmpt123 and ffmpeg
+      and render it beside the XM as an Opus file (module.opus), using openmpt123 and ffmpeg.
+      A default output is rebuilt over an old one; an explicit -o still needs -f
   tracker build [-f] [-no-opus] folder
       a folder holding song.go is built by running it with go run; the program writes the module,
       and the Opus file is rendered beside it
@@ -49,11 +50,11 @@ const usage = `usage:
 
 Flags:
   -d DIR    folder to export a module with instruments into
-  -o FILE   output file, "-" for stdout
+  -o FILE   output file, "-" for stdout; for a module with instruments, the export folder
   -f        overwrite existing files
 
 Use "-" as the input to read from stdin. Reading from stdin needs -o with build,
-and -d with export when the module has instruments.
+and -d or -o with export when the module has instruments.
 `
 
 var (
