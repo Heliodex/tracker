@@ -20,6 +20,19 @@ type (
 	}
 )
 
+// Combine returns an Opt that applies each option in order
+func Combine(opts ...Opt) Opt {
+	return func(c *loadtext.ChannelData) error {
+		for _, o := range opts {
+			if err := o(c); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	}
+}
+
 // Pan sets the panning, from 0 (left) to 255 (right), with the 8xx effect
 func Pan(v int) Opt {
 	return func(c *loadtext.ChannelData) error {
@@ -76,6 +89,27 @@ func (p *Pattern) hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 	}
 }
 
+// Rows returns the number of rows in the pattern
+func (p *Pattern) Rows() int {
+	return len(p.rows)
+}
+
+// Channels returns the number of channels in the song
+func (p *Pattern) Channels() int {
+	return p.song.channels
+}
+
+// HitBar is Hit with the row counted from the start of bar, where a bar is RowsPerBar rows
+func (p *Pattern) HitBar(bar, row, ch int, note string, ins *Instrument, opts ...Opt) {
+	if bar < 0 || row < 0 || row >= RowsPerBar || bar*RowsPerBar+row >= len(p.rows) {
+		p.song.failAt(2, "pattern %d has %d rows (0-%d); bar %d row %d is outside it",
+			p.index, len(p.rows), len(p.rows)-1, bar, row)
+		return
+	}
+
+	p.hit(bar*RowsPerBar+row, ch, note, ins, opts...)
+}
+
 // Line plays notes on channel ch, one every step rows, starting at row start
 func (p *Pattern) Line(ch, start, step int, notes []string, ins *Instrument, opts ...Opt) {
 	for i, note := range notes {
@@ -83,8 +117,8 @@ func (p *Pattern) Line(ch, start, step int, notes []string, ins *Instrument, opt
 	}
 }
 
-// Rows plays the same note at each of the given rows
-func (p *Pattern) Rows(ch int, rows []int, note string, ins *Instrument, opts ...Opt) {
+// HitRows plays the same note at each of the given rows
+func (p *Pattern) HitRows(ch int, rows []int, note string, ins *Instrument, opts ...Opt) {
 	for _, r := range rows {
 		p.Hit(r, ch, note, ins, opts...)
 	}

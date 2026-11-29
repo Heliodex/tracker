@@ -47,6 +47,18 @@ func TestSteps(t *testing.T) {
 	}
 }
 
+func TestVolPan(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(1)
+
+	p.Hit(0, 0, "C-4", nil, VolPan(0x40, 0x80))
+
+	c := p.rows[0][0]
+	if c.Volume != 0x40 || c.Effect != 0x08 || c.EffectParameter != 0x80 {
+		t.Errorf("got volume %#x, effect %#x %#x; want 0x40, 0x08 0x80", c.Volume, c.Effect, c.EffectParameter)
+	}
+}
+
 func TestVolOpts(t *testing.T) {
 	if got := VolOpts(0); len(got) != 0 {
 		t.Errorf("VolOpts(0) = %d options, want none", len(got))

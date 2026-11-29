@@ -171,6 +171,46 @@ func TestOutOfRangeHitIsReported(t *testing.T) {
 	}
 }
 
+func TestPatternRowsAndChannels(t *testing.T) {
+	s := New("x", "", 3)
+	p := s.Pattern(32)
+
+	if got := p.Rows(); got != 32 {
+		t.Errorf("Rows() = %d, want 32", got)
+	}
+
+	if got := p.Channels(); got != 3 {
+		t.Errorf("Channels() = %d, want 3", got)
+	}
+}
+
+func TestHitBar(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(32)
+
+	p.HitBar(1, 5, 0, "C-4", nil)
+
+	if p.rows[RowsPerBar+5][0].Note == 0 {
+		t.Error("HitBar did not write the row")
+	}
+}
+
+func TestHitBarOutOfRange(t *testing.T) {
+	s := New("x", "", 1)
+	p := s.Pattern(32)
+
+	p.HitBar(2, 0, 0, "C-4", nil)
+
+	_, err := s.Build()
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+
+	if !strings.Contains(err.Error(), "bar 2 row 0") {
+		t.Errorf("error %q does not name the bar and row", err)
+	}
+}
+
 func TestBuildReportsEveryError(t *testing.T) {
 	s := New("x", "", 1)
 	p := s.Pattern(2)
