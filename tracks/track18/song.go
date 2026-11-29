@@ -19,12 +19,6 @@ type (
 		state uint64
 	}
 
-	hit struct {
-		row int
-		note string
-		vol int
-	}
-
 	chord struct {
 		pad [3]string
 		bass, fifth string
@@ -401,12 +395,8 @@ func (w arrangement) drums(bar, level int) {
 }
 
 func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
-	step := 2
-	if dense {
-		step = 1
-	}
 	for i, note := range c.arp {
-		row := i * step
+		row := i * 2
 		ch, pan := chArpL, 0x58
 		if i%2 == 1 {
 			ch, pan = chArpR, 0xA8
@@ -416,6 +406,14 @@ func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
 			vol += 4
 		}
 		w.p.Hit(at(bar, row), ch, note, w.k.pluck, song.VolOpts(vol, song.Pan(pan))...)
+
+		if dense {
+			nextCh, nextPan := chArpR, 0xA8
+			if ch == chArpR {
+				nextCh, nextPan = chArpL, 0x58
+			}
+			w.p.Hit(at(bar, row+1), nextCh, c.arp[(i+1)%len(c.arp)], w.k.pluck, song.VolOpts(volume-4, song.Pan(nextPan))...)
+		}
 	}
 }
 
@@ -508,6 +506,23 @@ func pattern(s *song.Song, k *kit, section int, progression []chord) *song.Patte
 	return w.p
 }
 
+func ending(s *song.Song, k *kit) *song.Pattern {
+	p := s.Pattern(song.RowsPerBar)
+	for i, note := range cMaj.pad {
+		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x1C, song.Pan(0x38+i*0x45))...)
+		p.Hit(14, chPadL+i, "###", nil)
+	}
+	p.Hit(0, chBass, cMaj.bass, k.bass, song.VolOpts(0x22)...)
+	p.Hit(0, chLead, "G-5", k.lead, song.VolOpts(0x18, song.Pan(0xA0))...)
+	p.Hit(14, chBass, "###", nil)
+	p.Hit(14, chLead, "###", nil)
+	for _, fade := range []struct{ row, volume int }{{0, 0x24}, {4, 0x18}, {8, 0x0C}, {12, 0x00}} {
+		p.Hit(fade.row, chFX, "...", nil, effect(0x10, fade.volume))
+	}
+
+	return p
+}
+
 func sectionEnergy(section, bar int) int {
 	switch section {
 	case 0:
@@ -567,6 +582,7 @@ func main() {
 	for section, progression := range progressions {
 		patterns = append(patterns, pattern(s, k, section, progression))
 	}
+	patterns = append(patterns, ending(s, k))
 	s.Play(patterns...)
 
 	if err := s.WriteBeside(); err != nil {
