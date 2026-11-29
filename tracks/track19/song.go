@@ -200,9 +200,8 @@ func buildPattern(s *song.Song, k *kit, section int) *song.Pattern {
 		// horn stabs (chorus: energy>=2)
 		if energy >= 2 {
 			if bar%2 == 0 {
-				for i, n := range triad {
-					w.p.Hit(at(bar, 2), chHorn, n, k.horn, song.VolOpts(0x2A+i*2)...)
-				}
+				w.p.Hit(at(bar, 2), chHorn, triad[2], k.horn, song.VolOpts(0x2E)...)
+				w.p.Hit(at(bar, 4), chHorn, triad[0], k.horn, song.VolOpts(0x28)...)
 				w.p.Hit(at(bar, 6), chHorn, "###", nil)
 			}
 			if bar%4 == 3 {
