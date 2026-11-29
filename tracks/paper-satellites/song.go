@@ -113,11 +113,11 @@ func at(bar, row int) int {
 
 func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
 	for i, note := range c.arp {
-		ch, pan := chArpL, 0x58
+		ch, pan := chArpL, 0x00
 		row := i * 2
 
 		if i%2 == 1 {
-			ch, pan = chArpR, 0xA8
+			ch, pan = chArpR, 0xFF
 		}
 
 		vol := volume
@@ -129,10 +129,10 @@ func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
 		w.p.Hit(at(bar, row), ch, note, w.k.pluck, song.VolOpts(vol, song.Pan(pan))...)
 
 		if dense {
-			nextCh, nextPan := chArpR, 0xA8
+			nextCh, nextPan := chArpR, 0xFF
 
 			if ch == chArpR {
-				nextCh, nextPan = chArpL, 0x58
+				nextCh, nextPan = chArpL, 0x00
 			}
 
 			w.p.Hit(at(bar, row+1), nextCh, c.arp[(i+1)%len(c.arp)], w.k.pluck, song.VolOpts(volume-4, song.Pan(nextPan))...)
