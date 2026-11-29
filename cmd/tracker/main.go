@@ -354,6 +354,10 @@ func build(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return fmt.Errorf("output would overwrite the input %s", in)
 	}
 
+	// A default output is generated, so rebuilding replaces it. An explicit -o is the caller's file, so it still
+	// needs -f to overwrite.
+	force := o.force || o.out == ""
+
 	// Opus is rendered beside a file, so it is skipped when the module goes to stdout. Everything is checked
 	// before anything is written, so a missing tool or an existing file doesn't leave a half-finished build.
 	wantOpus := !noOpus && out != "-"
@@ -364,7 +368,7 @@ func build(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 			return err
 		}
 
-		if !o.force {
+		if !force {
 			if err := refuseExisting(opus); err != nil {
 				return err
 			}
@@ -394,7 +398,7 @@ func build(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return fmt.Errorf("%s: %w", in, err)
 	}
 
-	if err := writeOutput(out, o.force, xm.Bytes(), stdout); err != nil {
+	if err := writeOutput(out, force, xm.Bytes(), stdout); err != nil {
 		return err
 	}
 
@@ -402,7 +406,7 @@ func build(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return nil
 	}
 
-	return renderOpus(out, opus, o.force, stderr)
+	return renderOpus(out, opus, force, stderr)
 }
 
 // trackNumber returns the number in a song folder name such as track12
@@ -590,14 +594,22 @@ func export(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 
 	if f.Head.NumInstruments > 0 {
-		if o.out != "" {
-			return errors.New("a module with instruments is exported to a folder, use -d instead of -o")
+		if o.out == "-" {
+			return errors.New("a module with instruments is exported to a folder, so it cannot go to stdout")
+		}
+
+		if o.dir != "" && o.out != "" {
+			return errors.New("use one of -d or -o for the export folder, not both")
 		}
 
 		dir := o.dir
 		if dir == "" {
+			dir = o.out
+		}
+
+		if dir == "" {
 			if in == "-" {
-				return errors.New("exporting from stdin needs -d")
+				return errors.New("exporting from stdin needs -d or -o")
 			}
 
 			dir = strings.TrimSuffix(in, filepath.Ext(in))

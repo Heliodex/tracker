@@ -91,7 +91,7 @@ func TestBuildNoOpusSkipsRender(t *testing.T) {
 	}
 }
 
-func TestBuildRefusesToOverwrite(t *testing.T) {
+func TestBuildOverwritesDefaultOutput(t *testing.T) {
 	dir := t.TempDir()
 	in := filepath.Join(dir, "song.txt")
 
@@ -105,11 +105,31 @@ func TestBuildRefusesToOverwrite(t *testing.T) {
 		t.Fatalf("first build: %v", err)
 	}
 
-	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err == nil {
+	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err != nil {
+		t.Errorf("second build: %v", err)
+	}
+}
+
+func TestBuildRefusesToOverwriteExplicitOutput(t *testing.T) {
+	dir := t.TempDir()
+	in := filepath.Join(dir, "song.txt")
+	out := filepath.Join(dir, "custom.xm")
+
+	if err := os.WriteFile(in, []byte(sampleText), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var stdout, stderr bytes.Buffer
+
+	if err := run([]string{"build", "-no-opus", "-o", out, in}, nil, &stdout, &stderr); err != nil {
+		t.Fatalf("first build: %v", err)
+	}
+
+	if err := run([]string{"build", "-no-opus", "-o", out, in}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error without -f")
 	}
 
-	if err := run([]string{"build", "-no-opus", "-f", in}, nil, &stdout, &stderr); err != nil {
+	if err := run([]string{"build", "-no-opus", "-f", "-o", out, in}, nil, &stdout, &stderr); err != nil {
 		t.Errorf("forced build: %v", err)
 	}
 }
@@ -209,10 +229,24 @@ func TestExportFolder(t *testing.T) {
 	}
 }
 
-func TestExportFolderRejectsOutputFile(t *testing.T) {
+func TestExportFolderAcceptsOutputFolder(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "song")
+
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"export", "-o", filepath.Join(t.TempDir(), "x.txt"), "../../track3.xm"}, nil, &stdout, &stderr); err == nil {
+	if err := run([]string{"export", "-o", dir, "../../track3.xm"}, nil, &stdout, &stderr); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+
+	if _, err := os.Stat(filepath.Join(dir, "song.txt")); err != nil {
+		t.Errorf("song.txt missing: %v", err)
+	}
+}
+
+func TestExportFolderRejectsBothFlags(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+
+	if err := run([]string{"export", "-d", t.TempDir(), "-o", t.TempDir(), "../../track3.xm"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
 	}
 }
