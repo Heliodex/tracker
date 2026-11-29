@@ -5,7 +5,6 @@ package main
 import (
 	"log"
 
-	"github.com/Heliodex/tracker/loadtext"
 	"github.com/Heliodex/tracker/recipe"
 	"github.com/Heliodex/tracker/song"
 )
@@ -267,9 +266,3 @@ func shiftOct(note string, oct int) string {
 	return note[:len(note)-1] + string(rune('0'+o))
 }
 
-func effect(code, param int) song.Opt {
-	return func(c *loadtext.ChannelData) error {
-		c.Effect, c.EffectParameter = uint8(code), uint8(param)
-		return nil
-	}
-}
