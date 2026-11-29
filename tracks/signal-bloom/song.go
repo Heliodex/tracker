@@ -60,28 +60,28 @@ const (
 
 var (
 	leadRecipe = recipe.New(256).
-		Saw(recipe.Note(256, "C-4"), 0.18).
-		Square(recipe.Note(256, "C-4"), 0.10).Duty(0.25).
-		Sine(recipe.Note(256, "C-5"), 0.07).String()
+		Saw(recipe.Note(256, "C-4"), 0.36).
+		Square(recipe.Note(256, "C-4"), 0.20).Duty(0.25).
+		Sine(recipe.Note(256, "C-5"), 0.14).String()
 	arpRecipe = recipe.New(256).
-		Square(recipe.Note(256, "C-4"), 0.20).Duty(0.125).
-		Sine(recipe.Note(256, "C-5"), 0.06).String()
+		Square(recipe.Note(256, "C-4"), 0.40).Duty(0.125).
+		Sine(recipe.Note(256, "C-5"), 0.12).String()
 	bassRecipe = recipe.New(256).
-		Triangle(recipe.Note(256, "C-4"), 0.20).
-		Sine(recipe.Note(256, "C-3"), 0.12).
-		Square(recipe.Note(256, "C-5"), 0.035).Duty(0.5).String()
+		Triangle(recipe.Note(256, "C-4"), 0.40).
+		Sine(recipe.Note(256, "C-3"), 0.24).
+		Square(recipe.Note(256, "C-5"), 0.07).Duty(0.5).String()
 	padRecipe = recipe.New(512).
-		Triangle(recipe.Note(512, "C-4"), 0.12).
-		Sine(recipe.Note(512, "C-3"), 0.06).
-		Saw(recipe.Note(512, "C-5"), 0.035).String()
+		Triangle(recipe.Note(512, "C-4"), 0.24).
+		Sine(recipe.Note(512, "C-3"), 0.12).
+		Saw(recipe.Note(512, "C-5"), 0.07).String()
 	kickRecipe = recipe.New(1800).
-		Sine(220, 0.52).Sine(440, 0.12).Noise(1000, 0.12).String()
+		Sine(220, 0.72).Sine(440, 0.18).Noise(1000, 0.18).String()
 	snareRecipe = recipe.New(2400).
-		Noise(1000, 0.40).Triangle(185, 0.20).Sine(370, 0.07).String()
-	hatRecipe = recipe.New(600).Noise(3900, 0.42).Square(3900, 0.08).String()
-	openHatRecipe = recipe.New(1800).Noise(3800, 0.38).Square(3800, 0.06).String()
-	crashRecipe = recipe.New(7000).Noise(1000, 0.40).Noise(3100, 0.16).String()
-	tomRecipe = recipe.New(1600).Sine(130, 0.34).Sine(195, 0.10).Noise(1000, 0.05).String()
+		Noise(1000, 0.70).Triangle(185, 0.30).Sine(370, 0.10).String()
+	hatRecipe = recipe.New(600).Noise(3900, 0.75).Square(3900, 0.12).String()
+	openHatRecipe = recipe.New(1800).Noise(3800, 0.70).Square(3800, 0.10).String()
+	crashRecipe = recipe.New(7000).Noise(1000, 0.72).Noise(3100, 0.24).String()
+	tomRecipe = recipe.New(1600).Sine(130, 0.62).Sine(195, 0.16).Noise(1000, 0.08).String()
 
 	progression = []chordBar{
 		{chord: "Am", root: "A-2", fifth: "E-3"},
@@ -128,6 +128,15 @@ var (
 	}
 )
 
+// volumeOpts remaps the initially conservative volume-column values into a fuller mix.
+func volumeOpts(volume int, extra ...song.Opt) []song.Opt {
+	if volume > 0x10 {
+		volume = min(0x50, 0x10+(volume-0x10)*4)
+	}
+
+	return song.VolOpts(volume, extra...)
+}
+
 func octaveUp(note string) string {
 	if note[2] == '7' {
 		return note
@@ -137,7 +146,7 @@ func octaveUp(note string) string {
 }
 
 func (w pattern) crash(bar, volume int) {
-	w.p.HitBar(bar, 0, chFX, "C-4", w.k.crash, song.VolOpts(volume)...)
+	w.p.HitBar(bar, 0, chFX, "C-4", w.k.crash, volumeOpts(volume)...)
 }
 
 func (w pattern) drums(bar, style int) {
@@ -156,8 +165,8 @@ func (w pattern) drums(bar, style int) {
 		w.p.HitBar(bar, row, chKick, "C-2", w.k.kick)
 	}
 
-	w.p.HitBar(bar, 4, chSnare, "C-4", w.k.snare, song.VolOpts(0x38)...)
-	w.p.HitBar(bar, 12, chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
+	w.p.HitBar(bar, 4, chSnare, "C-4", w.k.snare, volumeOpts(0x38)...)
+	w.p.HitBar(bar, 12, chSnare, "C-4", w.k.snare, volumeOpts(0x40)...)
 
 	for i, row := range song.Steps(0, song.RowsPerBar, 2) {
 		vol := 0x20
@@ -168,7 +177,7 @@ func (w pattern) drums(bar, style int) {
 		if i%2 == 1 {
 			pan = 0xB8
 		}
-		w.p.HitBar(bar, row, chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(pan))...)
+		w.p.HitBar(bar, row, chHat, "C-5", w.k.hat, volumeOpts(vol, song.Pan(pan))...)
 	}
 
 	if style >= 3 {
@@ -177,7 +186,7 @@ func (w pattern) drums(bar, style int) {
 			if i%2 == 1 {
 				pan = 0xC0
 			}
-			w.p.HitBar(bar, row, chOpenHat, "C-5", w.k.openHat, song.VolOpts(0x20, song.Pan(pan))...)
+			w.p.HitBar(bar, row, chOpenHat, "C-5", w.k.openHat, volumeOpts(0x20, song.Pan(pan))...)
 		}
 	}
 }
@@ -186,7 +195,7 @@ func (w pattern) arpBar(bar int, cb chordBar, step, volume int) {
 	notes := song.Triad(cb.chord, 4)
 	cycle := []string{notes[0], notes[1], notes[2], notes[1]}
 	for i, row := range song.Steps(0, song.RowsPerBar, step) {
-		w.p.HitBar(bar, row, chArp, cycle[i%len(cycle)], w.k.arp, song.VolOpts(volume)...)
+		w.p.HitBar(bar, row, chArp, cycle[i%len(cycle)], w.k.arp, volumeOpts(volume)...)
 	}
 }
 
@@ -194,20 +203,20 @@ func (w pattern) bassBar(bar int, cb chordBar, volume int) {
 	octave := octaveUp(cb.root)
 	notes := []string{cb.root, cb.fifth, octave, cb.fifth, cb.root, cb.fifth, octave, cb.fifth}
 	for i, note := range notes {
-		w.p.HitBar(bar, i*2, chBass, note, w.k.bass, song.VolOpts(volume)...)
+		w.p.HitBar(bar, i*2, chBass, note, w.k.bass, volumeOpts(volume)...)
 	}
 }
 
 func (w pattern) melody(bar int, phrase []hit, volume int) {
 	for _, h := range phrase {
-		w.p.HitBar(bar, h.row, chLead, h.note, w.k.lead, song.VolOpts(volume)...)
+		w.p.HitBar(bar, h.row, chLead, h.note, w.k.lead, volumeOpts(volume)...)
 	}
 }
 
 func (w pattern) pads(bar int, cb chordBar, volume int) {
 	for i, note := range song.Triad(cb.chord, 3) {
 		pan := 0x50 + i*0x30
-		w.p.HitBar(bar, 0, chPadLow+i, note, w.k.pad, song.VolOpts(volume, song.Pan(pan))...)
+		w.p.HitBar(bar, 0, chPadLow+i, note, w.k.pad, volumeOpts(volume, song.Pan(pan))...)
 	}
 }
 
@@ -229,8 +238,8 @@ func (w pattern) arrange(sec section, chords []chordBar) {
 		}
 		if sec.hookHarmony {
 			note := song.Triad(cb.chord, 4)[1]
-			w.p.HitBar(bar, 0, chHarmony, note, w.k.lead, song.VolOpts(sec.leadVol-0x14)...)
-			w.p.HitBar(bar, 8, chHarmony, note, w.k.lead, song.VolOpts(sec.leadVol-0x18)...)
+			w.p.HitBar(bar, 0, chHarmony, note, w.k.lead, volumeOpts(sec.leadVol-0x14)...)
+			w.p.HitBar(bar, 8, chHarmony, note, w.k.lead, volumeOpts(sec.leadVol-0x18)...)
 		}
 		if sec.crash && (bar == 0 || bar == 2) {
 			w.crash(bar, 0x30)
@@ -239,7 +248,7 @@ func (w pattern) arrange(sec section, chords []chordBar) {
 
 	if sec.fill {
 		for i, note := range []string{"D-4", "C-4", "A-3", "E-3"} {
-			w.p.HitBar(3, 12+i, chFX, note, w.k.tom, song.VolOpts(0x28+i*4)...)
+			w.p.HitBar(3, 12+i, chFX, note, w.k.tom, volumeOpts(0x28+i*4)...)
 		}
 	}
 }
@@ -280,7 +289,7 @@ func lift(s *song.Song, k *kit) *song.Pattern {
 		leadVol: 0x38, drumStyle: 2, crash: true,
 	}, progression)
 	for i, row := range []int{8, 10, 12, 13, 14, 15} {
-		w.p.HitBar(3, row, chSnare, "C-4", k.snare, song.VolOpts(0x20+i*4)...)
+		w.p.HitBar(3, row, chSnare, "C-4", k.snare, volumeOpts(0x20+i*4)...)
 	}
 	return w.p
 }
@@ -308,7 +317,7 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 		bass: true, bassVol: 0x2C,
 		leadVol: 0x30, drumStyle: 1, crash: true,
 	}, progression)
-	w.p.HitBar(0, 0, chSnare, "C-4", k.snare, song.VolOpts(0x30)...)
+	w.p.HitBar(0, 0, chSnare, "C-4", k.snare, volumeOpts(0x30)...)
 	return w.p
 }
 
@@ -331,8 +340,8 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 		bass: true, bassVol: 0x28,
 		leadVol: 0x30, drumStyle: 1,
 	}, progression)
-	w.p.HitBar(3, 0, chLead, "A-5", k.lead, song.VolOpts(0x38)...)
-	w.p.HitBar(3, 0, chBass, "A-2", k.bass, song.VolOpts(0x30)...)
+	w.p.HitBar(3, 0, chLead, "A-5", k.lead, volumeOpts(0x38)...)
+	w.p.HitBar(3, 0, chBass, "A-2", k.bass, volumeOpts(0x30)...)
 	for _, ch := range []int{chLead, chHarmony, chArp, chBass, chPadLow, chPadMid, chPadHigh} {
 		w.p.Hit(rows-1, ch, "###", nil)
 	}
@@ -348,7 +357,7 @@ func main() {
 		arp: s.Instrument(song.Instrument{Name: "pulse arp", Recipe: arpRecipe, Loop: true, Volume: 34, Pan: 104, Envelope: song.Points(0, 64, 6, 16)}),
 		bass: s.Instrument(song.Instrument{Name: "round bass", Recipe: bassRecipe, Loop: true, Volume: 52, Pan: 128}),
 		pad: s.Instrument(song.Instrument{Name: "soft pad", Recipe: padRecipe, Loop: true, Volume: 34, Pan: 128, Envelope: song.Points(0, 0, 10, 64), Fadeout: 384}),
-		kick: s.Instrument(song.Instrument{Name: "low kick", Recipe: kickRecipe, Volume: 56, Pan: 128, Envelope: song.Points(0, 64, 8, 0)}),
+		kick: s.Instrument(song.Instrument{Name: "low kick", Recipe: kickRecipe, Volume: 64, Pan: 128, Envelope: song.Points(0, 64, 8, 0)}),
 		snare: s.Instrument(song.Instrument{Name: "noise snare", Recipe: snareRecipe, Volume: 48, Pan: 134, Envelope: song.Points(0, 64, 12, 0)}),
 		hat: s.Instrument(song.Instrument{Name: "closed hat", Recipe: hatRecipe, Volume: 32, Pan: 120, Envelope: song.Points(0, 64, 3, 0)}),
 		openHat: s.Instrument(song.Instrument{Name: "open hat", Recipe: openHatRecipe, Volume: 30, Pan: 136, Envelope: song.Points(0, 64, 12, 0)}),
