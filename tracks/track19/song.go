@@ -54,7 +54,7 @@ var progression = []chord{
 }
 
 func main() {
-	s := song.New("island signal", "Beam Free", numChannels)
+	s := song.New("island signal", "Beam 1.0", numChannels)
 	s.Timing(speed, tempo)
 
 	kick := s.Instrument(song.Instrument{
