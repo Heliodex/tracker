@@ -24,6 +24,14 @@ func TestBuilderInvalidValuesFailAtParse(t *testing.T) {
 	}
 }
 
+func TestBuilderNoiseLevel(t *testing.T) {
+	const want string = "Frames: 64\nBits: 16\nLayer: noise 1000 0.4\n"
+
+	if got := New(64).NoiseLevel(0.4).String(); got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestBuilderOptionWithoutLayerPanics(t *testing.T) {
 	defer func() {
 		if recover() == nil {

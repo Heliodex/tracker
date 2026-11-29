@@ -8,12 +8,14 @@
 //	Layer: square 220 0.6 duty=0.25
 //	Layer: sine 110 0.4
 //
-// Frames is the length of the sample in frames at 8363 Hz, which must be given. Bits is 8 or 16, and defaults to 8.
-// Each layer is a wave (sine, square, triangle, saw or noise), a frequency in Hz, and an amplitude from 0 to 1.
+// Frames is the length of the sample in frames at 8363 Hz, which must be given. Bits is 8 or 16, and defaults to 8
+// in text; Builder.New starts at 16. Each layer is a wave (sine, square, triangle, saw or noise), a frequency in Hz,
+// and an amplitude from 0 to 1. A noise layer may omit the frequency, as it has no pitch: "Layer: noise 0.4".
 // Options after those are duty (square only, default 0.5) and phase (in cycles, default 0).
 // Layers are summed, and if the sum goes past full scale the whole sample is scaled down to fit.
 //
-// A frequency of rate / Frames gives exactly one cycle over the sample, which loops cleanly.
+// A frequency of rate / Frames gives exactly one cycle over the sample, which loops cleanly. Frequencies above
+// MaxFrequency alias, so layers are limited to Rate / 2.
 // Noise is deterministic, so a recipe always renders the same samples.
 package recipe
 
@@ -50,9 +52,18 @@ const (
 	// Rate is the sample rate of every rendered sample. XM stores no sample rate, so this is the rate at which C-4 plays
 	Rate = 8363
 
+	// MaxFrequency is the highest frequency a layer may use, Rate / 2. A higher frequency aliases instead of sounding higher
+	MaxFrequency = Rate / 2
+
 	// maxFrames is the longest sample a recipe may describe, about two minutes
 	maxFrames = 1 << 20
 )
+
+// Frames returns the number of frames at Rate for a duration in seconds, rounded to the nearest frame.
+// Use it for sample lengths instead of int(seconds * Rate), which truncates and fails for untyped constants.
+func Frames(seconds float64) int {
+	return int(math.Round(seconds * Rate))
+}
 
 const (
 	sine wave = iota
@@ -64,10 +75,10 @@ const (
 
 var waveNames = map[string]wave{"noise": noise, "saw": saw, "sine": sine, "square": square, "triangle": triangle}
 
-// parseLayer parses "wave freq amp [duty=x] [phase=x]"
+// parseLayer parses "wave freq amp [duty=x] [phase=x]", or "noise amp" for a noise layer
 func parseLayer(value string) (layer, error) {
 	fields := strings.Fields(value)
-	if len(fields) < 3 {
+	if len(fields) < 2 {
 		return layer{}, fmt.Errorf("layer needs a wave, frequency and amplitude, got %q", value)
 	}
 
@@ -79,13 +90,29 @@ func parseLayer(value string) (layer, error) {
 	}
 
 	l.wave = w
-	freq, err := strconv.ParseFloat(fields[1], 64)
 
-	if err != nil || freq <= 0 || freq > Rate/2 {
-		return layer{}, fmt.Errorf("frequency must be above 0 and at most %d Hz, got %q", Rate/2, fields[1])
+	if w == noise && len(fields) == 2 {
+		// noise has no pitch, so the frequency is optional in text. Keep a safe one for the layer record.
+		fields = []string{fields[0], "1000", fields[1]}
 	}
 
-	l.freq = freq
+	if len(fields) < 3 {
+		return layer{}, fmt.Errorf("layer needs a wave, frequency and amplitude, got %q", value)
+	}
+
+	if w == noise {
+		// the frequency is unused when rendering noise, so do not reject a bright-sounding value above Nyquist
+		l.freq = 1000
+	} else {
+		freq, err := strconv.ParseFloat(fields[1], 64)
+
+		if err != nil || freq <= 0 || freq > MaxFrequency {
+			return layer{}, fmt.Errorf("frequency must be above 0 and at most %d Hz (Rate / 2), got %q", MaxFrequency, fields[1])
+		}
+
+		l.freq = freq
+	}
+
 	amp, err := strconv.ParseFloat(fields[2], 64)
 
 	if err != nil || amp < 0 || amp > 1 {

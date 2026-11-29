@@ -1,6 +1,7 @@
 package recipe
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 )
@@ -40,6 +41,36 @@ func render(t *testing.T, text string) ([]uint8, bool) {
 	}
 
 	return pcm, sixteen
+}
+
+func TestFrames(t *testing.T) {
+	tests := map[float64]int{
+		0.5: 4182,
+		1: 8363,
+		0.55: 4600,
+	}
+
+	for seconds, want := range tests {
+		if got := Frames(seconds); got != want {
+			t.Errorf("Frames(%v) = %d, want %d", seconds, got, want)
+		}
+	}
+}
+
+func TestMaxFrequency(t *testing.T) {
+	if MaxFrequency != Rate/2 {
+		t.Errorf("MaxFrequency = %d, want %d", MaxFrequency, Rate/2)
+	}
+}
+
+func TestNoiseFrequencyIsOptional(t *testing.T) {
+	short, _ := render(t, "Frames: 64\nLayer: noise 0.4\n")
+	bright, _ := render(t, "Frames: 64\nLayer: noise 6000 0.4\n")
+	plain, _ := render(t, "Frames: 64\nLayer: noise 1000 0.4\n")
+
+	if !bytes.Equal(short, bright) || !bytes.Equal(bright, plain) {
+		t.Error("noise frequency changes the rendered sample")
+	}
 }
 
 func TestCommentsAndBlankLines(t *testing.T) {
