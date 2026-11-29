@@ -64,7 +64,7 @@ var (
 	// layers are at C-4, the sample's base note, so a bass note sounds at its own pitch
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-4"), 0.14).String()
 	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.3).Sine(recipe.Note(256, "C-5"), 0.06).String()
-	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18).Sine(recipe.Note(256, "C-5"), 0.05).String()
+	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-5"), 0.1).Sine(recipe.Note(256, "C-6"), 0.03).String()
 	pluckRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.2).Triangle(recipe.Note(512, "C-5"), 0.05).String()
 	kickRecipe = recipe.New(2000).Sine(50, 0.9).Sine(100, 0.2).Noise(2000, 0.03).String()
 	snareRecipe = recipe.New(2400).Noise(900, 0.5).Triangle(200, 0.2).String()
@@ -360,7 +360,7 @@ func main() {
 		bassVol: 0x30,
 		drumStyle: 1,
 		leadVol: 0x34,
-		counterVol: 0x24,
+		counterVol: 0x3A,
 		phrase: verse,
 		counter: verseCounter,
 	})
@@ -369,7 +369,7 @@ func main() {
 		bassVol: 0x38,
 		drumStyle: 2,
 		leadVol: 0x40,
-		counterVol: 0x2C,
+		counterVol: 0x3E,
 		phrase: chorus,
 		counter: chorusCounter,
 		fill: true,
@@ -383,14 +383,14 @@ func main() {
 		padVol: 0x24,
 		bassVol: 0x28,
 		drumStyle: 1,
-		arpVol: 0x18,
+		arpVol: 0x28,
 	})
 	verse2P := newSection(s, k, section{
 		padVol: 0x28,
 		bassVol: 0x30,
 		drumStyle: 1,
 		leadVol: 0x34,
-		counterVol: 0x24,
+		counterVol: 0x3A,
 		phrase: verse2,
 		counter: verse2Counter,
 	})
@@ -415,7 +415,7 @@ func main() {
 		padVol: 0x30,
 		bassVol: 0x30,
 		drumStyle: 2,
-		arpVol: 0x20,
+		arpVol: 0x2C,
 		fill: true,
 	})
 	finalChorusP := newSection(s, k, section{
@@ -423,7 +423,7 @@ func main() {
 		bassVol: 0x38,
 		drumStyle: 2,
 		leadVol: 0x44,
-		counterVol: 0x30,
+		counterVol: 0x40,
 		phrase: chorus,
 		counter: chorusCounter,
 		fill: true,
