@@ -731,7 +731,7 @@ func main() {
 		Loop: true,
 		Volume: 40,
 		Pan: 128,
-		Envelope: song.Points(0, 0, 1, 64, 4, 45, 8, 28, 12, 17, 16, 10, 20, 4, 24, 0),
+		Envelope: song.Points(0, 0, 1, 64, 8, 45, 16, 28, 24, 17, 32, 10, 40, 4, 48, 0),
 		Fadeout: 12000,
 	})
 	pluck := s.Instrument(song.Instrument{
