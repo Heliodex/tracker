@@ -461,7 +461,7 @@ func hatSample(seed uint64, seconds, decay float64) []float64 {
 		var metal float64
 
 		for _, hz := range []float64{2670, 3180, 3610, 4070} {
-			metal += 0.075 * math.Sin(2*math.Pi*hz*t)
+			metal += 0.30 * math.Sin(2*math.Pi*hz*t)
 		}
 
 		out[i] = (hp[i] + metal) * math.Exp(-t*decay)
@@ -635,7 +635,7 @@ func snareSample(seed uint64) []float64 {
 
 	for i := range out {
 		t := float64(i) / rate
-		out[i] = hp[i]*(math.Exp(-t*17)*0.68+math.Exp(-t*110)*0.75) + body[i]*math.Exp(-t*12)*0.18 + math.Sin(2*math.Pi*185*t)*math.Exp(-t*19)*0.12
+		out[i] = hp[i]*(math.Exp(-t*17)*0.68+math.Exp(-t*170)*1.6) + body[i]*math.Exp(-t*12)*0.12 + math.Sin(2*math.Pi*185*t)*math.Exp(-t*19)*0.08
 	}
 
 	return normalise(fadeOut(out, 150))
