@@ -317,7 +317,8 @@ func main() {
 
 	outro := play(s, k, outroChords, layers{pad: 0x28, bass: 0x26, lead: 0x2C})
 
-	s.Play(intro, verse, chorus, brk, chorus, outro)
+	// the verse comes back after the break, as the reference's loud section does
+	s.Play(intro, verse, chorus, brk, verse, chorus, outro)
 
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
