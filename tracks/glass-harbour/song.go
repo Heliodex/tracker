@@ -214,7 +214,7 @@ func (w pattern) arp(b int, chord string, vol int) {
 	order := []int{0, 1, 2, 1}
 
 	for i, r := range []int{0, 2, 4, 6, 8, 10, 12, 14} {
-		w.p.Hit(song.At(b, r), chPluck, tones[order[i%len(order)]], w.k.pluck, song.VolOpts(vol, song.Pan(0xC8))...)
+		w.p.Hit(song.At(b, r), chPluck, tones[order[i%len(order)]], w.k.pluck, song.VolOpts(vol, song.Pan(0xFF))...)
 	}
 }
 
@@ -250,7 +250,7 @@ func (w pattern) arrange(sec section) {
 		}
 
 		if sec.counter != nil {
-			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(0x38))
+			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(0x00))
 		}
 	}
 
