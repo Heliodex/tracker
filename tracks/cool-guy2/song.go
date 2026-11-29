@@ -110,15 +110,15 @@ func transposeNote(note string, semitones int) string {
 
 	var sharp int
 
-	switch note[1] {
-	case '#':
+	if note[1] == '#' {
 		sharp = 1
-	case '-':
-	default:
+	} else if note[1] != '-' {
 		return note
 	}
 
-	idx := (int(note[2]-'0')*12 + pc + sharp + semitones)
+	octave := int(note[2] - '0')
+	idx := octave*12 + pc + sharp + semitones
+
 	if idx < 0 || idx >= 12*8 {
 		log.Fatalf("cannot move %s by %d semitones", note, semitones)
 	}
@@ -354,11 +354,11 @@ func pattern8(s *song.Song, k []*song.Instrument) *song.Pattern {
 func pattern9(s *song.Song, k []*song.Instrument) *song.Pattern {
 	p := s.Pattern(rows)
 
-	slots(p, k, 0, 4, 1, "A#4 D-5 F-5 D-5 F-5 ... D-5 A#4 A-4 C-5 F-5 C-5 A-5 ... G-5 F-5 G-4 A#4 D-5 A#4 D-5 ... C-5 A#4 E-5 G-5 C-6 G-5 C-6 ... A-5 G-5")
+	slots(p, k, 0, 4, 1, "A#4 D-5 F-5 D-5 F-5 ... D-5 A#4 A-4 C-5 F-5 C-5 A-5 ... G-5 F-5 G-4 A#4 D-5 A#4 D-5 ... A#4 G-4 E-5 G-5 C-6 G-5 C-6 ... A-5 G-5")
 	hits(p, k, 1, 3, "0:A#4 16:F-5:6 32:F-4 48:A-4:6 64:G-4 80:D-5:6 96:C-5 112:E-5:6")
 	slots(p, k, 2, 4, 5, "C-7 C-7 C-5:2 . C-7 C-7 C-5:2 . C-7 C-7 C-5:2 . C-7 C-7 C-5:2 . C-7 C-7 C-5:2 . C-7 C-7 C-5:2 . C-7 C-7 C-5:2 . C-7 C-7 C-5:2 .")
 	fill(p, 3, song.Pan(0))
-	hits(p, k, 3, 4, "0:D-6 8:F-6 16:D-6 24:F-6 32:A-5 40:C-6 48:A-5 56:C-6 64:B-5 72:D-6 80:B-5 88:D-6 96:E-6 104:G-5 112:E-6 120:G-5", song.Pan(0))
+	hits(p, k, 3, 4, "0:D-6 8:F-6 16:D-6 24:F-6 32:A-5 40:C-6 48:A-5 56:C-6 64:A#5 72:D-6 80:A#5 88:D-6 96:E-6 104:G-5 112:E-6 120:G-5", song.Pan(0))
 	fill(p, 4, song.Pan(255))
 	hits(p, k, 4, 4, "0:A#4 8:A#4 16:A#4 24:A#4 32:F-4 40:F-4 48:F-4 56:F-4 64:G-4 72:G-4 80:G-4 88:G-4 96:C-4 104:C-4 112:C-4 120:C-4", song.Pan(255))
 	slots(p, k, 5, 4, 1, "A#3 ... A#3 ... A#3 ... A#3 ... F-3 ... F-3 ... F-3 ... F-3 ... G-3 ... G-3 ... G-3 ... G-3 ... C-3 ... C-3 ... C-3 ... C-3 ...")
