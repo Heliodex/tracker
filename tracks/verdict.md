@@ -18,7 +18,7 @@ rating | comments | track | title | creator
 4 | unique sounds (breathiness weird tho) and very nice | 15 | marmelade rain | DeepSeek V4.1 Flash
 4 | similar to the above though just as good | 16 | golden fever dream | Hy4 Flash
 5 | ronan's track, flute needs fixing but otherwise epic | 17 | sunroom | DeepSeek V4.1 Flash
-5 | not that close but really cooked | 18 | paper satellites | GPT-6 Luna
+5 | asked it to imitate another song. not that close though still really cooked | 18 | paper satellites | GPT-6 Luna
 3 | it's different though not my kind of different. a bit harsh | 19 | island signal | Beam 1.0
 5 | epic but **really** different from the others | 20 | bronze garden | DeepSeek V4.1 Flash
 3 | again the noise needs to be removed. a little strange - either it should lean into the strangeness more or just be normal, not this | 21 | rain on wires | Nemotron 3.5 Super
