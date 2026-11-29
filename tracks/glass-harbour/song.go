@@ -19,7 +19,7 @@ type (
 
 	// kit holds the instruments, numbered as they are added to the song
 	kit struct {
-		pad, bass, lead, counter, kick, snare, hat *song.Instrument
+		pad, bass, lead, counter, pluck, kick, snare, hat *song.Instrument
 	}
 
 	// pattern wraps a song pattern with the instruments to play it with
@@ -30,9 +30,10 @@ type (
 
 	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression.
 	// counter answers the lead in the gaps between its notes, at counterVol
+	// arpVol plays an eighth-note pluck arpeggio over the chords
 	// release fades the pads out late in the last bar
 	section struct {
-		padVol, bassVol, drumStyle, leadVol, counterVol int
+		padVol, bassVol, drumStyle, leadVol, counterVol, arpVol int
 		chords []string
 		phrase, counter [][]hit
 		fill, release bool
@@ -48,7 +49,8 @@ const (
 	chHat = 6
 	chLead = 7
 	chCounter = 8
-	numChannels = 9
+	chPluck = 9
+	numChannels = 10
 )
 
 const (
@@ -63,6 +65,7 @@ var (
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-4"), 0.14).String()
 	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.3).Sine(recipe.Note(256, "C-5"), 0.06).String()
 	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18).Sine(recipe.Note(256, "C-5"), 0.05).String()
+	pluckRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.2).Triangle(recipe.Note(512, "C-5"), 0.05).String()
 	kickRecipe = recipe.New(2000).Sine(50, 0.9).Sine(100, 0.2).Noise(2000, 0.03).String()
 	snareRecipe = recipe.New(2400).Noise(900, 0.5).Triangle(200, 0.2).String()
 	hatRecipe = recipe.New(400).Noise(4000, 0.35).String()
@@ -208,6 +211,20 @@ func (w pattern) line(b, ch int, ins *song.Instrument, phrase []hit, vol int, ex
 	}
 }
 
+// arp plays the chord of bar b as eighth-note plucks, rising and falling through its three tones
+func (w pattern) arp(b int, chord string, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	tones := song.Triad(chord, 5)
+	order := []int{0, 1, 2, 1}
+
+	for i, r := range []int{0, 2, 4, 6, 8, 10, 12, 14} {
+		w.p.Hit(song.At(b, r), chPluck, tones[order[i%len(order)]], w.k.pluck, song.VolOpts(vol, song.Pan(0x70+i*6))...)
+	}
+}
+
 // pads holds the chord of bar b on the three pad voices, spread across the stereo field
 func (w pattern) pads(b int, chord string, vol int) {
 	if vol == 0 {
@@ -233,6 +250,7 @@ func (w pattern) arrange(sec section) {
 		w.pads(b, chord, sec.padVol)
 		w.bass(b, chord, sec.bassVol)
 		w.drums(b, sec.drumStyle)
+		w.arp(b, chord, sec.arpVol)
 
 		if sec.phrase != nil {
 			w.melody(b, sec.phrase[b], sec.leadVol)
@@ -305,6 +323,13 @@ func main() {
 			Envelope: song.Points(0, 0, 4, 64),
 			Fadeout: 512,
 		}),
+		pluck: s.Instrument(song.Instrument{
+			Name: "pluck",
+			Recipe: pluckRecipe,
+			Volume: 36,
+			Pan: 128,
+			Envelope: song.Points(0, 64, 16, 0),
+		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
 			Recipe: kickRecipe,
@@ -358,6 +383,7 @@ func main() {
 		padVol: 0x24,
 		bassVol: 0x28,
 		drumStyle: 1,
+		arpVol: 0x18,
 	})
 	verse2P := newSection(s, k, section{
 		padVol: 0x28,
@@ -389,6 +415,7 @@ func main() {
 		padVol: 0x30,
 		bassVol: 0x30,
 		drumStyle: 2,
+		arpVol: 0x20,
 		fill: true,
 	})
 	finalChorusP := newSection(s, k, section{
