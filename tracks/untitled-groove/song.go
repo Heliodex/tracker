@@ -13,7 +13,7 @@ import (
 type (
 	// kit holds the instruments, numbered as they are added to the song
 	kit struct {
-		bass, kick, clap, hat *song.Instrument
+		bass, pad, stab, kick, clap, hat *song.Instrument
 	}
 
 	// pattern wraps a song pattern with the instruments to play it with
@@ -26,6 +26,11 @@ type (
 // channels, in the order they appear in the tracker
 const (
 	chBass = iota
+	chPad1
+	chPad2
+	chPad3
+	chStab1
+	chStab2
 	chKick
 	chClap
 	chHat
@@ -40,8 +45,17 @@ const (
 )
 
 var (
+	padCh = [3]int{chPad1, chPad2, chPad3}
+	stabCh = [2]int{chStab1, chStab2}
+
 	// A round sine and saw bass, pitched to C-4 and played two octaves down
 	bassRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.14).Sine(recipe.Note(256, "C-4"), 0.24).String()
+
+	// A soft, wide pad of a triangle over a sine an octave below
+	padRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.12).Sine(recipe.Note(1024, "C-3"), 0.08).Triangle(recipe.Note(1024, "C-5"), 0.03).String()
+
+	// A bright, plucky stab of a square with a sine an octave up
+	stabRecipe = recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.07).Sine(recipe.Note(1024, "C-5"), 0.1).Triangle(recipe.Note(1024, "C-4"), 0.08).String()
 
 	// A punchy sub kick, one-shot, played at C-4 so its 60 Hz sine sounds at its own pitch
 	kickRecipe = recipe.New(3000).Sine(60, 0.9).Sine(120, 0.1).NoiseLevel(0.04).String()
@@ -72,6 +86,34 @@ func (w pattern) bass(b int, chord string, vol int) {
 	w.p.Hit(song.At(b, 12), chBass, high, w.k.bass, song.VolOpts(vol)...)
 }
 
+// pads holds the chord across three voices at the start of the bar, spread across the stereo field
+func (w pattern) pads(b int, chord string, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	pans := [3]int{0x40, 0x80, 0xC0}
+
+	for i, note := range song.Triad(chord, 3) {
+		w.p.Hit(song.At(b, 0), padCh[i], note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
+	}
+}
+
+// stabs plays the top two chord tones as short plucks at the given rows
+func (w pattern) stabs(b int, chord string, at []int, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	notes := song.Triad(chord, 4)[1:]
+
+	for _, r := range at {
+		for i, note := range notes {
+			w.p.Hit(song.At(b, r), stabCh[i], note, w.k.stab, song.VolOpts(vol, song.Pan(0x60+i*0x40))...)
+		}
+	}
+}
+
 // drums plays a four-on-the-floor kick, a clap on two and four, and closed hats on the quarter notes
 func (w pattern) drums(b, vol int) {
 	for _, r := range []int{0, 4, 8, 12} {
@@ -97,6 +139,23 @@ func main() {
 			Volume: 48,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 2, 64),
+		}),
+		pad: s.Instrument(song.Instrument{
+			Name: "pad",
+			Recipe: padRecipe,
+			Loop: true,
+			Volume: 24,
+			Pan: 128,
+			Envelope: song.Points(0, 0, 8, 64),
+			Fadeout: 1024,
+		}),
+		stab: s.Instrument(song.Instrument{
+			Name: "stab",
+			Recipe: stabRecipe,
+			Volume: 30,
+			Pan: 128,
+			Envelope: song.Points(0, 64, 8, 20, 16, 0),
+			Fadeout: 512,
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
@@ -124,6 +183,8 @@ func main() {
 	w := pattern{s.Pattern(rows), k}
 
 	for b, chord := range progression {
+		w.pads(b, chord, 0x2A)
+		w.stabs(b, chord, []int{6, 14}, 0x24)
 		w.bass(b, chord, 0x2C)
 		w.drums(b, 0x30)
 	}
