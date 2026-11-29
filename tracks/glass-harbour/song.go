@@ -179,8 +179,8 @@ func (w pattern) fill(b int) {
 }
 
 // melody plays a phrase of lead notes in bar b, each held until the next note
-func (w pattern) melody(b int, phrase []hit, vol int) {
-	w.line(b, chLead, w.k.lead, phrase, vol, song.Vibrato(4, 2), song.Pan(0x40))
+func (w pattern) melody(b int, phrase []hit, vol, pan int) {
+	w.line(b, chLead, w.k.lead, phrase, vol, song.Vibrato(4, 2), song.Pan(pan))
 }
 
 // line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options
@@ -239,6 +239,13 @@ func (w pattern) arrange(sec section) {
 		chords = progression
 	}
 
+	// the lead moves to the left only when the counter answers it, and is centred otherwise
+	leadPan := 0x80
+
+	if sec.counter != nil {
+		leadPan = 0x40
+	}
+
 	for b, chord := range chords {
 		w.pads(b, chord, sec.padVol)
 		w.bass(b, chord, sec.bassVol)
@@ -246,7 +253,7 @@ func (w pattern) arrange(sec section) {
 		w.arp(b, chord, sec.arpVol)
 
 		if sec.phrase != nil {
-			w.melody(b, sec.phrase[b], sec.leadVol)
+			w.melody(b, sec.phrase[b], sec.leadVol, leadPan)
 		}
 
 		if sec.counter != nil {
