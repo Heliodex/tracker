@@ -759,9 +759,11 @@ func main() {
 		crash: s.Instrument(song.Instrument{
 			Name: "crash",
 			Recipe: crashRecipe,
+			// looped, so the noise keeps sounding while the envelope decays to zero at about 1.6 seconds
+			Loop: true,
 			Volume: 44,
 			Pan: 128,
-			Envelope: song.Points(0, 64, 56, 0),
+			Envelope: song.Points(0, 64, 24, 30, 96, 0),
 		}),
 		tom: s.Instrument(song.Instrument{
 			Name: "tom",
