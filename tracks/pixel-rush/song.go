@@ -213,6 +213,13 @@ var (
 		{{0, "E-5"}, {8, "D-5"}},
 		{{0, "A-4"}, {4, "B-4"}, {8, "C-5"}, {12, "D-5"}},
 	}
+	// second bridge lead, higher and more agitated than bridgeLead
+	bridgeLead2 = [][]hit{
+		{{0, "E-5"}, {4, "C-5"}, {8, "A-4"}, {12, "C-5"}},
+		{{0, "G-5"}, {8, "E-5"}, {12, "B-4"}},
+		{{0, "C-5"}, {4, "E-5"}, {8, "G-5"}, {12, "E-5"}},
+		{{0, "F#5"}, {4, "D-5"}, {8, "A-4"}, {14, "D-5"}},
+	}
 	// outro lead, reusing the verse phrase then a final E
 	outroLead = [][]hit{
 		{{0, "B-4"}, {6, "G-4"}, {8, "A-4"}, {12, "B-4"}},
@@ -360,7 +367,7 @@ func (w pattern) arp(b int, cb chordBar, step, vol int) {
 }
 
 // bridge drops to a half-time feel with a soft lead line
-func bridge(s *song.Song, k *kit) *song.Pattern {
+func bridge(s *song.Song, k *kit, lead [][]hit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
 
 	w.crash(0, 0x30)
@@ -372,7 +379,7 @@ func bridge(s *song.Song, k *kit) *song.Pattern {
 		w.arp(b, cb, 2, 0x2C)
 		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x34)...)
 		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x34)...)
-		w.play(chLead, b, bridgeLead[b], k.mellow, 0x34)
+		w.play(chLead, b, lead[b], k.mellow, 0x34)
 
 		// half-time drums: kick on one, snare on three, hats joining halfway
 		w.p.Hit(song.At(b, 0), chKick, "C-2", k.kick)
@@ -607,6 +614,22 @@ func verse2(s *song.Song, k *kit) *song.Pattern {
 	return w.p
 }
 
+// breakdown strips the groove back to the arp, the mellow lead and a half-time bass
+func breakdown(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	w.crash(0, 0x2C)
+
+	for b, cb := range verseChords {
+		w.arp(b, cb, 2, 0x2C)
+		w.play(chLead, b, verse1Lead[b], k.mellow, 0x34)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x34)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x30)...)
+	}
+
+	return w.p
+}
+
 func main() {
 	s := song.New("pixel rush", "MiMo V2.6 Flash", 9)
 
@@ -699,12 +722,25 @@ func main() {
 	verse2P := verse2(s, k)
 	chorus1P := chorus(s, k, chorus1Lead, chorus1Harm, false)
 	chorus2P := chorus(s, k, chorus2Lead, chorus2Harm, false)
-	bridgeP := bridge(s, k)
+	bridgeP := bridge(s, k, bridgeLead)
+	bridge2P := bridge(s, k, bridgeLead2)
 	buildP := build(s, k)
 	finalP := chorus(s, k, chorus1Lead, chorus1Harm, true)
+	final2P := chorus(s, k, chorus2Lead, chorus2Harm, true)
+	breakP := breakdown(s, k)
 	outroP := outro(s, k)
 
-	s.Play(introP, intro2P, verse1P, verse2P, chorus1P, chorus2P, bridgeP, buildP, finalP, chorus2P, outroP)
+	s.Play(
+		introP, intro2P,
+		verse1P, verse2P, chorus1P, chorus2P,
+		verse1P, verse2P, chorus1P,
+		bridgeP, bridge2P, buildP, finalP,
+		chorus2P, breakP,
+		verse2P, chorus1P, verse1P, chorus2P,
+		bridge2P, buildP, final2P,
+		breakP, verse1P, chorus1P,
+		outroP,
+	)
 
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
