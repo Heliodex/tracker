@@ -70,6 +70,9 @@ var (
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
 
+	// a saw and square with a sine octave, between the pluck and the guitar, for the chorus melody
+	chorusRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Square(recipe.Note(256, "C-4"), 0.3).Duty(0.5).Sine(recipe.Note(256, "C-5"), 0.15)
+
 	// a sharp square with a saw under it, for the secondary melody
 	melodyRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.25).Saw(recipe.Note(256, "C-4"), 0.25)
 
@@ -86,6 +89,26 @@ var (
 	C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4
 	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
 	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
+`
+
+	// chorusMelody is the second voice of the chorus, bars 57 to 72, one bar per line. It is a rough transcription, still to be corrected
+	chorusMelody = `
+	A3 A#3 C#4 C#4 A#3 A#3 A3 A#3 A#3 A3 A#3 A#3 A3 A#3 A#3 A3
+	A#3 A#3 C#4 A#3 A#3 D#4 F4 F4 F4 A#3 A#3 C#4 F4 F4 F4 F4
+	F4 F4 F4 C#4 D#4 D#4 F4 F4 D#4 G#4 G#4 G#4 F4 F4 D#4 A#3
+	G#3 C#4 D#4 D#4 F4 F4 D#4 C#4 C4 C#4 D#4 G#4 F4 F4 C#4 C#4
+	A#3 A3 C#4 A#3 D#4 D#4 D#4 F4 D#4 D#4 G#3 G#3 C#4 F4 F4 F4
+	A#3 A3 C#4 C#4 D#4 D#4 F4 F4 D#4 D#4 C#4 C4 A#3 A3 C#4 C#4
+	A#3 A#3 C4 C#4 D#4 D#4 F4 F4 D#4 A#3 G#3 G#3 C#4 F4 D#4 A#3
+	G#3 C#4 D#4 D#4 F4 F4 D#4 C#4 C4 D#4 D#4 G#4 F4 F4 C#4 G#3
+	A3 A#3 C#4 C#4 A#3 D#4 F4 F4 A#3 D#4 A#3 G#3 A3 A#3 A#3 A3
+	A#3 A#3 C#4 A#3 A#3 D#4 F4 F4 D#4 D#4 C#4 C#4 A#3 A#3 C#4 A#3
+	A#3 A#3 G#3 C#4 D#4 D#4 F4 F4 D#4 G#4 G#4 G#4 F4 F4 D#4 G#4
+	D#4 C#4 D#4 D#4 F4 F4 D#4 C#4 C4 C#4 D#4 G#4 F4 F4 C#4 C#4
+	A#3 G3 C#4 F#4 D#4 D#4 A#3 F4 D#4 D#4 G#4 G#4 A#4 F4 F4 F4
+	A#3 A3 C#4 C#4 D#4 D#4 F4 F4 D#4 D#4 C#4 A#3 A#3 D#4 C#4 C#4
+	A#3 A#3 G#3 C#4 D#4 D#4 F4 F4 D#4 G#4 G#4 G#4 F4 F4 D#4 G#4
+	D#4 C#4 D#4 D#4 F4 F4 D#4 C#4 C4 C#4 A#3 A#3 G#3 G#3 F4 F4
 `
 
 	// bassRoots is the chord root of each two-bar block from bar 9 to bar 56, which the sub holds for the whole block
@@ -520,7 +543,7 @@ func main() {
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
 	const barsPerPattern = 8
 
-	s := song.New("tracing paper", "Claude Haiku 5.5", 10)
+	s := song.New("tracing paper", "Claude Haiku 5.5", 11)
 
 	s.Timing(6, 120)
 
@@ -564,6 +587,16 @@ func main() {
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
 	// a saw and square with a sine octave, for the synth lead in the chorus
+	// the chorus melody sits between the pluck and the guitar
+	chorus := s.Instrument(song.Instrument{
+		Name: "chorus",
+		Volume: 24,
+		Builder: chorusRecipe,
+		Loop: true,
+		Pan: 80,
+		Envelope: song.Points(0, 64, 6, 56, 40, 40, 80, 0),
+	})
+
 	clap := s.Instrument(song.Instrument{
 		Name: "clap",
 		WAV: toWAV(clapSample()),
@@ -602,6 +635,7 @@ func main() {
 	melodyNotes := melodyRows()
 	kickNotes, hatNotes, snareNotes, clapNotes := kickRows(), hatRows(), snareRows(), clapRows()
 	guitarNotes := guitarRows(melodyNotes)
+	chorusNotes := emptyRows()
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
@@ -613,6 +647,7 @@ func main() {
 		{snare, 7, snareNotes, true, true, false},
 		{guitar, 8, guitarNotes, false, true, false},
 		{clap, 9, clapNotes, true, true, false},
+		{chorus, 10, chorusNotes, false, false, false},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
 
@@ -631,6 +666,9 @@ func main() {
 
 	// patterns 7 and 8 repeat a kick, hat, clap and hat loop, one drum every half beat, in every bar
 	percussionLoop(kickNotes, hatNotes, clapNotes, snareNotes)
+
+	// the chorus melody is written into patterns 7 and 8 after they are copied
+	copy(chorusNotes[7*barsPerPattern*song.RowsPerBar:], strings.Fields(chorusMelody))
 
 	// the guitar only plays the first note of pattern 7, so the rest of its rows from pattern 7 on are cleared
 	clearRows(guitarNotes, 7*barsPerPattern*song.RowsPerBar+1, len(guitarNotes))
