@@ -36,7 +36,7 @@ const (
 	bars = 110
 
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
-	otherLevel = 20
+	otherLevel = 16
 )
 
 var (
@@ -1001,7 +1001,7 @@ func volume(bar int) []song.Opt {
 	return nil
 }
 
-// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 48 Hz,
+// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 40 Hz,
 // an amplitude that decays over about half a second, and a short noise transient on the attack.
 // The last few frames fade to silence, so the decay is not cut off into a click, and the sine is left clean, as a
 // soft clip turned it buzzy.
@@ -1011,7 +1011,7 @@ func kickSample() []float64 {
 		rate = 8363
 		frames = 4182 // half a second at the base rate
 		fStart = 200.0
-		fEnd = 48.0
+		fEnd = 40.0
 		pitchTime = 0.05
 		ampTime = 0.42
 		clickTime = 0.005
