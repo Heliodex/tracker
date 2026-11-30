@@ -155,7 +155,7 @@ func (w pattern) drums(b, style int) {
 	}
 
 	for _, r := range kicks {
-		w.p.Hit(song.At(b, r), chKick, "C-3", w.k.kick, song.VolOpts(0x40)...)
+		w.p.Hit(song.At(b, r), chKick, "C-3", w.k.kick, song.VolOpts(0x50)...)
 	}
 
 	for _, r := range []int{4, 12} {
@@ -382,7 +382,7 @@ func main() {
 	})
 	verseP := newSection(s, k, section{
 		padVol: 0x28,
-		bassVol: 0x38,
+		bassVol: 0x40,
 		drumStyle: 1,
 		leadVol: 0x34,
 		counterVol: 0x3A,
@@ -391,7 +391,7 @@ func main() {
 	})
 	chorusP := newSection(s, k, section{
 		padVol: 0x30,
-		bassVol: 0x40,
+		bassVol: 0x48,
 		drumStyle: 2,
 		leadVol: 0x40,
 		counterVol: 0x3E,
@@ -406,13 +406,13 @@ func main() {
 	})
 	intro2 := newSection(s, k, section{
 		padVol: 0x24,
-		bassVol: 0x30,
+		bassVol: 0x38,
 		drumStyle: 1,
 		arpVol: 0x28,
 	})
 	verse2P := newSection(s, k, section{
 		padVol: 0x28,
-		bassVol: 0x38,
+		bassVol: 0x40,
 		drumStyle: 1,
 		leadVol: 0x34,
 		counterVol: 0x3A,
@@ -421,7 +421,7 @@ func main() {
 	})
 	bridgeP := newSection(s, k, section{
 		padVol: 0x28,
-		bassVol: 0x38,
+		bassVol: 0x40,
 		drumStyle: 1,
 		leadVol: 0x34,
 		chords: bridgeChords,
@@ -429,7 +429,7 @@ func main() {
 	})
 	bridge2P := newSection(s, k, section{
 		padVol: 0x2C,
-		bassVol: 0x40,
+		bassVol: 0x48,
 		drumStyle: 2,
 		leadVol: 0x3C,
 		chords: bridgeChords,
@@ -438,14 +438,14 @@ func main() {
 	})
 	liftP := newSection(s, k, section{
 		padVol: 0x30,
-		bassVol: 0x38,
+		bassVol: 0x40,
 		drumStyle: 2,
 		arpVol: 0x2C,
 		fill: true,
 	})
 	finalChorusP := newSection(s, k, section{
 		padVol: 0x34,
-		bassVol: 0x40,
+		bassVol: 0x48,
 		drumStyle: 2,
 		leadVol: 0x44,
 		counterVol: 0x40,
@@ -462,7 +462,7 @@ func main() {
 	})
 	outro := newSection(s, k, section{
 		padVol: 0x24,
-		bassVol: 0x30,
+		bassVol: 0x38,
 		drumStyle: 1,
 		leadVol: 0x2C,
 		phrase: chorus,
