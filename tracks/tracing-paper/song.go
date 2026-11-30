@@ -931,8 +931,8 @@ func main() {
 	hat := s.Instrument(song.Instrument{
 		Name: "hat",
 		Builder: hatRecipe,
-		// layered on top of the kick, so a little quieter than full
-		Volume: 40,
+		// layered on top of the kick, at full volume
+		Volume: 64,
 		Pan: 200,
 		Envelope: song.Points(0, 64, 3, 0),
 	})
