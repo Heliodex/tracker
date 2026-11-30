@@ -712,7 +712,7 @@ func main() {
 			Recipe: bassRecipe,
 			Loop: true,
 			Volume: 60,
-			Pan: 128,
+			Pan: 80,
 		}),
 		harm: s.Instrument(song.Instrument{
 			Name: "pulse harm",
@@ -740,7 +740,7 @@ func main() {
 			Name: "snare",
 			Recipe: snareRecipe,
 			Volume: 52,
-			Pan: 132,
+			Pan: 176,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
