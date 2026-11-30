@@ -75,9 +75,7 @@ var (
 
 	// soft saw pad
 	padRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.2)
-)
 
-var (
 	// leadPhrase is the lead for bars 1 to 8, one bar per line. Bars 9 to 48 repeat it
 	leadPhrase = `
 	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5
@@ -171,6 +169,7 @@ var (
 // emptyRows returns a row of rests for every row of the song
 func emptyRows() []string {
 	rows := make([]string, bars*song.RowsPerBar)
+
 	for i := range rows {
 		rows[i] = "."
 	}
@@ -178,91 +177,13 @@ func emptyRows() []string {
 	return rows
 }
 
-// transpose moves a note by semitones, failing outside the tracker's range
-func transpose(note string, semis int) string {
-	n, err := types.ParseNote(note)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	v := int(n) + semis
-	if v < 1 || v > 96 {
-		log.Fatalf("%s transposed by %d is out of range", note, semis)
-	}
-
-	return types.Note(v).String()
-}
-
-// leadRows is the lead: the phrase repeats through bar 48, pattern 6 runs a four-note cycle, and the rest is transcribed
-func leadRows() []string {
-	phrase := strings.Fields(leadPhrase)
-	cycle := []string{"A#4", "C#5", "D#5", "F5"}
-
-	rows := make([]string, 0, bars*song.RowsPerBar)
-	for i := range 768 {
-		rows = append(rows, phrase[i%len(phrase)])
-	}
-
-	for i := range 128 {
-		rows = append(rows, cycle[i%len(cycle)])
-	}
-
-	return append(rows, strings.Fields(leadTail)...)
-}
-
 // bassRows is the sub: each two-bar block from bar 9 holds its chord root for the whole block
 func bassRows() []string {
 	rows := emptyRows()
+
 	for k, root := range strings.Fields(bassRoots) {
 		for r := range 2 * song.RowsPerBar {
 			rows[8*song.RowsPerBar+2*song.RowsPerBar*k+r] = root
-		}
-	}
-
-	return rows
-}
-
-// padRows is the pad: a fifth above the sub, on the same rows
-func padRows(bass []string) []string {
-	rows := emptyRows()
-	for i, note := range bass {
-		if note != "." {
-			rows[i] = transpose(note, 7)
-		}
-	}
-
-	return rows
-}
-
-// synthRows is the low synth: the sub's notes, from pattern 2 on
-func synthRows(bass []string) []string {
-	rows := emptyRows()
-	copy(rows[2*8*song.RowsPerBar:], bass[2*8*song.RowsPerBar:])
-	return rows
-}
-
-// melodyRows is the secondary melody: five notes in each bar from bar 33, each held until the next starts
-func melodyRows() []string {
-	cell := []string{"A#3", "C#4", "A#3", "C#4", "C-4"}
-	tail := strings.Fields(melodyTail)
-	slots := []int{0, 4, 6, 8, 12}
-
-	rows := emptyRows()
-	for bar := 32; bar < 64; bar++ {
-		notes := cell
-		if bar >= 56 {
-			notes = tail[(bar-56)*len(slots) : (bar-55)*len(slots)]
-		}
-
-		for k, slot := range slots {
-			end := song.RowsPerBar
-			if k+1 < len(slots) {
-				end = slots[k+1]
-			}
-
-			for r := slot; r < end; r++ {
-				rows[bar*song.RowsPerBar+r] = notes[k]
-			}
 		}
 	}
 
@@ -273,7 +194,29 @@ func melodyRows() []string {
 // plays A#3 on every beat of pattern 6 until row 0x70, and then plays the six-note group
 func guitarRows(melody []string) []string {
 	rows := emptyRows()
-	for _, i := range []int{632, 636, 640, 688, 692, 694, 696, 700, 704, 752, 756, 758, 760, 764, 768, 880, 884, 886, 888, 892} {
+
+	for _, i := range []int{
+		632,
+		636,
+		640,
+		688,
+		692,
+		694,
+		696,
+		700,
+		704,
+		752,
+		756,
+		758,
+		760,
+		764,
+		768,
+		880,
+		884,
+		886,
+		888,
+		892,
+	} {
 		rows[i] = melody[i]
 	}
 
@@ -282,14 +225,91 @@ func guitarRows(melody []string) []string {
 	}
 
 	rows[896] = "A#3"
+
+	return rows
+}
+
+// guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack.
+// It is written at the tracker's base rate, so it sounds at its own pitch at C-4
+func guitarSample() []float64 {
+	const (
+		rate = 8363
+		frames = 33452 // four seconds at the base rate, so a chord rings until the next
+		freq = 261.63
+
+		// soft clip the wave, which makes it fuller and so louder over its length
+		drive = 2.5
+	)
+
+	// the harmonics of the string, with the time constant in seconds of each one's decay
+	partials := []struct {
+		amp, decay float64
+	}{
+		{1, 3.0},
+		{0.5, 2.0},
+		{0.3, 1.2},
+		{0.15, 0.6},
+		{0.08, 0.3},
+	}
+	samples := make([]float64, frames)
+	seed := uint32(0x2545f491)
+
+	for i := range samples {
+		t := float64(i) / rate
+
+		var v float64
+
+		for h, p := range partials {
+			v += p.amp * math.Sin(2*math.Pi*freq*float64(h+1)*t) * math.Exp(-t/p.decay)
+		}
+
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+		samples[i] = v + noise*0.2*math.Exp(-t/0.008)
+	}
+
+	for i, v := range samples {
+		samples[i] = math.Tanh(drive*v) / math.Tanh(drive)
+	}
+
+	// scale so the peak sits just under full scale
+	var peak float64
+
+	for _, v := range samples {
+		peak = max(peak, math.Abs(v))
+	}
+
+	for i := range samples {
+		samples[i] *= 0.95 / peak
+	}
+
+	return samples
+}
+
+// hatRows is the closed hat: sparse in bars 25 to 56, then on the offbeat 8ths
+func hatRows() []string {
+	rows := emptyRows()
+
+	for bar := 24; bar < 56; bar++ {
+		rows[bar*song.RowsPerBar+8] = "C-6"
+	}
+
+	for bar := 56; bar < 64; bar++ {
+		for _, r := range []int{2, 6, 10, 14} {
+			rows[bar*song.RowsPerBar+r] = "C-6"
+		}
+	}
+
 	return rows
 }
 
 // kickRows is the kick: on the quarter notes of bars 49 to 64, and on the same rows as the snare in bars 25 to 56
 func kickRows() []string {
 	rows := emptyRows()
+
 	for bar := 24; bar < 56; bar++ {
 		hits := []int{6, 10, 13}
+
 		if bar%2 == 0 {
 			hits = append(hits, 0)
 		}
@@ -306,46 +326,6 @@ func kickRows() []string {
 	}
 
 	return rows
-}
-
-// hatRows is the closed hat: sparse in bars 25 to 56, then on the offbeat 8ths
-func hatRows() []string {
-	rows := emptyRows()
-	for bar := 24; bar < 56; bar++ {
-		rows[bar*song.RowsPerBar+8] = "C-6"
-	}
-
-	for bar := 56; bar < 64; bar++ {
-		for _, r := range []int{2, 6, 10, 14} {
-			rows[bar*song.RowsPerBar+r] = "C-6"
-		}
-	}
-
-	return rows
-}
-
-// snareRows is the snare: on the first row of every second bar from bar 25 to bar 56
-func snareRows() []string {
-	rows := emptyRows()
-	for bar := 25; bar < 56; bar += 2 {
-		rows[bar*song.RowsPerBar] = "C-4"
-	}
-
-	return rows
-}
-
-// volume fades the lead in over the first pattern and out over the last bars, using the volume column.
-// The fade-in rises by the same number of decibels each bar, from -30 dB at the first bar to full at the eighth
-func volume(bar int) []song.Opt {
-	switch {
-	case bar < 8:
-		gain := math.Pow(10, (-30+30*float64(bar)/7)/20)
-		return []song.Opt{song.Vol(0x10 + int(leadLevel*gain))}
-	case bar >= bars-6:
-		return []song.Opt{song.Vol(0x10 + otherLevel*(bars-bar)/7)}
-	}
-
-	return nil
 }
 
 // kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 40 Hz,
@@ -369,7 +349,9 @@ func kickSample() []float64 {
 
 	body := make([]float64, frames)
 	click := make([]float64, frames)
-	phase := 0.0
+
+	var phase float64
+
 	seed := uint32(0x9e3779b9)
 
 	for i := range body {
@@ -377,20 +359,21 @@ func kickSample() []float64 {
 		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
 		phase += 2 * math.Pi * freq / rate
 		body[i] = math.Sin(phase) * math.Exp(-t/ampTime)
-
 		seed = seed*1664525 + 1013904223
 		noise := float64(int32(seed)) / (1 << 31)
 		click[i] = noise * clickAmp * math.Exp(-t/clickTime)
 	}
 
 	// scale the body and the click together so the peak is 0.9, which uses nearly all of the sample's range
-	peak := 0.0
+	var peak float64
+
 	for i := range body {
 		peak = max(peak, math.Abs(body[i]+click[i]))
 	}
 
 	samples := make([]float64, frames)
 	fadeFrames := int(math.Round(fadeTime * rate))
+
 	for i := range samples {
 		samples[i] = (body[i] + click[i]) * 0.9 / peak
 
@@ -402,12 +385,80 @@ func kickSample() []float64 {
 	return samples
 }
 
+// leadRows is the lead: the phrase repeats through bar 48, pattern 6 runs a four-note cycle, and the rest is transcribed
+func leadRows() []string {
+	phrase := strings.Fields(leadPhrase)
+	cycle := []string{"A#4", "C#5", "D#5", "F5"}
+	rows := make([]string, 0, bars*song.RowsPerBar)
+
+	for i := range 768 {
+		rows = append(rows, phrase[i%len(phrase)])
+	}
+
+	for i := range 128 {
+		rows = append(rows, cycle[i%len(cycle)])
+	}
+
+	return append(rows, strings.Fields(leadTail)...)
+}
+
+// melodyRows is the secondary melody: five notes in each bar from bar 33, each held until the next starts
+func melodyRows() []string {
+	cell := []string{"A#3", "C#4", "A#3", "C#4", "C-4"}
+	tail := strings.Fields(melodyTail)
+	slots := []int{0, 4, 6, 8, 12}
+	rows := emptyRows()
+
+	for bar := 32; bar < 64; bar++ {
+		notes := cell
+
+		if bar >= 56 {
+			notes = tail[(bar-56)*len(slots) : (bar-55)*len(slots)]
+		}
+
+		for k, slot := range slots {
+			end := song.RowsPerBar
+
+			if k+1 < len(slots) {
+				end = slots[k+1]
+			}
+
+			for r := slot; r < end; r++ {
+				rows[bar*song.RowsPerBar+r] = notes[k]
+			}
+		}
+	}
+
+	return rows
+}
+
+// snareRows is the snare: on the first row of every second bar from bar 25 to bar 56
+func snareRows() []string {
+	rows := emptyRows()
+
+	for bar := 25; bar < 56; bar += 2 {
+		rows[bar*song.RowsPerBar] = "C-4"
+	}
+
+	return rows
+}
+
+// synthRows is the low synth: the sub's notes, from pattern 2 on
+func synthRows(bass []string) []string {
+	rows := emptyRows()
+
+	copy(rows[2*8*song.RowsPerBar:], bass[2*8*song.RowsPerBar:])
+
+	return rows
+}
+
 // toWAV encodes samples from -1 to 1 as a mono 16-bit WAV file
 func toWAV(samples []float64) []byte {
 	pcm := make([]byte, len(samples)*2)
 
 	for i, v := range samples {
 		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
+
 		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
 	}
 
@@ -419,54 +470,55 @@ func toWAV(samples []float64) []byte {
 	return file
 }
 
-// guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack.
-// It is written at the tracker's base rate, so it sounds at its own pitch at C-4
-func guitarSample() []float64 {
-	const (
-		rate = 8363
-		frames = 33452 // four seconds at the base rate, so a chord rings until the next
-		freq = 261.63
-	)
+// transpose moves a note by semitones, failing outside the tracker's range
+func transpose(note string, semis int) string {
+	n, err := types.ParseNote(note)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	// the harmonics of the string, with the time constant in seconds of each one's decay
-	partials := []struct{ amp, decay float64 }{{1, 3.0}, {0.5, 2.0}, {0.3, 1.2}, {0.15, 0.6}, {0.08, 0.3}}
-	samples := make([]float64, frames)
-	seed := uint32(0x2545f491)
+	v := int(n) + semis
+	if v < 1 || v > 96 {
+		log.Fatalf("%s transposed by %d is out of range", note, semis)
+	}
 
-	for i := range samples {
-		t := float64(i) / rate
+	return types.Note(v).String()
+}
 
-		v := 0.0
-		for h, p := range partials {
-			v += p.amp * math.Sin(2*math.Pi*freq*float64(h+1)*t) * math.Exp(-t/p.decay)
+// padRows is the pad: a fifth above the sub, on the same rows
+func padRows(bass []string) []string {
+	rows := emptyRows()
+
+	for i, note := range bass {
+		if note != "." {
+			rows[i] = transpose(note, 7)
 		}
-
-		seed = seed*1664525 + 1013904223
-		noise := float64(int32(seed)) / (1 << 31)
-		samples[i] = v + noise*0.2*math.Exp(-t/0.008)
 	}
 
-	// soft clip the wave, which makes it fuller and so louder over its length
-	const drive = 2.5
-	for i, v := range samples {
-		samples[i] = math.Tanh(drive*v) / math.Tanh(drive)
+	return rows
+}
+
+// volume fades the lead in over the first pattern and out over the last bars, using the volume column.
+// The fade-in rises by the same number of decibels each bar, from -30 dB at the first bar to full at the eighth
+func volume(bar int) []song.Opt {
+	switch {
+	case bar < 8:
+		gain := math.Pow(10, (-30+30*float64(bar)/7)/20)
+
+		return []song.Opt{song.Vol(0x10 + int(leadLevel*gain))}
+	case bar >= bars-6:
+		return []song.Opt{song.Vol(0x10 + otherLevel*(bars-bar)/7)}
 	}
 
-	// scale so the peak sits just under full scale
-	peak := 0.0
-	for _, v := range samples {
-		peak = max(peak, math.Abs(v))
-	}
-
-	for i := range samples {
-		samples[i] *= 0.95 / peak
-	}
-
-	return samples
+	return nil
 }
 
 func main() {
+	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
+	const barsPerPattern = 8
+
 	s := song.New("tracing paper", "Claude Haiku 5.5", 9)
+
 	s.Timing(6, 120)
 
 	lead := s.Instrument(song.Instrument{
@@ -477,7 +529,6 @@ func main() {
 		Pan: 176,
 		Envelope: song.Points(0, 64, 18, 44, 24, 0),
 	})
-
 	bass := s.Instrument(song.Instrument{
 		Name: "sub",
 		Builder: bassRecipe,
@@ -486,7 +537,6 @@ func main() {
 		Volume: otherLevel,
 		Pan: 128,
 	})
-
 	synth := s.Instrument(song.Instrument{
 		Name: "synth",
 		Volume: synthLevel,
@@ -496,7 +546,6 @@ func main() {
 		// each chord, two bars long, swells in, holds, then fades out before the next one
 		Envelope: song.Points(0, 0, 24, 64, 120, 60, 180, 0),
 	})
-
 	snare := s.Instrument(song.Instrument{
 		Name: "snare",
 		Volume: otherLevel,
@@ -504,7 +553,6 @@ func main() {
 		Pan: 150,
 		Envelope: song.Points(0, 64, 2, 40, 12, 0),
 	})
-
 	melody := s.Instrument(song.Instrument{
 		Name: "melody",
 		Volume: otherLevel,
@@ -512,21 +560,18 @@ func main() {
 		Loop: true,
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
-
 	guitar := s.Instrument(song.Instrument{
 		Name: "guitar",
 		// the loudest part of the track, at full volume
 		WAV: toWAV(guitarSample()),
 		Pan: 128,
 	})
-
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
 		// the main percussion, at full volume, in the style of a MilkySynth kick
 		WAV: toWAV(kickSample()),
 		Pan: 128,
 	})
-
 	hat := s.Instrument(song.Instrument{
 		Name: "hat",
 		Builder: hatRecipe,
@@ -535,7 +580,6 @@ func main() {
 		Pan: 200,
 		Envelope: song.Points(0, 64, 3, 0),
 	})
-
 	pad := s.Instrument(song.Instrument{
 		Name: "pad",
 		Builder: padRecipe,
@@ -545,10 +589,8 @@ func main() {
 		Pan: 80,
 		Envelope: song.Points(0, 0, 8, 44, 30, 52),
 	})
-
 	bassNotes := bassRows()
 	melodyNotes := melodyRows()
-
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
@@ -560,11 +602,8 @@ func main() {
 		{snare, 7, snareRows(), true, true, false},
 		{guitar, 8, guitarRows(melodyNotes), false, true, false},
 	}
-
-	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
-	const barsPerPattern = 8
-
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
+
 	for p := range pats {
 		pats[p] = s.Pattern(min(barsPerPattern, bars-p*barsPerPattern) * song.RowsPerBar)
 	}
@@ -579,18 +618,21 @@ func main() {
 
 		// unless strikeEvery is set, a note is only struck where the sheet changes, so a held note sounds on through its row
 		prev := "."
+
 		for i, tok := range rows {
 			if tok == prev && (tok == "." || !c.strikeEvery) {
 				continue
 			}
 
 			bar, row := i/song.RowsPerBar, i%song.RowsPerBar
-			p, prow := pats[bar/barsPerPattern], (bar%barsPerPattern)*song.RowsPerBar+row
-			switch {
+
+			switch p, prow := pats[bar/barsPerPattern], bar%barsPerPattern*song.RowsPerBar+row; {
 			case tok != ".":
 				opts := volume(bar)
+
 				if c.alternatePan {
 					pan := leftPan
+
 					if bar%2 == 1 {
 						pan = rightPan
 					}

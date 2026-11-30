@@ -140,6 +140,5 @@ func (b *Builder) Phase(phase float64) *Builder {
 // Only pitched layers accept it
 func (b *Builder) Sweep(to, seconds float64) *Builder {
 	b.option("sweep", to)
-
 	return b.option("sweep_time", seconds)
 }

@@ -80,6 +80,18 @@ func Frames(seconds float64) int {
 	return int(math.Round(seconds * Rate))
 }
 
+// cycles returns the layer's phase in cycles at time t, in seconds. With a sweep the frequency is
+// f(t) = sweepTo + (freq - sweepTo) * exp(-t / sweepTime), and the phase is its integral, so the wave stays continuous
+func (l layer) cycles(t float64) float64 {
+	if l.sweepTo == 0 {
+		return l.freq*t + l.phase
+	}
+
+	tau := l.sweepTime
+
+	return l.sweepTo*t + (l.freq-l.sweepTo)*tau*(1-math.Exp(-t/tau)) + l.phase
+}
+
 // parseLayer parses "wave freq amp [duty=x] [phase=x]", or "noise amp" for a noise layer
 func parseLayer(value string) (layer, error) {
 	fields := strings.Fields(value)
@@ -170,7 +182,7 @@ func parseLayer(value string) (layer, error) {
 		}
 	}
 
-	if (l.sweepTo == 0) != (l.sweepTime == 0) {
+	if l.sweepTo == 0 != (l.sweepTime == 0) {
 		return layer{}, errors.New("sweep and sweep_time must be given together")
 	}
 
@@ -276,18 +288,6 @@ func waveAt(w wave, p, duty float64, rng *xorshift) float64 {
 	}
 
 	return rng.next()
-}
-
-// cycles returns the layer's phase in cycles at time t, in seconds. With a sweep the frequency is
-// f(t) = sweepTo + (freq - sweepTo) * exp(-t / sweepTime), and the phase is its integral, so the wave stays continuous
-func (l layer) cycles(t float64) float64 {
-	if l.sweepTo == 0 {
-		return l.freq*t + l.phase
-	}
-
-	tau := l.sweepTime
-
-	return l.sweepTo*t + (l.freq-l.sweepTo)*tau*(1-math.Exp(-t/tau)) + l.phase
 }
 
 // Render returns the sample data in XM form: signed 8-bit samples, or signed little-endian 16-bit samples

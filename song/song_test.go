@@ -63,6 +63,35 @@ func TestBuildReportsEveryError(t *testing.T) {
 	}
 }
 
+func TestBuilderAndRecipeTogetherAreReported(t *testing.T) {
+	s := New("x", "", 1)
+
+	s.Instrument(Instrument{
+		Name: "a",
+		Recipe: squareRecipe,
+		Builder: recipe.New(256).Square(261.34375, 0.5),
+	})
+
+	if _, err := s.Build(); err == nil {
+		t.Error("expected an error for both a recipe and a builder")
+	}
+}
+
+func TestBuilderMatchesRecipeText(t *testing.T) {
+	s := New("x", "", 1)
+	fromBuilder := s.Instrument(Instrument{
+		Name: "a",
+		Builder: recipe.New(256).Eight().Square(261.34375, 0.5),
+	})
+
+	if fromText := s.Instrument(Instrument{
+		Name: "b",
+		Recipe: squareRecipe,
+	}); !reflect.DeepEqual(fromBuilder.pcm, fromText.pcm) || fromBuilder.sixteen != fromText.sixteen || fromBuilder.frames != fromText.frames {
+		t.Error("a Builder should give the same sample as its recipe text")
+	}
+}
+
 func TestCreatorIsWritten(t *testing.T) {
 	s := New("demo", "me", 1)
 
@@ -401,37 +430,6 @@ func TestRecipeAndWAVTogetherAreReported(t *testing.T) {
 
 	if _, err := s.Build(); err == nil {
 		t.Error("expected an error for both a recipe and a WAV")
-	}
-}
-
-func TestBuilderMatchesRecipeText(t *testing.T) {
-	s := New("x", "", 1)
-
-	fromBuilder := s.Instrument(Instrument{
-		Name: "a",
-		Builder: recipe.New(256).Eight().Square(261.34375, 0.5),
-	})
-	fromText := s.Instrument(Instrument{
-		Name: "b",
-		Recipe: squareRecipe,
-	})
-
-	if !reflect.DeepEqual(fromBuilder.pcm, fromText.pcm) || fromBuilder.sixteen != fromText.sixteen || fromBuilder.frames != fromText.frames {
-		t.Error("a Builder should give the same sample as its recipe text")
-	}
-}
-
-func TestBuilderAndRecipeTogetherAreReported(t *testing.T) {
-	s := New("x", "", 1)
-
-	s.Instrument(Instrument{
-		Name: "a",
-		Recipe: squareRecipe,
-		Builder: recipe.New(256).Square(261.34375, 0.5),
-	})
-
-	if _, err := s.Build(); err == nil {
-		t.Error("expected an error for both a recipe and a builder")
 	}
 }
 
