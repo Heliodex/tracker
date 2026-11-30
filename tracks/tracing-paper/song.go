@@ -287,7 +287,7 @@ func percussionLoop(kick, hat, clap, snare []string) {
 
 	// the loop runs twice per beat, so its hats fall on the half beats
 	for row := start; row < end; row += song.RowsPerBar {
-		kick[row], kick[row+8] = "C-4", "C-4"
+		kick[row], kick[row+4], kick[row+8], kick[row+12] = "C-4", "C-4", "C-4", "C-4"
 		clap[row+4], clap[row+12] = "C-4", "C-4"
 		for _, r := range []int{2, 6, 10, 14} {
 			hat[row+r] = "C-6"
