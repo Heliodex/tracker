@@ -49,6 +49,9 @@ var (
 	// noise burst for the closed hat. It is played at C-6, so it lasts 0.08 seconds and reaches the top of the range
 	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
 
+	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
+	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
+
 	// punchy sine for the kick, around C3 when played at C-4, with a little second harmonic for its click
 	kickRecipe = recipe.New(recipe.Frames(0.3)).Sine(130.8, 0.85).Sine(261.6, 0.15)
 
@@ -743,6 +746,120 @@ const synthSheet = `
 	. . . . . . . . . . . . . . . .
 `
 
+// snareSheet is the snare, one bar per line. It enters in bar 25 and stops at bar 48
+const snareSheet = `
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+`
+
 // melodySheet is the secondary melody, one bar per line, from bar 33 to bar 64
 const melodySheet = `
 	. . . . . . . . . . . . . . . .
@@ -883,7 +1000,7 @@ func volume(bar int) []song.Opt {
 }
 
 func main() {
-	s := song.New("tracing paper", "Claude Haiku 5.5", 7)
+	s := song.New("tracing paper", "Claude Haiku 5.5", 8)
 	s.Timing(6, 120)
 
 	lead := s.Instrument(song.Instrument{
@@ -910,6 +1027,13 @@ func main() {
 		Pan: 128,
 		// each chord, two bars long, swells in, holds, then fades out before the next one
 		Envelope: song.Points(0, 0, 24, 64, 120, 60, 180, 0),
+	})
+
+	snare := s.Instrument(song.Instrument{
+		Name: "snare",
+		Builder: snareRecipe,
+		Pan: 150,
+		Envelope: song.Points(0, 64, 2, 40, 12, 0),
 	})
 
 	melody := s.Instrument(song.Instrument{
@@ -955,6 +1079,7 @@ func main() {
 		{melody, 4, melodySheet, true, false},
 		{kick, 5, kickSheet, true, true},
 		{hat, 6, hatSheet, true, true},
+		{snare, 7, snareSheet, true, true},
 	}
 
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
