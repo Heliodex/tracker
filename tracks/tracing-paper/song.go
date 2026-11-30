@@ -34,7 +34,7 @@ const (
 	bars = 110
 
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
-	otherLevel = 32
+	otherLevel = 20
 )
 
 var (
