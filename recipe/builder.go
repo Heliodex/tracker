@@ -18,8 +18,8 @@ type (
 	//
 	//	recipe.New(256).Square(261.34375, 0.45).Duty(0.25).Sine(130.671875, 0.35).String()
 	//
-	// Each wave method adds a layer. Duty and Phase set an option on the layer added last, and panic if no layer has been
-	// added yet, since that is a mistake in the code. Values are checked when the text is parsed, not here, so String never fails.
+	// Each wave method adds a layer. Duty, Phase and Sweep set an option on the layer added last, and panic if no layer has
+	// been added yet, since that is a mistake in the code. Values are checked when the text is parsed, not here, so String never fails.
 	Builder struct {
 		frames int
 		sixteen bool
@@ -133,4 +133,13 @@ func (b *Builder) Duty(duty float64) *Builder {
 // Phase sets the phase of the last layer, in cycles
 func (b *Builder) Phase(phase float64) *Builder {
 	return b.option("phase", phase)
+}
+
+// Sweep makes the pitch of the last layer glide from its frequency towards to Hz, exponentially, with seconds as the
+// time constant: after that long the pitch has covered about 63% of the gap. A kick is Sine(160, 1).Sweep(45, 0.035).
+// Only pitched layers accept it
+func (b *Builder) Sweep(to, seconds float64) *Builder {
+	b.option("sweep", to)
+
+	return b.option("sweep_time", seconds)
 }

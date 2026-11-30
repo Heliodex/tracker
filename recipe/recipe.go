@@ -11,7 +11,10 @@
 // Frames is the length of the sample in frames at 8363 Hz, which must be given. Bits is 8 or 16, and defaults to 8
 // in text; Builder.New starts at 16. Each layer is a wave (sine, square, triangle, saw or noise), a frequency in Hz,
 // and an amplitude from 0 to 1. A noise layer may omit the frequency, as it has no pitch: "Layer: noise 0.4".
-// Options after those are duty (square only, default 0.5) and phase (in cycles, default 0).
+// Options after those are duty (square only, default 0.5), phase (in cycles, default 0), and a pitch sweep.
+// A sweep is given as sweep (the frequency the pitch falls or rises towards, in Hz) and sweep_time (the time
+// constant in seconds), and both must be given together. The pitch moves exponentially from the layer's frequency
+// towards sweep, so a kick is "Layer: sine 160 1 sweep=45 sweep_time=0.035". Sweeps do not apply to noise.
 // Layers are summed, and if the sum goes past full scale the whole sample is scaled down to fit.
 //
 // A frequency of rate / Frames gives exactly one cycle over the sample, which loops cleanly. Frequencies above
@@ -35,6 +38,8 @@ type (
 	layer struct {
 		wave wave
 		freq, amp, duty, phase float64
+		// sweepTo and sweepTime describe a pitch sweep. sweepTo is 0 when the layer does not sweep
+		sweepTo, sweepTime float64
 	}
 
 	// Recipe is a parsed recipe, ready to render
@@ -144,9 +149,29 @@ func parseLayer(value string) (layer, error) {
 			l.duty = f
 		case "phase":
 			l.phase = f
+		case "sweep":
+			if w == noise {
+				return layer{}, errors.New("sweep only applies to pitched waves")
+			}
+
+			if f <= 0 || f > MaxFrequency {
+				return layer{}, fmt.Errorf("sweep must be above 0 and at most %d Hz (Rate / 2), got %q", MaxFrequency, v)
+			}
+
+			l.sweepTo = f
+		case "sweep_time":
+			if f <= 0 {
+				return layer{}, fmt.Errorf("sweep_time must be above 0, got %q", v)
+			}
+
+			l.sweepTime = f
 		default:
 			return layer{}, fmt.Errorf("unknown option %q", key)
 		}
+	}
+
+	if (l.sweepTo == 0) != (l.sweepTime == 0) {
+		return layer{}, errors.New("sweep and sweep_time must be given together")
 	}
 
 	return l, nil
@@ -253,6 +278,18 @@ func waveAt(w wave, p, duty float64, rng *xorshift) float64 {
 	return rng.next()
 }
 
+// cycles returns the layer's phase in cycles at time t, in seconds. With a sweep the frequency is
+// f(t) = sweepTo + (freq - sweepTo) * exp(-t / sweepTime), and the phase is its integral, so the wave stays continuous
+func (l layer) cycles(t float64) float64 {
+	if l.sweepTo == 0 {
+		return l.freq*t + l.phase
+	}
+
+	tau := l.sweepTime
+
+	return l.sweepTo*t + (l.freq-l.sweepTo)*tau*(1-math.Exp(-t/tau)) + l.phase
+}
+
 // Render returns the sample data in XM form: signed 8-bit samples, or signed little-endian 16-bit samples
 func (rc *Recipe) Render() []uint8 {
 	sum := make([]float64, rc.Frames)
@@ -262,7 +299,7 @@ func (rc *Recipe) Render() []uint8 {
 
 		for i := range sum {
 			t := float64(i) / Rate
-			sum[i] += l.amp * waveAt(l.wave, l.freq*t+l.phase, l.duty, &rng)
+			sum[i] += l.amp * waveAt(l.wave, l.cycles(t), l.duty, &rng)
 		}
 	}
 
