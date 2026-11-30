@@ -46,11 +46,11 @@ var (
 	// loud, bright square and saw for the low background synth, with an octave sine underneath. It sits near full scale
 	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.6).Duty(0.5).Saw(recipe.Note(256, "C-4"), 0.3).Sine(recipe.Note(256, "C-5"), 0.1)
 
-	// short noise burst for the closed hat
-	hatRecipe = recipe.New(recipe.Frames(0.08)).NoiseLevel(0.35)
+	// noise burst for the closed hat. It is played at C-6, so it lasts 0.08 seconds and reaches the top of the range
+	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
 
-	// quarter-second sine for the kick, low when played at C-4
-	kickRecipe = recipe.New(recipe.Frames(0.3)).Sine(65.4, 0.9)
+	// punchy sine for the kick, around C3 when played at C-4, with a little second harmonic for its click
+	kickRecipe = recipe.New(recipe.Frames(0.3)).Sine(130.8, 0.85).Sine(261.6, 0.15)
 
 	// mellow triangle with a second harmonic for the secondary melody
 	fluteRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.5).Sine(recipe.Note(256, "C-5"), 0.2)
@@ -541,46 +541,46 @@ const hatSheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	C-4 . . . . . C-4 . C-4 . C-4 . . C-4 . .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
-	. . C-4 . C-4 . C-4 . . . C-4 . C-4 . C-4 .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	C-6 . . . . . C-6 . C-6 . C-6 . . C-6 . .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
+	. . C-6 . C-6 . C-6 . . . C-6 . C-6 . C-6 .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -923,6 +923,7 @@ func main() {
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
 		Builder: kickRecipe,
+		// the main percussion, at full volume
 		Pan: 128,
 		Envelope: song.Points(0, 64, 6, 28, 14, 0),
 	})
@@ -930,6 +931,8 @@ func main() {
 	hat := s.Instrument(song.Instrument{
 		Name: "hat",
 		Builder: hatRecipe,
+		// layered on top of the kick, so a little quieter than full
+		Volume: 40,
 		Pan: 200,
 		Envelope: song.Points(0, 64, 3, 0),
 	})
