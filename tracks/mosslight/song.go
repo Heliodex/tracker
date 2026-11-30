@@ -1,5 +1,6 @@
-// Command untitled writes a slow, lilting instrumental as an XM module.
-// The E-minor harmony moves from a suspended verse to a warmer bridge, with soft keys and brushes.
+// Command mosslight writes a slow, lilting instrumental in E minor as an XM module.
+// A suspended verse opens into a warmer refrain, carried by felt piano, wood bell and brushed drums.
+// Build from the repository root with go run ./tracks/mosslight, or with tracker build.
 package main
 
 import (
@@ -314,7 +315,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("Untitled", "GPT-6 Luna", numChannels)
+	s := song.New("mosslight", "GPT-6 Luna", numChannels)
 	s.Timing(speed, tempo)
 	k := makeKit(s)
 	p0 := pattern(s, k, 0)
