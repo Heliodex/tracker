@@ -68,9 +68,9 @@ func bassAndPulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 
 	for beat, row := range []int{4, 8} {
 		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.Vol(0x28+energy*2+beat*2))
-		p.Hit(at(bar, row), chChordLow, c.triad[0], k.chord, song.Vol(0x20+energy*2))
-		p.Hit(at(bar, row), chChordMid, c.triad[1], k.chord, song.Vol(0x20+energy*2))
-		p.Hit(at(bar, row), chChordHigh, c.triad[2], k.chord, song.Vol(0x20+energy*2))
+		p.Hit(at(bar, row), chChordLow, c.triad[0], k.chord, song.Vol(0x30+energy*2))
+		p.Hit(at(bar, row), chChordMid, c.triad[1], k.chord, song.Vol(0x30+energy*2))
+		p.Hit(at(bar, row), chChordHigh, c.triad[2], k.chord, song.Vol(0x30+energy*2))
 	}
 
 	for i, row := range []int{2, 6, 10} {
@@ -158,21 +158,21 @@ func main() {
 			Builder: recipe.New(1024).Saw(recipe.Note(1024, "C-4"), 0.18).Square(recipe.Note(1024, "C-5"), 0.055).Triangle(recipe.Note(1024, "G-4"), 0.055),
 			Loop: true,
 			Volume: 48,
-			Envelope: song.Points(0, 0, 2, 64, 18, 38, 30, 0),
+			Envelope: song.Points(0, 0, 2, 64, 30, 48, 48, 0),
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "upright thump",
 			Builder: recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.30).Sine(recipe.Note(1024, "C-3"), 0.48).Triangle(recipe.Note(1024, "G-4"), 0.07),
 			Loop: true,
 			Volume: 56,
-			Envelope: song.Points(0, 0, 2, 64, 9, 0),
+			Envelope: song.Points(0, 0, 2, 64, 15, 0),
 		}),
 		chord: s.Instrument(song.Instrument{
 			Name: "accordion chop",
 			Builder: recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.13).Saw(recipe.Note(1024, "C-5"), 0.05).Sine(recipe.Note(1024, "G-5"), 0.035),
 			Loop: true,
 			Volume: 42,
-			Envelope: song.Points(0, 64, 2, 30, 8, 0),
+			Envelope: song.Points(0, 64, 4, 42, 14, 0),
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "shoe heel",
