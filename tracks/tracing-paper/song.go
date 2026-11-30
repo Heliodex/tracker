@@ -40,6 +40,9 @@ const (
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
 	otherLevel = 16
 
+	// leadLevel is the volume of the main melody, a little under the other instruments
+	leadLevel = 13
+
 	// leftPan and rightPan are the sides the secondary melody alternates between
 	leftPan = 48
 	rightPan = 208
@@ -999,7 +1002,7 @@ func volume(bar int) []song.Opt {
 	switch {
 	case bar < 8:
 		gain := math.Pow(10, (-30+30*float64(bar)/7)/20)
-		return []song.Opt{song.Vol(0x10 + int(otherLevel*gain))}
+		return []song.Opt{song.Vol(0x10 + int(leadLevel*gain))}
 	case bar >= bars-6:
 		return []song.Opt{song.Vol(0x10 + otherLevel*(bars-bar)/7)}
 	}
@@ -1084,7 +1087,7 @@ func main() {
 
 	lead := s.Instrument(song.Instrument{
 		Name: "pluck",
-		Volume: otherLevel,
+		Volume: leadLevel,
 		Builder: pluckRecipe,
 		Loop: true,
 		Pan: 176,
