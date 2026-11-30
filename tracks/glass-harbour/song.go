@@ -29,7 +29,7 @@ type (
 	}
 
 	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression.
-	// counter answers the lead in the gaps between its notes, at counterVol
+	// counter answers the lead at counterVol. harmony sets the counter to the phrase a third below, instead of counter
 	// arpVol plays an eighth-note pluck arpeggio over the chords
 	// swapPan puts the lead on the right and the counter on the left
 	// release fades the pads out late in the last bar
@@ -37,7 +37,7 @@ type (
 		padVol, bassVol, drumStyle, leadVol, counterVol, arpVol int
 		chords []string
 		phrase, counter [][]hit
-		fill, release, swapPan bool
+		fill, release, harmony, swapPan bool
 	}
 )
 
@@ -241,10 +241,16 @@ func (w pattern) arrange(sec section) {
 		chords = progression
 	}
 
+	counter := sec.counter
+
+	if sec.harmony {
+		counter = harmonize(sec.phrase)
+	}
+
 	// the lead moves to the left when the counter answers it, and is centred otherwise
 	leadPan, counterPan := 0x80, 0xC0
 
-	if sec.counter != nil {
+	if counter != nil {
 		leadPan = 0x40
 	}
 
@@ -262,8 +268,8 @@ func (w pattern) arrange(sec section) {
 			w.melody(b, sec.phrase[b], sec.leadVol, leadPan)
 		}
 
-		if sec.counter != nil {
-			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol, song.Pan(counterPan))
+		if counter != nil {
+			w.line(b, chCounter, w.k.counter, counter[b], sec.counterVol, song.Pan(counterPan))
 		}
 	}
 
@@ -377,101 +383,23 @@ func main() {
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
 	}
-	intro := newSection(s, k, section{
-		padVol: 0x20,
-	})
-	verseP := newSection(s, k, section{
-		padVol: 0x28,
-		bassVol: 0x40,
-		drumStyle: 1,
-		leadVol: 0x34,
-		counterVol: 0x3A,
-		phrase: verse,
-		counter: harmonize(verse),
-	})
-	chorusP := newSection(s, k, section{
-		padVol: 0x30,
-		bassVol: 0x48,
-		drumStyle: 2,
-		leadVol: 0x40,
-		counterVol: 0x3E,
-		phrase: chorus,
-		counter: harmonize(chorus),
-		fill: true,
-	})
-	breakP := newSection(s, k, section{
-		padVol: 0x24,
-		leadVol: 0x30,
-		phrase: verse,
-	})
-	intro2 := newSection(s, k, section{
-		padVol: 0x24,
-		bassVol: 0x38,
-		drumStyle: 1,
-		arpVol: 0x28,
-	})
-	verse2P := newSection(s, k, section{
-		padVol: 0x28,
-		bassVol: 0x40,
-		drumStyle: 1,
-		leadVol: 0x34,
-		counterVol: 0x3A,
-		phrase: verse2,
-		counter: harmonize(verse2),
-	})
-	bridgeP := newSection(s, k, section{
-		padVol: 0x28,
-		bassVol: 0x40,
-		drumStyle: 1,
-		leadVol: 0x34,
-		chords: bridgeChords,
-		phrase: bridge,
-	})
-	bridge2P := newSection(s, k, section{
-		padVol: 0x2C,
-		bassVol: 0x48,
-		drumStyle: 2,
-		leadVol: 0x3C,
-		chords: bridgeChords,
-		phrase: bridge,
-		fill: true,
-	})
-	liftP := newSection(s, k, section{
-		padVol: 0x30,
-		bassVol: 0x40,
-		drumStyle: 2,
-		arpVol: 0x2C,
-		fill: true,
-	})
-	finalChorusP := newSection(s, k, section{
-		padVol: 0x34,
-		bassVol: 0x48,
-		drumStyle: 2,
-		leadVol: 0x44,
-		counterVol: 0x40,
-		arpVol: 0x2C,
-		phrase: chorus,
-		counter: harmonize(chorus),
-		fill: true,
-		swapPan: true,
-	})
-	break2P := newSection(s, k, section{
-		padVol: 0x24,
-		leadVol: 0x30,
-		phrase: verse2,
-	})
-	outro := newSection(s, k, section{
-		padVol: 0x24,
-		bassVol: 0x38,
-		drumStyle: 1,
-		leadVol: 0x2C,
-		phrase: chorus,
-	})
-	tail := newSection(s, k, section{
-		padVol: 0x1C,
-		chords: []string{"Dm", "Dm", "Dm", "Dm"},
-		release: true,
-	})
+	add := func(sec section) *song.Pattern {
+		return newSection(s, k, sec)
+	}
+
+	intro := add(section{padVol: 0x20})
+	verseP := add(section{padVol: 0x28, bassVol: 0x40, drumStyle: 1, leadVol: 0x34, counterVol: 0x3A, phrase: verse, harmony: true})
+	chorusP := add(section{padVol: 0x30, bassVol: 0x48, drumStyle: 2, leadVol: 0x40, counterVol: 0x3E, phrase: chorus, harmony: true, fill: true})
+	breakP := add(section{padVol: 0x24, leadVol: 0x30, phrase: verse})
+	intro2 := add(section{padVol: 0x24, bassVol: 0x38, drumStyle: 1, arpVol: 0x28})
+	verse2P := add(section{padVol: 0x28, bassVol: 0x40, drumStyle: 1, leadVol: 0x34, counterVol: 0x3A, phrase: verse2, harmony: true})
+	bridgeP := add(section{padVol: 0x28, bassVol: 0x40, drumStyle: 1, leadVol: 0x34, chords: bridgeChords, phrase: bridge})
+	bridge2P := add(section{padVol: 0x2C, bassVol: 0x48, drumStyle: 2, leadVol: 0x3C, chords: bridgeChords, phrase: bridge, fill: true})
+	liftP := add(section{padVol: 0x30, bassVol: 0x40, drumStyle: 2, arpVol: 0x2C, fill: true})
+	finalChorusP := add(section{padVol: 0x34, bassVol: 0x48, drumStyle: 2, leadVol: 0x44, counterVol: 0x40, arpVol: 0x2C, phrase: chorus, harmony: true, fill: true, swapPan: true})
+	break2P := add(section{padVol: 0x24, leadVol: 0x30, phrase: verse2})
+	outro := add(section{padVol: 0x24, bassVol: 0x38, drumStyle: 1, leadVol: 0x2C, phrase: chorus})
+	tail := add(section{padVol: 0x1C, chords: []string{"Dm", "Dm", "Dm", "Dm"}, release: true})
 
 	s.Play(
 		intro, intro2,
