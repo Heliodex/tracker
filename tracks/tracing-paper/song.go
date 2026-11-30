@@ -632,8 +632,8 @@ func main() {
 	// patterns 7 and 8 repeat a kick, hat, clap and hat loop, one drum every half beat, in every bar
 	percussionLoop(kickNotes, hatNotes, clapNotes, snareNotes)
 
-	// the guitar is gone from pattern 7 on
-	clearRows(guitarNotes, 7*barsPerPattern*song.RowsPerBar, len(guitarNotes))
+	// the guitar only plays the first note of pattern 7, so the rest of its rows from pattern 7 on are cleared
+	clearRows(guitarNotes, 7*barsPerPattern*song.RowsPerBar+1, len(guitarNotes))
 
 	// the melody only sounds in pattern 4 and on the first note of pattern 5, so the rest of its rows are cleared
 	clearRows(melodyNotes, 5*barsPerPattern*song.RowsPerBar+4, len(melodyNotes))
