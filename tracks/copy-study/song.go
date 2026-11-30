@@ -33,13 +33,13 @@ var (
 	// the samples, all tuned to C-4 (261.34375 Hz), so 256 frames is a clean loop
 
 	// plucked square lead with a little triangle
-	pluckRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.16).Duty(0.25).Triangle(recipe.Note(256, "C-5"), 0.08)
+	pluckRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.6).Duty(0.5).Triangle(recipe.Note(256, "C-5"), 0.3)
 
 	// triangle bass with a second harmonic
-	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.5).Sine(recipe.Note(256, "C-5"), 0.1)
+	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.7).Sine(recipe.Note(256, "C-5"), 0.25)
 
 	// soft saw pad
-	padRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.12).Sine(recipe.Note(256, "C-5"), 0.06)
+	padRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.2)
 )
 
 // parseSheet splits a note sheet into one token per row, over all the bars
@@ -57,9 +57,9 @@ func parseSheet(sheet string) []string {
 func volume(bar int) []song.Opt {
 	switch {
 	case bar < 8:
-		return []song.Opt{song.Vol(64 * (bar + 1) / 9)}
+		return []song.Opt{song.Vol(0x10 + 64*(bar+1)/9)}
 	case bar >= bars-6:
-		return []song.Opt{song.Vol(64 * (bars - bar) / 7)}
+		return []song.Opt{song.Vol(0x10 + 64*(bars-bar)/7)}
 	}
 
 	return nil
@@ -74,7 +74,7 @@ func main() {
 		Builder: pluckRecipe,
 		Loop: true,
 		Pan: 176,
-		Envelope: song.Points(0, 64, 8, 36, 20, 0),
+		Envelope: song.Points(0, 64, 18, 44, 24, 0),
 	})
 
 	bass := s.Instrument(song.Instrument{
