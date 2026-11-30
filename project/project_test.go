@@ -31,27 +31,6 @@ func loadModule(t *testing.T, path string) (data []byte) {
 	return data
 }
 
-func TestExportRefusesToOverwrite(t *testing.T) {
-	orig, err := load.Read(bytes.NewBuffer(loadModule(t, "../track3.xm")))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	dir := filepath.Join(t.TempDir(), "song")
-
-	if err := Export(orig, dir, false); err != nil {
-		t.Fatalf("first export: %v", err)
-	}
-
-	if err := Export(orig, dir, false); err == nil {
-		t.Error("expected an error without force")
-	}
-
-	if err := Export(orig, dir, true); err != nil {
-		t.Errorf("forced export: %v", err)
-	}
-}
-
 func TestExportRefusesOverRecipe(t *testing.T) {
 	orig, err := load.Read(bytes.NewBuffer(loadModule(t, "../track3.xm")))
 	if err != nil {
@@ -94,5 +73,26 @@ func TestExportRefusesOverRecipe(t *testing.T) {
 
 	if err := Export(orig, dir, true); err == nil {
 		t.Error("expected an error")
+	}
+}
+
+func TestExportRefusesToOverwrite(t *testing.T) {
+	orig, err := load.Read(bytes.NewBuffer(loadModule(t, "../track3.xm")))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	dir := filepath.Join(t.TempDir(), "song")
+
+	if err := Export(orig, dir, false); err != nil {
+		t.Fatalf("first export: %v", err)
+	}
+
+	if err := Export(orig, dir, false); err == nil {
+		t.Error("expected an error without force")
+	}
+
+	if err := Export(orig, dir, true); err != nil {
+		t.Errorf("forced export: %v", err)
 	}
 }

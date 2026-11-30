@@ -265,7 +265,6 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 
 	if ins.EnvelopeLoop {
 		start, end := ins.EnvelopeLoopStart, ins.EnvelopeLoopEnd
-
 		if start < 0 || end < start || end >= len(points) {
 			return loadtext.Instrument{}, fmt.Errorf("instrument %q: envelope loop %d to %d is not between two of its %d points", ins.Name, start, end, len(points))
 		}
@@ -277,6 +276,7 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 
 	// the sample loop covers LoopStart to LoopStart+LoopLength, or to the end when LoopLength is zero
 	length := ins.frames - ins.LoopStart
+
 	if ins.LoopLength > 0 {
 		length = ins.LoopLength
 	}

@@ -11,6 +11,21 @@ import (
 	"github.com/Heliodex/tracker/song"
 )
 
+func TestBuildRejectsTextSong(t *testing.T) {
+	dir := t.TempDir()
+	in := filepath.Join(dir, "song.txt")
+
+	if err := os.WriteFile(in, []byte("Name: x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var stdout, stderr bytes.Buffer
+
+	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err == nil {
+		t.Error("expected an error for a text song")
+	}
+}
+
 func TestBuildSongGo(t *testing.T) {
 	// midnight-coffee is a song.go folder, which the program builds into song.xm
 	const dir string = "../../tracks/midnight-coffee"
@@ -36,21 +51,6 @@ func TestBuildSongGoRejectsOutput(t *testing.T) {
 
 	if err := run([]string{"build", "-no-opus", "-o", "x.xm", "../../tracks/midnight-coffee"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
-	}
-}
-
-func TestBuildRejectsTextSong(t *testing.T) {
-	dir := t.TempDir()
-	in := filepath.Join(dir, "song.txt")
-
-	if err := os.WriteFile(in, []byte("Name: x\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err == nil {
-		t.Error("expected an error for a text song")
 	}
 }
 
@@ -95,6 +95,27 @@ func TestExportFolderRejectsBothFlags(t *testing.T) {
 
 	if err := run([]string{"export", "-d", t.TempDir(), "-o", t.TempDir(), "../../track3.xm"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
+	}
+}
+
+func TestExportTextOnlyToStdout(t *testing.T) {
+	xm := filepath.Join(t.TempDir(), "plain.xm")
+	s := song.New("x", "", 2)
+
+	s.Play(s.Pattern(1))
+
+	if err := s.Write(xm); err != nil {
+		t.Fatalf("song.Write: %v", err)
+	}
+
+	var stdout, stderr bytes.Buffer
+
+	if err := run([]string{"export", xm}, nil, &stdout, &stderr); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+
+	if !strings.Contains(stdout.String(), "NumChannels: 2\n") {
+		t.Errorf("unexpected output:\n%s", stdout.String())
 	}
 }
 
@@ -233,7 +254,6 @@ func TestSongOpusName(t *testing.T) {
 	if _, err := songOpusName("low tide", "tracker"); err == nil {
 		t.Error("expected an error for a song with no creator")
 	}
-
 }
 
 func TestUnknownCommand(t *testing.T) {
@@ -241,26 +261,5 @@ func TestUnknownCommand(t *testing.T) {
 
 	if err := run([]string{"bogus"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
-	}
-}
-
-func TestExportTextOnlyToStdout(t *testing.T) {
-	xm := filepath.Join(t.TempDir(), "plain.xm")
-
-	s := song.New("x", "", 2)
-	s.Play(s.Pattern(1))
-
-	if err := s.Write(xm); err != nil {
-		t.Fatalf("song.Write: %v", err)
-	}
-
-	var stdout, stderr bytes.Buffer
-
-	if err := run([]string{"export", xm}, nil, &stdout, &stderr); err != nil {
-		t.Fatalf("export: %v", err)
-	}
-
-	if !strings.Contains(stdout.String(), "NumChannels: 2\n") {
-		t.Errorf("unexpected output:\n%s", stdout.String())
 	}
 }

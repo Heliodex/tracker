@@ -75,6 +75,23 @@ func TestCreatorIsWritten(t *testing.T) {
 	}
 }
 
+func TestEnvelopeLoopMustBeBetweenPoints(t *testing.T) {
+	s := New("demo", "", 1)
+
+	s.Instrument(Instrument{
+		Name: "pad",
+		Recipe: squareRecipe,
+		EnvelopeLoop: true,
+		EnvelopeLoopStart: 1,
+		EnvelopeLoopEnd: 5,
+		Envelope: Points(0, 64, 16, 0),
+	})
+
+	if _, err := s.Build(); err == nil {
+		t.Fatal("envelope loop past the last point built without error")
+	}
+}
+
 func TestErrorsNameTheSongLine(t *testing.T) {
 	s := New("x", "", 1)
 
@@ -261,6 +278,55 @@ func TestPatternRowsAndChannels(t *testing.T) {
 	}
 }
 
+func TestPingPongLoopMode(t *testing.T) {
+	s := New("demo", "", 1)
+
+	s.Instrument(Instrument{
+		Name: "pad",
+		Recipe: squareRecipe,
+		Loop: true,
+		PingPong: true,
+	})
+
+	p := s.Pattern(16)
+
+	s.Play(p)
+
+	path := filepath.Join(t.TempDir(), "demo.xm")
+
+	if err := s.Write(path); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	f, err := load.Read(bytes.NewBuffer(data))
+	if err != nil {
+		t.Fatalf("load.Read: %v", err)
+	}
+
+	if s := f.Instruments[0].Samples[0]; s.Flags&0x03 != 2 {
+		t.Errorf("got flags %#x, want ping-pong loop mode 2", s.Flags)
+	}
+}
+
+func TestPingPongNeedsLoop(t *testing.T) {
+	s := New("demo", "", 1)
+
+	s.Instrument(Instrument{
+		Name: "pad",
+		Recipe: squareRecipe,
+		PingPong: true,
+	})
+
+	if _, err := s.Build(); err == nil {
+		t.Fatal("PingPong without Loop built without error")
+	}
+}
+
 func TestRangeChecksAreReported(t *testing.T) {
 	tests := map[string]func(s *Song){
 		"volume too high": func(s *Song) {
@@ -334,6 +400,48 @@ func TestRecipeAndWAVTogetherAreReported(t *testing.T) {
 
 	if _, err := s.Build(); err == nil {
 		t.Error("expected an error for both a recipe and a WAV")
+	}
+}
+
+func TestSampleAndEnvelopeLoops(t *testing.T) {
+	s := New("demo", "", 1)
+
+	s.Instrument(Instrument{
+		Name: "pad",
+		Recipe: squareRecipe,
+		Loop: true,
+		LoopStart: 32,
+		LoopLength: 128,
+		EnvelopeLoop: true,
+		EnvelopeLoopStart: 1,
+		EnvelopeLoopEnd: 2,
+		Envelope: Points(0, 64, 16, 40, 32, 0),
+	})
+	s.Play(s.Pattern(16))
+
+	path := filepath.Join(t.TempDir(), "demo.xm")
+
+	if err := s.Write(path); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	f, err := load.Read(bytes.NewBuffer(data))
+	if err != nil {
+		t.Fatalf("load.Read: %v", err)
+	}
+
+	ins := f.Instruments[0]
+	if ins.VolFlags&4 == 0 || ins.VolLoopStartPoint != 1 || ins.VolLoopEndPoint != 2 {
+		t.Errorf("got envelope flags %#x, loop %d to %d; want loop from point 1 to 2", ins.VolFlags, ins.VolLoopStartPoint, ins.VolLoopEndPoint)
+	}
+
+	if smp := ins.Samples[0]; smp.LoopStart != 32 || smp.LoopLength != 128 || smp.Flags&0x03 != 1 {
+		t.Errorf("got loop start %d, length %d, flags %#x; want forward loop from 32 for 128", smp.LoopStart, smp.LoopLength, smp.Flags)
 	}
 }
 
@@ -457,111 +565,5 @@ func TestWriteLoadsBack(t *testing.T) {
 	// the recipe is 8-bit, so loop lengths are in bytes, one per frame
 	if s := f.Instruments[0].Samples[0]; s.LoopLength != 256 || s.Flags&0x03 != 1 {
 		t.Errorf("got flags %#x, loop length %d, want forward loop of length 256", s.Flags, s.LoopLength)
-	}
-}
-
-func TestPingPongLoopMode(t *testing.T) {
-	s := New("demo", "", 1)
-
-	s.Instrument(Instrument{
-		Name: "pad",
-		Recipe: squareRecipe,
-		Loop: true,
-		PingPong: true,
-	})
-	p := s.Pattern(16)
-	s.Play(p)
-
-	path := filepath.Join(t.TempDir(), "demo.xm")
-
-	if err := s.Write(path); err != nil {
-		t.Fatalf("Write: %v", err)
-	}
-
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	f, err := load.Read(bytes.NewBuffer(data))
-	if err != nil {
-		t.Fatalf("load.Read: %v", err)
-	}
-
-	if s := f.Instruments[0].Samples[0]; s.Flags&0x03 != 2 {
-		t.Errorf("got flags %#x, want ping-pong loop mode 2", s.Flags)
-	}
-}
-
-func TestSampleAndEnvelopeLoops(t *testing.T) {
-	s := New("demo", "", 1)
-
-	s.Instrument(Instrument{
-		Name: "pad",
-		Recipe: squareRecipe,
-		Loop: true,
-		LoopStart: 32,
-		LoopLength: 128,
-		EnvelopeLoop: true,
-		EnvelopeLoopStart: 1,
-		EnvelopeLoopEnd: 2,
-		Envelope: Points(0, 64, 16, 40, 32, 0),
-	})
-	s.Play(s.Pattern(16))
-
-	path := filepath.Join(t.TempDir(), "demo.xm")
-
-	if err := s.Write(path); err != nil {
-		t.Fatalf("Write: %v", err)
-	}
-
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	f, err := load.Read(bytes.NewBuffer(data))
-	if err != nil {
-		t.Fatalf("load.Read: %v", err)
-	}
-
-	ins := f.Instruments[0]
-	if ins.VolFlags&4 == 0 || ins.VolLoopStartPoint != 1 || ins.VolLoopEndPoint != 2 {
-		t.Errorf("got envelope flags %#x, loop %d to %d; want loop from point 1 to 2", ins.VolFlags, ins.VolLoopStartPoint, ins.VolLoopEndPoint)
-	}
-
-	if smp := ins.Samples[0]; smp.LoopStart != 32 || smp.LoopLength != 128 || smp.Flags&0x03 != 1 {
-		t.Errorf("got loop start %d, length %d, flags %#x; want forward loop from 32 for 128", smp.LoopStart, smp.LoopLength, smp.Flags)
-	}
-}
-
-func TestEnvelopeLoopMustBeBetweenPoints(t *testing.T) {
-	s := New("demo", "", 1)
-
-	s.Instrument(Instrument{
-		Name: "pad",
-		Recipe: squareRecipe,
-		EnvelopeLoop: true,
-		EnvelopeLoopStart: 1,
-		EnvelopeLoopEnd: 5,
-		Envelope: Points(0, 64, 16, 0),
-	})
-
-	if _, err := s.Build(); err == nil {
-		t.Fatal("envelope loop past the last point built without error")
-	}
-}
-
-func TestPingPongNeedsLoop(t *testing.T) {
-	s := New("demo", "", 1)
-
-	s.Instrument(Instrument{
-		Name: "pad",
-		Recipe: squareRecipe,
-		PingPong: true,
-	})
-
-	if _, err := s.Build(); err == nil {
-		t.Fatal("PingPong without Loop built without error")
 	}
 }

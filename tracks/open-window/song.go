@@ -114,19 +114,6 @@ var (
 	}
 )
 
-// melody plays a phrase of lead notes, each held until the next, and cuts the last at the end of the bar
-func (w pattern) melody(b int, phrase []hit, vol int) {
-	if vol == 0 {
-		return
-	}
-
-	for _, h := range phrase {
-		w.p.Hit(song.At(b, h.row), chLead, h.note, w.k.lead, song.VolOpts(vol, song.Vibrato(4, 2))...)
-	}
-
-	w.p.Hit(song.At(b, 15), chLead, "###", nil)
-}
-
 // bass plays each chord's root low and its octave high, with a second root on the and of two
 func (w pattern) bass(b int, chord string, vol int) {
 	if vol == 0 {
@@ -141,6 +128,39 @@ func (w pattern) bass(b int, chord string, vol int) {
 	}
 
 	w.p.Hit(song.At(b, 12), chBass, high, w.k.bass, song.VolOpts(vol)...)
+}
+
+// drums plays a four-on-the-floor kick, a clap on two and four, and closed hats on the quarter notes
+func (w pattern) drums(b, kickVol, clapVol int) {
+	if kickVol == 0 {
+		return
+	}
+
+	for _, r := range []int{0, 4, 8, 12} {
+		w.p.Hit(song.At(b, r), chKick, "C-4", w.k.kick, song.VolOpts(kickVol)...)
+		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(kickVol/2+0x04, song.Pan(0x80))...)
+	}
+
+	if clapVol == 0 {
+		return
+	}
+
+	for _, r := range []int{4, 12} {
+		w.p.Hit(song.At(b, r), chClap, "C-4", w.k.clap, song.VolOpts(clapVol)...)
+	}
+}
+
+// melody plays a phrase of lead notes, each held until the next, and cuts the last at the end of the bar
+func (w pattern) melody(b int, phrase []hit, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	for _, h := range phrase {
+		w.p.Hit(song.At(b, h.row), chLead, h.note, w.k.lead, song.VolOpts(vol, song.Vibrato(4, 2))...)
+	}
+
+	w.p.Hit(song.At(b, 15), chLead, "###", nil)
 }
 
 // pads holds the chord across three voices at the start of the bar, spread across the stereo field
@@ -171,26 +191,6 @@ func (w pattern) stabs(b int, chord string, at []int, vol int) {
 	}
 }
 
-// drums plays a four-on-the-floor kick, a clap on two and four, and closed hats on the quarter notes
-func (w pattern) drums(b, kickVol, clapVol int) {
-	if kickVol == 0 {
-		return
-	}
-
-	for _, r := range []int{0, 4, 8, 12} {
-		w.p.Hit(song.At(b, r), chKick, "C-4", w.k.kick, song.VolOpts(kickVol)...)
-		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(kickVol/2+0x04, song.Pan(0x80))...)
-	}
-
-	if clapVol == 0 {
-		return
-	}
-
-	for _, r := range []int{4, 12} {
-		w.p.Hit(song.At(b, r), chClap, "C-4", w.k.clap, song.VolOpts(clapVol)...)
-	}
-}
-
 // arrange lays down the layers of a section over the progression
 func (w pattern) arrange(sec section) {
 	for b, chord := range progression {
@@ -208,6 +208,7 @@ func (w pattern) arrange(sec section) {
 // newSection builds a pattern of the given section
 func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
+
 	w.arrange(sec)
 
 	return w.p
@@ -274,26 +275,57 @@ func main() {
 			Envelope: song.Points(0, 64, 4, 0),
 		}),
 	}
+	introP := newSection(s, k, section{
+		padVol: 0x2A,
+		bassVol: 0x30,
+	})
+	verseAP := newSection(s, k, section{
+		padVol: 0x2E,
+		stabVol: 0x28,
+		bassVol: 0x36,
+		kickVol: 0x3A,
+		leadVol: 0x3C,
+		phrase: verseA,
+	})
+	verseBP := newSection(s, k, section{
+		padVol: 0x2E,
+		stabVol: 0x28,
+		bassVol: 0x36,
+		kickVol: 0x3A,
+		leadVol: 0x3C,
+		phrase: verseB,
+	})
+	chorusAP := newSection(s, k, section{
+		padVol: 0x34,
+		stabVol: 0x2E,
+		bassVol: 0x3A,
+		kickVol: 0x40,
+		clapVol: 0x3C,
+		leadVol: 0x40,
+		phrase: chorusA,
+	})
+	chorusBP := newSection(s, k, section{
+		padVol: 0x34,
+		stabVol: 0x2E,
+		bassVol: 0x3A,
+		kickVol: 0x40,
+		clapVol: 0x3C,
+		leadVol: 0x40,
+		phrase: chorusB,
+	})
+	breakdownP := newSection(s, k, section{
+		padVol: 0x34,
+		leadVol: 0x3C,
+		phrase: verseA,
+	})
+	outroP := newSection(s, k, section{
+		padVol: 0x2A,
+		bassVol: 0x2C,
+		leadVol: 0x30,
+		phrase: verseB,
+	})
 
-	introP := newSection(s, k, section{padVol: 0x2A, bassVol: 0x30})
-	verseAP := newSection(s, k, section{padVol: 0x2E, stabVol: 0x28, bassVol: 0x36, kickVol: 0x3A, leadVol: 0x3C, phrase: verseA})
-	verseBP := newSection(s, k, section{padVol: 0x2E, stabVol: 0x28, bassVol: 0x36, kickVol: 0x3A, leadVol: 0x3C, phrase: verseB})
-	chorusAP := newSection(s, k, section{padVol: 0x34, stabVol: 0x2E, bassVol: 0x3A, kickVol: 0x40, clapVol: 0x3C, leadVol: 0x40, phrase: chorusA})
-	chorusBP := newSection(s, k, section{padVol: 0x34, stabVol: 0x2E, bassVol: 0x3A, kickVol: 0x40, clapVol: 0x3C, leadVol: 0x40, phrase: chorusB})
-	breakdownP := newSection(s, k, section{padVol: 0x34, leadVol: 0x3C, phrase: verseA})
-	outroP := newSection(s, k, section{padVol: 0x2A, bassVol: 0x2C, leadVol: 0x30, phrase: verseB})
-
-	s.Play(
-		introP,
-		verseAP, verseBP, chorusAP, chorusBP,
-		breakdownP,
-		verseAP, verseBP, chorusAP, chorusBP,
-		breakdownP,
-		chorusAP, chorusBP, chorusAP, chorusBP,
-		verseAP, verseBP,
-		chorusAP, chorusBP, chorusAP, chorusBP,
-		outroP,
-	)
+	s.Play(introP, verseAP, verseBP, chorusAP, chorusBP, breakdownP, verseAP, verseBP, chorusAP, chorusBP, breakdownP, chorusAP, chorusBP, chorusAP, chorusBP, verseAP, verseBP, chorusAP, chorusBP, chorusAP, chorusBP, outroP)
 
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {

@@ -537,6 +537,19 @@ var (
 			},
 		},
 	}
+
+	// feltPartials are the partials of the felt keys: the ratio to the base note, the level, and how fast each one decays
+	feltPartials = []struct {
+		ratio, amp, decay float64
+	}{
+		{1, 1.00, 0.50},
+		{2.002, 0.34, 0.85},
+		{3.006, 0.16, 1.30},
+		{4.012, 0.09, 1.90},
+		{5.020, 0.05, 2.60},
+		{6.030, 0.03, 3.30},
+		{8.060, 0.015, 4.60},
+	}
 )
 
 // addWave adds a sine at a whole number of cycles over the buffer, so a loop joins without a click
@@ -879,17 +892,27 @@ func bellSample(sec float64) []float64 {
 	return normalise(fadeOut(out, 900))
 }
 
-// feltPartials are the partials of the felt keys: the ratio to the base note, the level, and how fast each one decays
-var feltPartials = []struct {
-	ratio, amp, decay float64
-}{
-	{1, 1.00, 0.50},
-	{2.002, 0.34, 0.85},
-	{3.006, 0.16, 1.30},
-	{4.012, 0.09, 1.90},
-	{5.020, 0.05, 2.60},
-	{6.030, 0.03, 3.30},
-	{8.060, 0.015, 4.60},
+// feltLeadSample is the felt keys timbre held as a lead, tuned to C-4. It uses the same partials, with their decays
+// slowed so a note sustains. It has no attack, release or tremolo of its own: the instrument's envelope and fadeout
+// shape each note whatever the pitch. The sample is long enough that the highest notes, which play more than three
+// times faster, still have sound left at a long hold.
+func feltLeadSample(sec float64) []float64 {
+	n := int(sec * rate)
+	out := make([]float64, n)
+
+	for i := range out {
+		t := float64(i) / rate
+
+		var s float64
+
+		for _, p := range feltPartials {
+			s += p.amp * math.Exp(-p.decay*0.25*t) * math.Sin(2*math.Pi*base*p.ratio*t+p.ratio*0.7)
+		}
+
+		out[i] = s
+	}
+
+	return normalise(fadeOut(out, 600))
 }
 
 // keysSample is a soft felt electric piano, tuned to C-4. Slightly detuned partials give it a slow tremolo.
@@ -1046,29 +1069,6 @@ func brushSample(seed uint64) []float64 {
 	}
 
 	return normalise(fadeOut(out, 150))
-}
-
-// feltLeadSample is the felt keys timbre held as a lead, tuned to C-4. It uses the same partials, with their decays
-// slowed so a note sustains. It has no attack, release or tremolo of its own: the instrument's envelope and fadeout
-// shape each note whatever the pitch. The sample is long enough that the highest notes, which play more than three
-// times faster, still have sound left at a long hold.
-func feltLeadSample(sec float64) []float64 {
-	n := int(sec * rate)
-	out := make([]float64, n)
-
-	for i := range out {
-		t := float64(i) / rate
-
-		var s float64
-
-		for _, p := range feltPartials {
-			s += p.amp * math.Exp(-p.decay*0.25*t) * math.Sin(2*math.Pi*base*p.ratio*t+p.ratio*0.7)
-		}
-
-		out[i] = s
-	}
-
-	return normalise(fadeOut(out, 600))
 }
 
 // rideSample is a gentle metallic ride wash

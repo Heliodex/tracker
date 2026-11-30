@@ -202,7 +202,6 @@ func (w pattern) pads(b int, chord string, vol int) {
 // arrange lays out a four-bar section, with the layers that section asks for
 func (w pattern) arrange(sec section) {
 	chords := sec.chords
-
 	if chords == nil {
 		chords = progression
 	}
@@ -291,7 +290,6 @@ func main() {
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
 	}
-
 	intro := newSection(s, k, section{
 		padVol: 0x22,
 		bassVol: 0x26,
@@ -346,14 +344,7 @@ func main() {
 		release: true,
 	})
 
-	s.Play(
-		intro,
-		groove, groove2,
-		groove, groove2,
-		breakP, bridgeP,
-		groove2, final,
-		outro, tail,
-	)
+	s.Play(intro, groove, groove2, groove, groove2, breakP, bridgeP, groove2, final, outro, tail)
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)

@@ -235,42 +235,6 @@ func songGoDir(in string) (string, bool) {
 	return dir, true
 }
 
-// songOpusName returns the Opus file name for a song, as "name - creator.opus"
-func songOpusName(name, creator string) (string, error) {
-	if name == "" {
-		return "", errors.New("song has no name")
-	}
-
-	if creator == "" || creator == "tracker" {
-		return "", errors.New("song has no creator, set it in song.New")
-	}
-
-	for _, s := range []string{name, creator} {
-		if strings.ContainsAny(s, `/\`) {
-			return "", fmt.Errorf("%q cannot be used in a file name", s)
-		}
-	}
-
-	return fmt.Sprintf("%s - %s.opus", name, creator), nil
-}
-
-// writeOutput writes data to path, or stdout for "-", refusing to overwrite unless force is set
-func writeOutput(path string, force bool, data []byte, stdout io.Writer) error {
-	if path == "-" {
-		_, err := stdout.Write(data)
-
-		return err
-	}
-
-	if !force {
-		if err := refuseExisting(path); err != nil {
-			return err
-		}
-	}
-
-	return os.WriteFile(path, data, 0o644)
-}
-
 func build(args []string, stdout, stderr io.Writer) error {
 	var noOpus bool
 
@@ -291,6 +255,7 @@ func build(args []string, stdout, stderr io.Writer) error {
 
 	in := positional[0]
 	dir, ok := songGoDir(in)
+
 	if !ok {
 		return fmt.Errorf("%s: build needs a folder holding song.go", in)
 	}
@@ -313,109 +278,23 @@ func build(args []string, stdout, stderr io.Writer) error {
 	return renderOpus(filepath.Join(dir, "song.xm"), filepath.Join(dir, "song.opus"), true, stderr)
 }
 
-func export(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
-	var o options
-
-	in, err := parseOne("export", args, stderr, &o)
-	if err != nil {
-		return err
+// songOpusName returns the Opus file name for a song, as "name - creator.opus"
+func songOpusName(name, creator string) (string, error) {
+	if name == "" {
+		return "", errors.New("song has no name")
 	}
 
-	data, err := readInput(in, stdin)
-	if err != nil {
-		return err
+	if creator == "" || creator == "tracker" {
+		return "", errors.New("song has no creator, set it in song.New")
 	}
 
-	f, err := load.Read(bytes.NewBuffer(data))
-	if err != nil {
-		return fmt.Errorf("%s: %w", in, err)
-	}
-
-	if f.Head.NumInstruments > 0 {
-		if o.out == "-" {
-			return errors.New("a module with instruments is exported to a folder, so it cannot go to stdout")
+	for _, s := range []string{name, creator} {
+		if strings.ContainsAny(s, `/\`) {
+			return "", fmt.Errorf("%q cannot be used in a file name", s)
 		}
-
-		if o.dir != "" && o.out != "" {
-			return errors.New("use one of -d or -o for the export folder, not both")
-		}
-
-		dir := o.dir
-		if dir == "" {
-			dir = o.out
-		}
-
-		if dir == "" {
-			if in == "-" {
-				return errors.New("exporting from stdin needs -d or -o")
-			}
-
-			dir = strings.TrimSuffix(in, filepath.Ext(in))
-		}
-
-		return project.Export(f, dir, o.force)
 	}
 
-	if o.dir != "" {
-		return errors.New("-d is only used for a module with instruments, use -o for text")
-	}
-
-	tf, err := loadtext.FromFile(f)
-	if err != nil {
-		return fmt.Errorf("%s: %w", in, err)
-	}
-
-	var text bytes.Buffer
-
-	if err := loadtext.WriteText(&text, tf); err != nil {
-		return err
-	}
-
-	if o.out == "" {
-		o.out = "-"
-	}
-
-	return writeOutput(o.out, o.force, text.Bytes(), stdout)
-}
-
-// render writes a sample recipe as a WAV file. It needs -o, so the WAV is never written beside the recipe,
-// where it would make the sample ambiguous
-func render(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
-	var o options
-
-	in, err := parseOne("render", args, stderr, &o)
-	if err != nil {
-		return err
-	}
-
-	if o.out == "" {
-		return errors.New("render needs -o to choose where to write the WAV")
-	}
-
-	if o.out != "-" && !strings.HasSuffix(o.out, ".wav") {
-		return fmt.Errorf("render writes WAV data, so -o must end in .wav, got %s", o.out)
-	}
-
-	if in != "-" && filepath.Clean(strings.TrimSuffix(o.out, ".wav")+".txt") == filepath.Clean(in) {
-		return fmt.Errorf("writing %s beside %s would make the sample ambiguous", o.out, in)
-	}
-
-	data, err := readInput(in, stdin)
-	if err != nil {
-		return err
-	}
-
-	pcm, sixteen, err := recipe.Render(bytes.NewReader(data))
-	if err != nil {
-		return fmt.Errorf("%s: %w", in, err)
-	}
-
-	file, err := wav.Encode(pcm, sixteen)
-	if err != nil {
-		return err
-	}
-
-	return writeOutput(o.out, o.force, file, stdout)
+	return fmt.Sprintf("%s - %s.opus", name, creator), nil
 }
 
 // renderSongOpus rebuilds a song from its source, so the creator comes from the song's own data, and renders the
@@ -525,6 +404,128 @@ func opus(args []string, stdout, stderr io.Writer) error {
 	}
 
 	return errors.Join(errs...)
+}
+
+// writeOutput writes data to path, or stdout for "-", refusing to overwrite unless force is set
+func writeOutput(path string, force bool, data []byte, stdout io.Writer) error {
+	if path == "-" {
+		_, err := stdout.Write(data)
+
+		return err
+	}
+
+	if !force {
+		if err := refuseExisting(path); err != nil {
+			return err
+		}
+	}
+
+	return os.WriteFile(path, data, 0o644)
+}
+
+func export(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	var o options
+
+	in, err := parseOne("export", args, stderr, &o)
+	if err != nil {
+		return err
+	}
+
+	data, err := readInput(in, stdin)
+	if err != nil {
+		return err
+	}
+
+	f, err := load.Read(bytes.NewBuffer(data))
+	if err != nil {
+		return fmt.Errorf("%s: %w", in, err)
+	}
+
+	if f.Head.NumInstruments > 0 {
+		if o.out == "-" {
+			return errors.New("a module with instruments is exported to a folder, so it cannot go to stdout")
+		}
+
+		if o.dir != "" && o.out != "" {
+			return errors.New("use one of -d or -o for the export folder, not both")
+		}
+
+		dir := o.dir
+		if dir == "" {
+			dir = o.out
+		}
+
+		if dir == "" {
+			if in == "-" {
+				return errors.New("exporting from stdin needs -d or -o")
+			}
+
+			dir = strings.TrimSuffix(in, filepath.Ext(in))
+		}
+
+		return project.Export(f, dir, o.force)
+	}
+
+	if o.dir != "" {
+		return errors.New("-d is only used for a module with instruments, use -o for text")
+	}
+
+	tf, err := loadtext.FromFile(f)
+	if err != nil {
+		return fmt.Errorf("%s: %w", in, err)
+	}
+
+	var text bytes.Buffer
+
+	if err := loadtext.WriteText(&text, tf); err != nil {
+		return err
+	}
+
+	if o.out == "" {
+		o.out = "-"
+	}
+
+	return writeOutput(o.out, o.force, text.Bytes(), stdout)
+}
+
+// render writes a sample recipe as a WAV file. It needs -o, so the WAV is never written beside the recipe,
+// where it would make the sample ambiguous
+func render(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	var o options
+
+	in, err := parseOne("render", args, stderr, &o)
+	if err != nil {
+		return err
+	}
+
+	if o.out == "" {
+		return errors.New("render needs -o to choose where to write the WAV")
+	}
+
+	if o.out != "-" && !strings.HasSuffix(o.out, ".wav") {
+		return fmt.Errorf("render writes WAV data, so -o must end in .wav, got %s", o.out)
+	}
+
+	if in != "-" && filepath.Clean(strings.TrimSuffix(o.out, ".wav")+".txt") == filepath.Clean(in) {
+		return fmt.Errorf("writing %s beside %s would make the sample ambiguous", o.out, in)
+	}
+
+	data, err := readInput(in, stdin)
+	if err != nil {
+		return err
+	}
+
+	pcm, sixteen, err := recipe.Render(bytes.NewReader(data))
+	if err != nil {
+		return fmt.Errorf("%s: %w", in, err)
+	}
+
+	file, err := wav.Encode(pcm, sixteen)
+	if err != nil {
+		return err
+	}
+
+	return writeOutput(o.out, o.force, file, stdout)
 }
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {

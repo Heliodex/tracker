@@ -169,6 +169,15 @@ var (
 	}
 )
 
+// alternatingPan pans even-numbered hits left and odd-numbered hits right
+func alternatingPan(i int) int {
+	if i%2 == 0 {
+		return 0x30
+	}
+
+	return 0xD0
+}
+
 // fifthUp returns the fifth above the root note, such as E-2 to B-2
 func fifthUp(root string) string {
 	const tones string = "C-C#D-D#E-F-F#G-G#A-A#B-"
@@ -194,15 +203,6 @@ func octaveUp(note string) string {
 	}
 
 	return note[:2] + string(note[2]+1)
-}
-
-// alternatingPan pans even-numbered hits left and odd-numbered hits right
-func alternatingPan(i int) int {
-	if i%2 == 0 {
-		return 0x30
-	}
-
-	return 0xD0
 }
 
 // bass plays the bassline for a bar: the pattern of eighths named by the notes
@@ -300,16 +300,6 @@ func (w pattern) arp(b int, cb chordBar, step, vol int) {
 	}
 }
 
-// halfTime thins the groove to the arp, the mellow lead and a half-time bass, over the verse chords
-func (w pattern) halfTime(lead [][]hit) {
-	for b, cb := range verseChords {
-		w.arp(b, cb, 2, 0x2C)
-		w.play(chLead, b, lead[b], w.k.mellow, 0x34)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, w.k.bass, song.VolOpts(0x3C)...)
-		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), w.k.bass, song.VolOpts(0x38)...)
-	}
-}
-
 // bridge drops to a half-time feel with a soft lead line
 func bridge(s *song.Song, k *kit, lead [][]hit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
@@ -396,12 +386,74 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 	return w.p
 }
 
+// halfTime thins the groove to the arp, the mellow lead and a half-time bass, over the verse chords
+func (w pattern) halfTime(lead [][]hit) {
+	for b, cb := range verseChords {
+		w.arp(b, cb, 2, 0x2C)
+		w.play(chLead, b, lead[b], w.k.mellow, 0x34)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, w.k.bass, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), w.k.bass, song.VolOpts(0x38)...)
+	}
+}
+
+// breakdown strips the groove back to the arp, the mellow lead and a half-time bass
+func breakdown(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	w.crash(0, 0x2C)
+	w.halfTime(verse1Lead)
+
+	return w.p
+}
+
+// breakdownOpen follows the big chorus: it cuts the harmony that rings on from the chorus, then thins to the arp and a half-time bass
+func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	// a loud crash, snare and kick mark the drop out of the final chorus
+	w.crash(0, 0x40)
+	w.p.Hit(song.At(0, 0), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
+	w.p.Hit(song.At(0, 0), chKick, "C-3", w.k.kick, song.VolOpts(0x50)...)
+
+	// the chorus harmony is not played here, so a note off on its first row cuts the ringing chord
+	w.p.Hit(0, chHarm, "###", nil)
+	w.halfTime(verse1Lead)
+
+	return w.p
+}
+
 // verseBass is the bouncy verse pattern: root root octave root root fifth octave root
 func verseBass(cb chordBar) []string {
 	oct := octaveUp(cb.bass)
 	fifth := fifthUp(cb.bass)
 
 	return []string{cb.bass, cb.bass, oct, cb.bass, cb.bass, fifth, oct, cb.bass}
+}
+
+// breakdownClose leads back into verse 1: the arp swells, the bass returns, hats come back and a snare pickup rolls into the verse
+func breakdownClose(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	for b, cb := range verseChords {
+		w.arp(b, cb, 2, 0x28+b*8)
+		w.play(chLead, b, breakLead[b], k.mellow, 0x30+b*4)
+
+		if b < 2 {
+			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x38)...)
+		} else {
+			w.bass(b, cb, verseBass(cb), 0x44)
+			w.hats(b, 2, 0x20, 0x28)
+		}
+	}
+
+	w.p.Hit(song.At(3, 0), chKick, "C-3", k.kick)
+	w.p.Hit(song.At(3, 8), chKick, "C-3", k.kick)
+
+	for i, r := range []int{8, 10, 12, 13, 14, 15} {
+		w.p.Hit(song.At(3, r), chSnare, "C-4", k.snare, song.VolOpts(0x24+i*4)...)
+	}
+
+	return w.p
 }
 
 // build ramps up: full drums, then a rising scale over a snare roll with the bass dropped out
@@ -558,58 +610,6 @@ func verse2(s *song.Song, k *kit) *song.Pattern {
 	return w.p
 }
 
-// breakdown strips the groove back to the arp, the mellow lead and a half-time bass
-func breakdown(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
-
-	w.crash(0, 0x2C)
-	w.halfTime(verse1Lead)
-
-	return w.p
-}
-
-// breakdownOpen follows the big chorus: it cuts the harmony that rings on from the chorus, then thins to the arp and a half-time bass
-func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
-
-	// a loud crash, snare and kick mark the drop out of the final chorus
-	w.crash(0, 0x40)
-	w.p.Hit(song.At(0, 0), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
-	w.p.Hit(song.At(0, 0), chKick, "C-3", w.k.kick, song.VolOpts(0x50)...)
-
-	// the chorus harmony is not played here, so a note off on its first row cuts the ringing chord
-	w.p.Hit(0, chHarm, "###", nil)
-	w.halfTime(verse1Lead)
-
-	return w.p
-}
-
-// breakdownClose leads back into verse 1: the arp swells, the bass returns, hats come back and a snare pickup rolls into the verse
-func breakdownClose(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
-
-	for b, cb := range verseChords {
-		w.arp(b, cb, 2, 0x28+b*8)
-		w.play(chLead, b, breakLead[b], k.mellow, 0x30+b*4)
-
-		if b < 2 {
-			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x38)...)
-		} else {
-			w.bass(b, cb, verseBass(cb), 0x44)
-			w.hats(b, 2, 0x20, 0x28)
-		}
-	}
-
-	w.p.Hit(song.At(3, 0), chKick, "C-3", k.kick)
-	w.p.Hit(song.At(3, 8), chKick, "C-3", k.kick)
-
-	for i, r := range []int{8, 10, 12, 13, 14, 15} {
-		w.p.Hit(song.At(3, r), chSnare, "C-4", k.snare, song.VolOpts(0x24+i*4)...)
-	}
-
-	return w.p
-}
-
 func main() {
 	s := song.New("pixel rush", "MiMo V2.6 Flash", 9)
 
@@ -715,18 +715,7 @@ func main() {
 	outroP := outro(s, k)
 
 	// verses lead into chorus pairs, and the bridge, build and breakdown sit only between those pairs
-	s.Play(
-		introP, intro2P,
-		verse1P, verse2P, chorus1P, chorus2P,
-		verse1P, verse2P, chorus1P, chorus2P,
-		bridgeP, bridge2P,
-		breakP, buildP,
-		finalP, final2P,
-		breakOpenP, breakCloseP,
-		verse1P, verse2P, chorus1P, chorus2P,
-		verse1P, verse2P, finalP, final2P,
-		outroP,
-	)
+	s.Play(introP, intro2P, verse1P, verse2P, chorus1P, chorus2P, verse1P, verse2P, chorus1P, chorus2P, bridgeP, bridge2P, breakP, buildP, finalP, final2P, breakOpenP, breakCloseP, verse1P, verse2P, chorus1P, chorus2P, verse1P, verse2P, finalP, final2P, outroP)
 
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
