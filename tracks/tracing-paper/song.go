@@ -43,8 +43,8 @@ var (
 	// triangle bass with a second harmonic
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.7).Sine(recipe.Note(256, "C-5"), 0.25)
 
-	// warm square for the low background synth
-	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.3).Duty(0.4).Sine(recipe.Note(256, "C-5"), 0.15)
+	// loud, bright square and saw for the low background synth, with an octave sine underneath
+	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.5).Saw(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-5"), 0.2)
 
 	// short noise burst for the closed hat
 	hatRecipe = recipe.New(recipe.Frames(0.08)).NoiseLevel(0.35)
@@ -905,8 +905,9 @@ func main() {
 		Name: "synth",
 		Builder: synthRecipe,
 		Loop: true,
-		Pan: 140,
-		Envelope: song.Points(0, 0, 16, 40, 40, 44),
+		Pan: 128,
+		// each chord, two bars long, swells in, holds, then fades out before the next one
+		Envelope: song.Points(0, 0, 24, 64, 120, 60, 180, 0),
 	})
 
 	melody := s.Instrument(song.Instrument{
