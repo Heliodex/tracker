@@ -278,6 +278,21 @@ func clearRows(rows []string, start, end int) {
 	}
 }
 
+// percussionLoop sets the drums of patterns 6 and 7 to a kick, hat, clap and hat loop, one of them on each beat of every bar
+func percussionLoop(kick, hat, clap, snare []string) {
+	const start, end = 6 * 8 * song.RowsPerBar, 8 * 8 * song.RowsPerBar
+	for _, notes := range [][]string{kick, hat, clap, snare} {
+		clearRows(notes, start, end)
+	}
+
+	for row := start; row < end; row += song.RowsPerBar {
+		kick[row] = "C-4"
+		hat[row+4] = "C-6"
+		clap[row+8] = "C-4"
+		hat[row+12] = "C-6"
+	}
+}
+
 // clapRows is the clap: on every other beat of the four-on-the-floor in pattern 6, on top of the kick
 func clapRows() []string {
 	rows := emptyRows()
@@ -583,17 +598,18 @@ func main() {
 	})
 	bassNotes := bassRows()
 	melodyNotes := melodyRows()
+	kickNotes, hatNotes, snareNotes, clapNotes := kickRows(), hatRows(), snareRows(), clapRows()
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
 		{pad, 2, padRows(bassNotes), false, false, false},
 		{synth, 3, synthRows(bassNotes), false, false, false},
 		{melody, 4, melodyNotes, false, false, true},
-		{kick, 5, kickRows(), true, true, false},
-		{hat, 6, hatRows(), true, true, false},
-		{snare, 7, snareRows(), true, true, false},
+		{kick, 5, kickNotes, true, true, false},
+		{hat, 6, hatNotes, true, true, false},
+		{snare, 7, snareNotes, true, true, false},
 		{guitar, 8, guitarRows(melodyNotes), false, true, false},
-		{clap, 9, clapRows(), true, true, false},
+		{clap, 9, clapNotes, true, true, false},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
 
@@ -609,6 +625,9 @@ func main() {
 		copy(c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar], pattern5)
 		copy(c.rows[8*barsPerPattern*song.RowsPerBar:], pattern5)
 	}
+
+	// patterns 6 and 7 repeat a kick, hat, clap and hat loop, one each beat, in every bar
+	percussionLoop(kickNotes, hatNotes, clapNotes, snareNotes)
 
 	// the melody only sounds in pattern 4 and on the first note of pattern 5, so the rest of its rows are cleared
 	clearRows(melodyNotes, 5*barsPerPattern*song.RowsPerBar+4, len(melodyNotes))
