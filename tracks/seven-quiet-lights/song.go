@@ -1,4 +1,4 @@
-// Command draft-track writes an off-kilter, late-night 7/8 instrumental as an XM module.
+// Command seven-quiet-lights writes a late-night 7/8 instrumental with an uneven, gently pulsing groove.
 package main
 
 import (
@@ -102,6 +102,7 @@ func chordAt(bar, offset int) chord {
 	return progression[(bar+offset)%len(progression)]
 }
 
+// lifted raises programmed hits while keeping the volume column at full scale.
 func lifted(volume int) int {
 	return min(volume+0x0C, 0x50)
 }
@@ -155,7 +156,7 @@ func pulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 
 	for i, row := range []int{2, 4, 8, 12} {
 		volume := 0x14 + energy*2
-		if row == 6 || row == 12 {
+		if row == 4 || row == 12 {
 			volume += 4
 		}
 		p.Hit(at(bar, row), chHat, "C-5", k.hat, song.VolOpts(lifted(volume), song.Pan(0x60+i%2*0x40))...)
@@ -232,7 +233,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("draft track", "OpenCode", channels)
+	s := song.New("seven quiet lights", "OpenCode", channels)
 	s.Timing(speed, tempo)
 
 	k := &kit{
