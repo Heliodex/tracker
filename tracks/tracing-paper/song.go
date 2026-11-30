@@ -43,8 +43,8 @@ var (
 	// triangle bass with a second harmonic
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.7).Sine(recipe.Note(256, "C-5"), 0.25)
 
-	// loud, bright square and saw for the low background synth, with an octave sine underneath
-	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.5).Saw(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-5"), 0.2)
+	// loud, bright square and saw for the low background synth, with an octave sine underneath. It sits near full scale
+	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.6).Duty(0.5).Saw(recipe.Note(256, "C-4"), 0.3).Sine(recipe.Note(256, "C-5"), 0.1)
 
 	// short noise burst for the closed hat
 	hatRecipe = recipe.New(recipe.Frames(0.08)).NoiseLevel(0.35)
@@ -629,7 +629,7 @@ const hatSheet = `
 	. . . . . . . . . . . . . . . .
 `
 
-// synthSheet is the low background synth, one octave above the sub, one bar per line, from bar 17
+// synthSheet is the low background synth, on the same notes as the sub, one bar per line, from bar 17
 const synthSheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -647,98 +647,98 @@ const synthSheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 F4 A#3 A#3
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	F#3 G#3 G#3 G#3 G#3 G#3 F#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 C#4 F#3 F#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	F#3 G#3 G#3 G#3 G#3 G#3 F#3 G#3 G#3 G#3 F#3 G#3 G#3 D#4 G#3 G#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 . . A#3 A#3 .
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 D#4 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 G#3 G#3 G#3 G#3 G#3 F#3 G#3 G#3 G#3 G#3 G#3 G#3 F#3 G#3 G#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 C#4 C#4 F#3 F#3 F#3 F#3 F#3
-	F#4 C#4 C#4 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 D#4 G#3 G#3 G#3 D#4 G#3 G#3 D#4 D#4
-	E4 G#3 D#4 G#3 G#3 G#3 F#3 G#3 G#3 G#3 G#3 G#3 G#3 F#3 G#3 G#3
-	. . A#3 A#3 A#3 . A#3 A#3 A#3 . . . . . . A#3
-	A#3 A#3 A#3 . A#3 . . . A#3 . . A#3 A#3 A#3 A#3 .
-	. G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 D#4 G#3 D#4 D#4
-	E4 G#3 D#4 G#3 C#4 D#4 G#3 G#3 G#3 G#3 G#3 G#3 G#3 F#3 G#3 G#3
-	F#3 F#3 F#3 F#3 . . . . . . . . . . . .
-	. . F#3 . F#3 F#3 . . . . F#3 F#3 . . F#3 F#3
-	. G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 D#4 D#4 G#3 D#4 D#4
-	G#3 G#3 D#4 G#3 C#4 D#4 G#3 G#3 C#4 G#3 G#3 G#3 G#3 F#3 G#3 G#3
-	A#3 . . . F#3 . . . F#3 . . . F#3 . . .
-	F#3 . . . F#3 . . . F#3 . . . A#3 . . .
-	A#3 . . . F#3 . . . F#3 . . . A#3 . . .
-	F#3 . . . F#3 . . . F#3 . . . A#3 . . .
-	F#3 . . . F#3 . . . F#3 . . . . . . .
-	F#3 . . . F#3 . . . F#3 . . . F#3 . F#3 .
-	F#3 F#3 . . F#3 F#3 F#3 . A#3 F#3 F#3 . F#3 F#3 . .
-	F#3 A#3 . . A#3 A#3 . . A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 . . . . . . . . . . . . . . .
+	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
+	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 F3 A#2 A#2
+	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
+	F#2 G#2 G#2 G#2 G#2 G#2 F#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 C#3 F#2 F#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	F#2 G#2 G#2 G#2 G#2 G#2 F#2 G#2 G#2 G#2 F#2 G#2 G#2 D#3 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 . . A#2 A#2 .
+	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 D#3 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 F#2 G#2 G#2 G#2 G#2 G#2 G#2 F#2 G#2 G#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 C#3 C#3 F#2 F#2 F#2 F#2 F#2
+	F#3 C#3 C#3 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 D#3 G#2 G#2 G#2 D#3 G#2 G#2 D#3 D#3
+	E3 G#2 D#3 G#2 G#2 G#2 F#2 G#2 G#2 G#2 G#2 G#2 G#2 F#2 G#2 G#2
+	. . A#2 A#2 A#2 . A#2 A#2 A#2 . . . . . . A#2
+	A#2 A#2 A#2 . A#2 . . . A#2 . . A#2 A#2 A#2 A#2 .
+	. G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 D#3 G#2 D#3 D#3
+	E3 G#2 D#3 G#2 C#3 D#3 G#2 G#2 G#2 G#2 G#2 G#2 G#2 F#2 G#2 G#2
+	F#2 F#2 F#2 F#2 . . . . . . . . . . . .
+	. . F#2 . F#2 F#2 . . . . F#2 F#2 . . F#2 F#2
+	. G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 D#3 D#3 G#2 D#3 D#3
+	G#2 G#2 D#3 G#2 C#3 D#3 G#2 G#2 C#3 G#2 G#2 G#2 G#2 F#2 G#2 G#2
+	A#2 . . . F#2 . . . F#2 . . . F#2 . . .
+	F#2 . . . F#2 . . . F#2 . . . A#2 . . .
+	A#2 . . . F#2 . . . F#2 . . . A#2 . . .
+	F#2 . . . F#2 . . . F#2 . . . A#2 . . .
+	F#2 . . . F#2 . . . F#2 . . . . . . .
+	F#2 . . . F#2 . . . F#2 . . . F#2 . F#2 .
+	F#2 F#2 . . F#2 F#2 F#2 . A#2 F#2 F#2 . F#2 F#2 . .
+	F#2 A#2 . . A#2 A#2 . . A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
+	A#2 . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	. . . . G#3 G#3 G#3 . G#3 D#4 G#3 G#3 G#3 . . G#3
-	G#3 G#4 D#4 D#4 F#3 . . . F#3 . . . F#3 . . .
-	F#3 F#3 . . F#3 . . F#3 G#3 . F#3 F#3 . . . .
-	F#3 . . . F#3 . . . G#3 F#3 . . F#3 F#3 F#3 .
-	G#4 G#3 . . G#3 G#3 . . G#3 . G#3 G#3 G#3 . . G#3
-	G#3 . D#4 D#4 G#3 . . . G#3 G#3 . . F#3 . G#3 G#3
-	. . . . . . A#3 . G#3 . . . . . . .
-	F#3 . A#3 . . . . . G#3 A#3 . . A#3 A#3 A#3 .
-	G#3 . G#3 . F#3 . . . F#3 . G#4 . F#3 G#3 D#4 D#4
-	F#3 . . . A#3 G#3 G#3 G#3 . G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 F#3 F#3 . F#3 . . F4 F#3 . F#3 F#3 F#3 F#3 C#4 F#3
-	G#3 . . . F#3 . . . F#3 . . . F#3 F#3 F#3 F#3
-	G#3 . G#3 . G#3 . . . F#3 . G#3 . F#3 D#4 D#4 D#4
-	F#3 . . . F#3 G#3 G#3 . . G#3 . . G#3 . G#3 .
-	F#3 A#3 A#3 . G#3 A#3 . . A#3 . A#3 . F4 F4 F4 F4
-	. . . . G#3 . . . A#3 A#3 . . A#3 . A#3 .
-	G#3 G#3 . . G#3 G#3 . . F#3 D#4 . . F#3 . . .
-	F#3 . D#4 D#4 . . . . . . . . . G#3 G#3 .
-	F#3 F#3 . . F#3 F#3 F#3 . F#3 F#3 . F#3 . . . .
-	C4 . C#4 C#4 F#3 . F#3 . F#3 . . F#3 G#3 F#3 F#3 F#3
-	G#3 G#3 . . G#3 G#3 . . G#3 D#4 G#4 . F#3 . . .
-	F#3 . . D#4 F#3 . G#3 . F#3 . . . F#3 G#3 G#3 G#3
-	. . A#3 A#3 A#3 A#3 . . . . . . F#3 . A#3 .
-	G#3 . . . . . A#3 . A#3 A#3 A#3 . . . A#3 .
-	G#3 . G#3 . G#3 G#3 . . G#3 . G#3 . G#3 D#4 D#4 .
-	F#3 . . . F#3 . D#4 . F#3 G#3 G#3 . F#3 G#3 G#3 G#3
-	F#3 . F#3 . F#3 . . F#3 F#3 . F#3 F#3 F4 F#3 C#4 F#3
-	F#3 F#3 C#4 C#4 F#3 . . . F#3 F#3 . F#3 . F#3 F#3 .
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 . G#3 G#3 G#3 G#3 G#3 G#3 D#4 .
-	G#3 . . . F#3 . . . F#3 . . . C4 G#3 . .
-	A#3 . A#3 . . . . . . . . . . . . .
-	G#3 . . . . . . . . . . . . . . .
-	. . . G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 G#3 G#3 G#4 F#3 G#3 G#3 G#3 F#3 G#3 G#3 . F#3 G#3 G#3 G#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 G#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 G#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	A#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 D#4 . . G#3 G#3 G#3 G#3 G#3 G#3 G#3 . F#3 . . G#3
-	A#3 . A#3 A#3 . . . . . . . . . . . .
-	. . . . . . . . A#3 . . . . . . .
-	. . . . F#3 G#3 G#3 G#3 F#3 G#3 G#3 . F#3 G#3 G#3 G#3
-	F#3 G#3 G#3 G#3 A#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	G#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 F#3 G#3 G#3 D#4 F#3 G#3 G#3 D#4
-	F#3 G#3 . . C#4 D#4 G#3 . C#4 G#3 G#3 G#3 C4 G#3 G#3 G#3
-	F#3 . A#3 A#3 . . . . . . . . . . . .
+	. . . . G#2 G#2 G#2 . G#2 D#3 G#2 G#2 G#2 . . G#2
+	G#2 G#3 D#3 D#3 F#2 . . . F#2 . . . F#2 . . .
+	F#2 F#2 . . F#2 . . F#2 G#2 . F#2 F#2 . . . .
+	F#2 . . . F#2 . . . G#2 F#2 . . F#2 F#2 F#2 .
+	G#3 G#2 . . G#2 G#2 . . G#2 . G#2 G#2 G#2 . . G#2
+	G#2 . D#3 D#3 G#2 . . . G#2 G#2 . . F#2 . G#2 G#2
+	. . . . . . A#2 . G#2 . . . . . . .
+	F#2 . A#2 . . . . . G#2 A#2 . . A#2 A#2 A#2 .
+	G#2 . G#2 . F#2 . . . F#2 . G#3 . F#2 G#2 D#3 D#3
+	F#2 . . . A#2 G#2 G#2 G#2 . G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 F#2 F#2 . F#2 . . F3 F#2 . F#2 F#2 F#2 F#2 C#3 F#2
+	G#2 . . . F#2 . . . F#2 . . . F#2 F#2 F#2 F#2
+	G#2 . G#2 . G#2 . . . F#2 . G#2 . F#2 D#3 D#3 D#3
+	F#2 . . . F#2 G#2 G#2 . . G#2 . . G#2 . G#2 .
+	F#2 A#2 A#2 . G#2 A#2 . . A#2 . A#2 . F3 F3 F3 F3
+	. . . . G#2 . . . A#2 A#2 . . A#2 . A#2 .
+	G#2 G#2 . . G#2 G#2 . . F#2 D#3 . . F#2 . . .
+	F#2 . D#3 D#3 . . . . . . . . . G#2 G#2 .
+	F#2 F#2 . . F#2 F#2 F#2 . F#2 F#2 . F#2 . . . .
+	C3 . C#3 C#3 F#2 . F#2 . F#2 . . F#2 G#2 F#2 F#2 F#2
+	G#2 G#2 . . G#2 G#2 . . G#2 D#3 G#3 . F#2 . . .
+	F#2 . . D#3 F#2 . G#2 . F#2 . . . F#2 G#2 G#2 G#2
+	. . A#2 A#2 A#2 A#2 . . . . . . F#2 . A#2 .
+	G#2 . . . . . A#2 . A#2 A#2 A#2 . . . A#2 .
+	G#2 . G#2 . G#2 G#2 . . G#2 . G#2 . G#2 D#3 D#3 .
+	F#2 . . . F#2 . D#3 . F#2 G#2 G#2 . F#2 G#2 G#2 G#2
+	F#2 . F#2 . F#2 . . F#2 F#2 . F#2 F#2 F3 F#2 C#3 F#2
+	F#2 F#2 C#3 C#3 F#2 . . . F#2 F#2 . F#2 . F#2 F#2 .
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 . G#2 G#2 G#2 G#2 G#2 G#2 D#3 .
+	G#2 . . . F#2 . . . F#2 . . . C3 G#2 . .
+	A#2 . A#2 . . . . . . . . . . . . .
+	G#2 . . . . . . . . . . . . . . .
+	. . . G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#3 F#2 G#2 G#2 G#2 F#2 G#2 G#2 . F#2 G#2 G#2 G#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 G#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 G#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	A#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 D#3 . . G#2 G#2 G#2 G#2 G#2 G#2 G#2 . F#2 . . G#2
+	A#2 . A#2 A#2 . . . . . . . . . . . .
+	. . . . . . . . A#2 . . . . . . .
+	. . . . F#2 G#2 G#2 G#2 F#2 G#2 G#2 . F#2 G#2 G#2 G#2
+	F#2 G#2 G#2 G#2 A#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	G#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 F#2 G#2 G#2 D#3 F#2 G#2 G#2 D#3
+	F#2 G#2 . . C#3 D#3 G#2 . C#3 G#2 G#2 G#2 C3 G#2 G#2 G#2
+	F#2 . A#2 A#2 . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	. . . . . A#3 . A#3 . A#3 . A#3 A#3 . F4 .
-	A#3 . A#3 . A#3 . A#3 . A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
+	. . . . . A#2 . A#2 . A#2 . A#2 A#2 . F3 .
+	A#2 . A#2 . A#2 . A#2 . A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 `
@@ -898,6 +898,8 @@ func main() {
 		Name: "sub",
 		Builder: bassRecipe,
 		Loop: true,
+		// quieter than full, so the synth can sit on top
+		Volume: 40,
 		Pan: 128,
 	})
 
@@ -936,6 +938,8 @@ func main() {
 		Name: "pad",
 		Builder: padRecipe,
 		Loop: true,
+		// quieter than full, so the synth can sit on top
+		Volume: 24,
 		Pan: 80,
 		Envelope: song.Points(0, 0, 8, 44, 30, 52),
 	})
