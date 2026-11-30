@@ -988,7 +988,7 @@ const melodySheet = `
 	. . . . . . . . . . . . . . . .
 `
 
-// guitarSheet is the plucked guitar, one bar per line. It enters on the last two notes of pattern 5 and plays the chord root an octave up until the end of pattern 6
+// guitarSheet is the plucked guitar, one bar per line. It doubles the secondary melody at the same pitch, from the last two notes of pattern 5 to the end of pattern 6
 const guitarSheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -1037,15 +1037,15 @@ const guitarSheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	. . . . . . . . G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
+	. . . . . . . . C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
