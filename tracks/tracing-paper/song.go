@@ -440,9 +440,12 @@ func main() {
 		{pad, 2, padSheet},
 	}
 
-	pats := make([]*song.Pattern, bars)
-	for b := range pats {
-		pats[b] = s.Pattern(song.RowsPerBar)
+	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
+	const barsPerPattern = 8
+
+	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
+	for p := range pats {
+		pats[p] = s.Pattern(min(barsPerPattern, bars-p*barsPerPattern) * song.RowsPerBar)
 	}
 
 	s.Play(pats...)
@@ -461,10 +464,11 @@ func main() {
 			}
 
 			bar, row := i/song.RowsPerBar, i%song.RowsPerBar
+			p, prow := pats[bar/barsPerPattern], (bar%barsPerPattern)*song.RowsPerBar+row
 			if tok == "." {
-				pats[bar].Hit(row, c.index, "###", c.ins)
+				p.Hit(prow, c.index, "###", c.ins)
 			} else {
-				pats[bar].Hit(row, c.index, tok, c.ins, volume(bar)...)
+				p.Hit(prow, c.index, tok, c.ins, volume(bar)...)
 			}
 
 			prev = tok
