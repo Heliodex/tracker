@@ -43,8 +43,11 @@ type (
 		Name string
 		// Recipe is the sample, as recipe text (see package recipe)
 		Recipe string
+		// Builder is the same sample written in code, as a recipe.New(...) chain without String.
+		// Set either Recipe or Builder, not both
+		Builder *recipe.Builder
 		// WAV is the sample as a WAV file, mono 8-bit or 16-bit PCM, for a sample that a recipe cannot describe.
-		// Set either Recipe or WAV, not both. A WAV is not checked for loop cycles, as a recipe is
+		// Set only one of Recipe, Builder or WAV. A WAV is not checked for loop cycles, as a recipe is
 		WAV []byte
 		// Loop repeats the whole sample. Without it, the sample plays once
 		Loop bool
@@ -170,8 +173,16 @@ func (s *Song) Instrument(ins Instrument) *Instrument {
 	}
 
 	switch {
+	case in.Builder == nil:
+	case in.Recipe != "" || in.WAV != nil:
+		s.fail("instrument %q: set one of Recipe, Builder or WAV", in.Name)
+	default:
+		in.Recipe = in.Builder.String()
+	}
+
+	switch {
 	case in.Recipe != "" && in.WAV != nil:
-		s.fail("instrument %q: set Recipe or WAV, not both", in.Name)
+		s.fail("instrument %q: set one of Recipe, Builder or WAV", in.Name)
 	case in.WAV != nil:
 		pcm, sixteen, err := wav.Decode(in.WAV)
 		if err != nil {
