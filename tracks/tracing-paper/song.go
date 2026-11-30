@@ -70,6 +70,9 @@ var (
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
 
+	// a saw and square with a sine octave, for the synth lead in the chorus
+	chorusRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Square(recipe.Note(256, "C-4"), 0.3).Duty(0.5).Sine(recipe.Note(256, "C-5"), 0.15)
+
 	// a sharp square with a saw under it, for the secondary melody
 	melodyRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.25).Saw(recipe.Note(256, "C-4"), 0.25)
 
@@ -153,6 +156,26 @@ var (
 	F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 A#2 .
 `
 
+	// chorusLead is the synth lead in the chorus, bars 57 to 72, one bar per line. It is a rough transcription, still to be corrected
+	chorusLead = `
+	A#3 C#4 A#3 A#3 D#4 D#4 F4 F4 F4 F4 F4 G#4 F4 F4 F4 F4
+	F4 F4 C#4 C#4 F4 A#3 A#3 A#3 F4 D#4 A#3 A#3 A#3 A#3 A#3 A#3
+	A#3 A#3 C#4 F4 D#4 D#4 F4 C4 D#4 D#4 G#3 G#3 G#3 C4 G#3 A#3
+	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 A#3 F4 C4 G#3 G#3
+	A#3 A#3 A#3 A#3 D#4 A#3 A#3 A#3 D#4 C#4 G#3 G#3 A#3 A#3 A#3 A#3
+	A#3 A3 A#3 A#3 D#4 C#4 A#3 A#3 D#4 D#4 A#3 G#3 A#3 A#3 A#3 A#3
+	G#3 A#3 G#3 G#3 D#4 D#4 G#3 G#3 G#3 G#3 G#3 G#3 G#3 C4 G#3 G#3
+	G#3 G#3 D#4 D#4 G#3 G#3 G#3 G#3 G#3 G#3 G#3 A#3 F4 C4 G#3 G#3
+	G#3 C#4 A#3 A#3 A#3 A#3 A#3 C#4 D#4 A#3 A#3 C#4 F4 C#4 F4 D#4
+	D#4 D#4 C#4 A#3 A#3 A#3 D#4 C#4 D#4 D#4 A#3 A#3 A#3 A#3 A#3 A#3
+	A#3 C4 C#4 D#4 D#4 C4 G#3 C4 D#4 C#4 C#4 D#4 F4 F4 D#4 D#4
+	D#4 D#4 G#4 G#4 F4 F4 C#4 C#4 G#3 C#4 D#4 D#4 F4 F4 C#4 C#4
+	A#3 A#3 C#4 F#4 D#4 A#4 A#4 A#4 D#4 C#4 G#4 G#4 F4 F4 F4 F4
+	C4 A3 A#3 A#3 D#4 C#4 C#4 C#4 D#4 A#3 A#3 A#3 A#3 A#3 A#3 A#3
+	A#3 C4 C#4 D#4 D#4 C4 C#4 C#4 D#4 G#4 G#4 D#4 F4 F4 D#4 D#4
+	D#4 C4 G#4 G#4 F4 F4 C#4 G#3 G#3 G#3 G#3 G#3 G#3 C4 F4 C4
+`
+
 	// melodyTail is the five notes of each bar from bar 57 to bar 64, one bar per line
 	melodyTail = `
 	A#3 D4 F4 G4 A#4
@@ -174,6 +197,13 @@ func emptyRows() []string {
 		rows[i] = "."
 	}
 
+	return rows
+}
+
+// chorusRows is the synth lead in the chorus: it plays from bar 57 to the end of pattern 8, and the pluck stays underneath it
+func chorusRows() []string {
+	rows := emptyRows()
+	copy(rows[56*song.RowsPerBar:], strings.Fields(chorusLead))
 	return rows
 }
 
@@ -597,7 +627,7 @@ func main() {
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
 	const barsPerPattern = 8
 
-	s := song.New("tracing paper", "Claude Haiku 5.5", 10)
+	s := song.New("tracing paper", "Claude Haiku 5.5", 11)
 
 	s.Timing(6, 120)
 
@@ -640,6 +670,16 @@ func main() {
 		Loop: true,
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
+	// a saw and square with a sine octave, for the synth lead in the chorus
+	chorusLead := s.Instrument(song.Instrument{
+		Name: "synth lead",
+		Volume: 24,
+		Builder: chorusRecipe,
+		Loop: true,
+		Pan: 80,
+		Envelope: song.Points(0, 64, 6, 56, 40, 40, 80, 0),
+	})
+
 	clap := s.Instrument(song.Instrument{
 		Name: "clap",
 		WAV: toWAV(clapSample()),
@@ -687,6 +727,7 @@ func main() {
 		{snare, 7, snareRows(), true, true, false},
 		{guitar, 8, guitarRows(melodyNotes), false, true, false},
 		{clap, 9, clapRows(), true, true, false},
+		{chorusLead, 10, chorusRows(), false, false, false},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
 
