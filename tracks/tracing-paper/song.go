@@ -874,7 +874,7 @@ const snareSheet = `
 	. . . . . . . . . . . . . . . .
 `
 
-// melodySheet is the secondary melody, one bar per line, from bar 33 to bar 64: five notes in each bar, on rows 0, 4, 6, 8 and 12, held for two rows
+// melodySheet is the secondary melody, one bar per line, from bar 33 to bar 64: five notes in each bar, on rows 0, 4, 6, 8 and 12, each held until the next starts
 const melodySheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -908,38 +908,38 @@ const melodySheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C#4 C#4 A#3 A#3 C#4 C#4 . . C-4 C-4 . .
-	A#3 A#3 . . C4 C4 F4 F4 A#3 A#3 . . C4 C4 . .
-	A#3 A#3 . . C4 C4 D#4 D#4 A#3 A#3 . . C4 C4 . .
-	A#3 A#3 . . C4 C4 D#4 D#4 A#3 A#3 . . C4 C4 . .
-	A#3 A#3 . . C4 C4 D#4 D#4 A#3 A#3 . . C4 C4 . .
-	A#3 A#3 . . C4 C4 C#4 C#4 A#3 A#3 . . F4 F4 . .
-	A#3 A#3 . . C4 C4 F4 F4 A#3 A#3 . . C4 C4 . .
-	B3 B3 . . A#3 A#3 C4 C4 A#3 A#3 . . B3 B3 . .
-	F4 F4 . . C#4 C#4 D#4 D#4 A#3 A#3 . . C4 C4 . .
-	A#3 A#3 . . D4 D4 F4 F4 G4 G4 . . A#4 A#4 . .
-	D#4 D#4 . . F4 F4 D#4 D#4 F4 F4 . . D#4 D#4 . .
-	C#4 C#4 . . D#4 D#4 F4 F4 C#4 C#4 . . F4 F4 . .
-	C#4 C#4 . . F4 F4 G4 G4 C4 C4 . . F4 F4 . .
-	F#4 F#4 . . D#4 D#4 F4 F4 D#4 D#4 . . C#4 C#4 . .
-	C4 C4 . . D#4 D#4 C4 C4 C#4 C#4 . . D#4 D#4 . .
-	B3 B3 . . C#4 C#4 D#4 D#4 F4 F4 . . G4 G4 . .
-	C#4 C#4 . . F4 F4 G#4 G#4 C#4 C#4 . . F4 F4 . .
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C4 C4 F4 F4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
+	A#3 A#3 A#3 A#3 C4 C4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
+	A#3 A#3 A#3 A#3 C4 C4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
+	A#3 A#3 A#3 A#3 C4 C4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
+	A#3 A#3 A#3 A#3 C4 C4 C#4 C#4 A#3 A#3 A#3 A#3 F4 F4 F4 F4
+	A#3 A#3 A#3 A#3 C4 C4 F4 F4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
+	B3 B3 B3 B3 A#3 A#3 C4 C4 A#3 A#3 A#3 A#3 B3 B3 B3 B3
+	F4 F4 F4 F4 C#4 C#4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
+	A#3 A#3 A#3 A#3 D4 D4 F4 F4 G4 G4 G4 G4 A#4 A#4 A#4 A#4
+	D#4 D#4 D#4 D#4 F4 F4 D#4 D#4 F4 F4 F4 F4 D#4 D#4 D#4 D#4
+	C#4 C#4 C#4 C#4 D#4 D#4 F4 F4 C#4 C#4 C#4 C#4 F4 F4 F4 F4
+	C#4 C#4 C#4 C#4 F4 F4 G4 G4 C4 C4 C4 C4 F4 F4 F4 F4
+	F#4 F#4 F#4 F#4 D#4 D#4 F4 F4 D#4 D#4 D#4 D#4 C#4 C#4 C#4 C#4
+	C4 C4 C4 C4 D#4 D#4 C4 C4 C#4 C#4 C#4 C#4 D#4 D#4 D#4 D#4
+	B3 B3 B3 B3 C#4 C#4 D#4 D#4 F4 F4 F4 F4 G4 G4 G4 G4
+	C#4 C#4 C#4 C#4 F4 F4 G#4 G#4 C#4 C#4 C#4 C#4 F4 F4 F4 F4
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
