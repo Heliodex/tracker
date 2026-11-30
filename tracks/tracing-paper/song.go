@@ -50,7 +50,7 @@ var (
 	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
 
 	// a sine that sweeps from 160 Hz down to 45 Hz, for the kick, with a little noise for its click
-	kickRecipe = recipe.New(recipe.Frames(0.5)).Sine(160, 0.85).Sweep(45, 0.035).NoiseLevel(0.15)
+	kickRecipe = recipe.New(recipe.Frames(0.5)).Square(160, 0.5).Duty(0.5).Sweep(45, 0.035).Sine(160, 0.4).Sweep(45, 0.035).NoiseLevel(0.1)
 
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
@@ -1050,7 +1050,7 @@ func main() {
 		// the main percussion, at full volume
 		Pan: 128,
 		// a fast decay on the body, which ends after about half a second
-		Envelope: song.Points(0, 64, 7, 24, 20, 0),
+		Envelope: song.Points(0, 64, 4, 60, 16, 0),
 	})
 
 	hat := s.Instrument(song.Instrument{
