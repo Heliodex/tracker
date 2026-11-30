@@ -71,43 +71,43 @@ const (
 
 var (
 	// bright sixteenth-note pluck, tuned to C-4
-	arpRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.3).Duty(0.25).Sine(1046.875, 0.06).String()
+	arpRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.3).Duty(0.25).Sine(1046.875, 0.06)
 
 	// long bright crash
-	crashRecipe = recipe.New(8000).Noise(1000, 1).Noise(3000, 0.5).String()
+	crashRecipe = recipe.New(8000).Noise(1000, 1).Noise(3000, 0.5)
 
 	// soft harmony pad, tuned to C-4
-	harmRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-3"), 0.1).String()
+	harmRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-3"), 0.1)
 
 	// short tight hat
-	hatRecipe = recipe.New(400).Noise(3500, 1).String()
+	hatRecipe = recipe.New(400).Noise(3500, 1)
 
 	// punchy low kick, tuned to C-4 so C-2 lands around 55 Hz
-	kickRecipe = recipe.New(1600).Sine(220, 1).Sine(440, 0.25).String()
+	kickRecipe = recipe.New(1600).Sine(220, 1).Sine(440, 0.25)
 
 	// singing saw lead, tuned to C-4
-	leadRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.35).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.25).Sine(recipe.Note(256, "C-5"), 0.08).String()
+	leadRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.35).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.25).Sine(recipe.Note(256, "C-5"), 0.08)
 
 	// open hat for the offbeats
-	openHatRecipe = recipe.New(1600).Noise(3000, 1).String()
+	openHatRecipe = recipe.New(1600).Noise(3000, 1)
 
 	// warm sustained pad, tuned to C-4
-	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.3).Saw(recipe.Note(512, "C-3"), 0.1).String()
+	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.3).Saw(recipe.Note(512, "C-3"), 0.1)
 
 	// detuned reese bass with a sine sub, tuned to C-4
-	reeseRecipe = recipe.New(512).Saw(recipe.Note(512, "C-4"), 0.35).Saw(262.9, 0.35).Phase(0.5).Sine(recipe.Note(512, "C-3"), 0.25).String()
+	reeseRecipe = recipe.New(512).Saw(recipe.Note(512, "C-4"), 0.35).Saw(262.9, 0.35).Phase(0.5).Sine(recipe.Note(512, "C-3"), 0.25)
 
 	// filtered-noise swell for the build
-	riserRecipe = recipe.New(6000).Noise(1500, 1).Sine(recipe.Note(6000, "G-4"), 0.12).String()
+	riserRecipe = recipe.New(6000).Noise(1500, 1).Sine(recipe.Note(6000, "G-4"), 0.12)
 
 	// snappy snare with a little body
-	snareRecipe = recipe.New(2000).Noise(1000, 1).Triangle(185, 0.35).String()
+	snareRecipe = recipe.New(2000).Noise(1000, 1).Triangle(185, 0.35)
 
 	// round sub bass, tuned to C-4
-	subRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.45).Triangle(recipe.Note(256, "C-3"), 0.1).String()
+	subRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.45).Triangle(recipe.Note(256, "C-3"), 0.1)
 
 	// low tom for fills
-	tomRecipe = recipe.New(1200).Sine(110, 1).Sine(165, 0.3).String()
+	tomRecipe = recipe.New(1200).Sine(110, 1).Sine(165, 0.3)
 	progression = []chordBar{
 		{
 			chord: "Dm",
@@ -685,14 +685,14 @@ func main() {
 	k := &kit{
 		lead: s.Instrument(song.Instrument{
 			Name: "lead",
-			Recipe: leadRecipe,
+			Builder: leadRecipe,
 			Loop: true,
 			Volume: 40,
 			Pan: 150,
 		}),
 		harm: s.Instrument(song.Instrument{
 			Name: "harmony",
-			Recipe: harmRecipe,
+			Builder: harmRecipe,
 			Loop: true,
 			Volume: 32,
 			Pan: 106,
@@ -700,14 +700,14 @@ func main() {
 		}),
 		arp: s.Instrument(song.Instrument{
 			Name: "arp",
-			Recipe: arpRecipe,
+			Builder: arpRecipe,
 			Volume: 36,
 			Pan: 170,
 			Envelope: song.Points(0, 64, 7, 0),
 		}),
 		reese: s.Instrument(song.Instrument{
 			Name: "reese",
-			Recipe: reeseRecipe,
+			Builder: reeseRecipe,
 			OffCycle: true,
 			Loop: true,
 			Volume: 44,
@@ -716,14 +716,14 @@ func main() {
 		}),
 		sub: s.Instrument(song.Instrument{
 			Name: "sub",
-			Recipe: subRecipe,
+			Builder: subRecipe,
 			Loop: true,
 			Volume: 40,
 			Pan: 128,
 		}),
 		pad: s.Instrument(song.Instrument{
 			Name: "pad",
-			Recipe: padRecipe,
+			Builder: padRecipe,
 			Loop: true,
 			Volume: 32,
 			Pan: 128,
@@ -732,49 +732,49 @@ func main() {
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
-			Recipe: kickRecipe,
+			Builder: kickRecipe,
 			Volume: 56,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 8, 0),
 		}),
 		snare: s.Instrument(song.Instrument{
 			Name: "snare",
-			Recipe: snareRecipe,
+			Builder: snareRecipe,
 			Volume: 48,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 12, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
-			Recipe: hatRecipe,
+			Builder: hatRecipe,
 			Volume: 34,
 			Pan: 120,
 			Envelope: song.Points(0, 64, 2, 0),
 		}),
 		openHat: s.Instrument(song.Instrument{
 			Name: "open hat",
-			Recipe: openHatRecipe,
+			Builder: openHatRecipe,
 			Volume: 30,
 			Pan: 100,
 			Envelope: song.Points(0, 64, 11, 0),
 		}),
 		crash: s.Instrument(song.Instrument{
 			Name: "crash",
-			Recipe: crashRecipe,
+			Builder: crashRecipe,
 			Volume: 34,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 40, 0),
 		}),
 		tom: s.Instrument(song.Instrument{
 			Name: "tom",
-			Recipe: tomRecipe,
+			Builder: tomRecipe,
 			Volume: 44,
 			Pan: 150,
 			Envelope: song.Points(0, 64, 8, 0),
 		}),
 		riser: s.Instrument(song.Instrument{
 			Name: "riser",
-			Recipe: riserRecipe,
+			Builder: riserRecipe,
 			Loop: true,
 			Volume: 28,
 			Pan: 128,
