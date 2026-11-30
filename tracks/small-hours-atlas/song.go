@@ -194,7 +194,7 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 }
 
 func main() {
-	s := song.New("small hours atlas", "OpenAI", channels)
+	s := song.New("small hours atlas", "GPT-6 Luna", channels)
 	s.Timing(speed, tempo)
 
 	k := &kit{
