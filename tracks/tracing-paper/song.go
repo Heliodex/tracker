@@ -601,6 +601,7 @@ func main() {
 	bassNotes := bassRows()
 	melodyNotes := melodyRows()
 	kickNotes, hatNotes, snareNotes, clapNotes := kickRows(), hatRows(), snareRows(), clapRows()
+	guitarNotes := guitarRows(melodyNotes)
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
@@ -610,7 +611,7 @@ func main() {
 		{kick, 5, kickNotes, true, true, false},
 		{hat, 6, hatNotes, true, true, false},
 		{snare, 7, snareNotes, true, true, false},
-		{guitar, 8, guitarRows(melodyNotes), false, true, false},
+		{guitar, 8, guitarNotes, false, true, false},
 		{clap, 9, clapNotes, true, true, false},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
@@ -630,6 +631,9 @@ func main() {
 
 	// patterns 7 and 8 repeat a kick, hat, clap and hat loop, one drum every half beat, in every bar
 	percussionLoop(kickNotes, hatNotes, clapNotes, snareNotes)
+
+	// the guitar is gone from pattern 7 on
+	clearRows(guitarNotes, 7*barsPerPattern*song.RowsPerBar, len(guitarNotes))
 
 	// the melody only sounds in pattern 4 and on the first note of pattern 5, so the rest of its rows are cleared
 	clearRows(melodyNotes, 5*barsPerPattern*song.RowsPerBar+4, len(melodyNotes))
