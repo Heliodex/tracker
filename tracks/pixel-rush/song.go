@@ -77,7 +77,8 @@ var (
 	mellowRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-5"), 0.05175).String()
 
 	// low sine thump with a little click
-	kickRecipe = recipe.New(2000).Sine(55, 0.345).Sine(110, 0.0805).Noise(4000, 0.023).String()
+	// the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
+	kickRecipe = recipe.New(2000).Sine(240, 0.345).Sine(480, 0.0805).Noise(4000, 0.023).String()
 
 	// noise snare with a little body
 	snareRecipe = recipe.New(3000).Noise(1500, 0.2415).Triangle(185, 0.1035).String()
@@ -285,14 +286,14 @@ func (w pattern) crash(b, vol int) {
 
 // drums plays the kick and snare for a bar: kick on the beats, snare on the backbeat
 func (w pattern) drums(b int, fill bool) {
-	w.p.Hit(song.At(b, 0), chKick, "C-2", w.k.kick)
-	w.p.Hit(song.At(b, 8), chKick, "C-2", w.k.kick)
+	w.p.Hit(song.At(b, 0), chKick, "C-3", w.k.kick)
+	w.p.Hit(song.At(b, 8), chKick, "C-3", w.k.kick)
 	w.p.Hit(song.At(b, 4), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
 	w.p.Hit(song.At(b, 12), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
 
 	if fill {
 		// a 16th pickup into the next bar
-		w.p.Hit(song.At(b, 14), chKick, "C-2", w.k.kick, song.VolOpts(0x38)...)
+		w.p.Hit(song.At(b, 14), chKick, "C-3", w.k.kick, song.VolOpts(0x48)...)
 	}
 }
 
@@ -384,12 +385,12 @@ func bridge(s *song.Song, k *kit, lead [][]hit) *song.Pattern {
 
 	for b, cb := range bridgeChords {
 		w.arp(b, cb, 2, 0x2C)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x34)...)
-		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x34)...)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x3C)...)
 		w.play(chLead, b, lead[b], k.mellow, 0x34)
 
 		// half-time drums: kick on one, snare on three, hats joining halfway
-		w.p.Hit(song.At(b, 0), chKick, "C-2", k.kick)
+		w.p.Hit(song.At(b, 0), chKick, "C-3", k.kick)
 
 		if b >= 1 {
 			w.p.Hit(song.At(b, 8), chSnare, "C-4", k.snare, song.VolOpts(0x38)...)
@@ -411,10 +412,10 @@ func bridge(s *song.Song, k *kit, lead [][]hit) *song.Pattern {
 // chorus plays the anthemic melody with harmony beneath it
 func chorus(s *song.Song, k *kit, lead, harm [][]hit, big bool) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
-	volLead, volHarm, volArp, bassVol := 0x44, 0x30, 0x30, 0x48
+	volLead, volHarm, volArp, bassVol := 0x44, 0x30, 0x30, 0x50
 
 	if big {
-		volLead, volHarm, volArp, bassVol = 0x4C, 0x38, 0x34, 0x44
+		volLead, volHarm, volArp, bassVol = 0x4C, 0x38, 0x34, 0x4C
 	}
 
 	w.crash(0, 0x40)
@@ -482,19 +483,19 @@ func build(s *song.Song, k *kit) *song.Pattern {
 
 		switch {
 		case b < 2:
-			w.bass(b, cb, verseBass(cb), 0x44)
+			w.bass(b, cb, verseBass(cb), 0x4C)
 			w.drums(b, false)
 		case b == 2:
 			// eighths of the snare build, over a 16th bass
-			w.p.Hit(song.At(b, 0), chKick, "C-2", k.kick)
-			w.p.Hit(song.At(b, 8), chKick, "C-2", k.kick)
+			w.p.Hit(song.At(b, 0), chKick, "C-3", k.kick)
+			w.p.Hit(song.At(b, 8), chKick, "C-3", k.kick)
 
 			for i, r := range song.Steps(0, song.RowsPerBar, 2) {
 				w.p.Hit(song.At(b, r), chSnare, "C-4", k.snare, song.VolOpts(0x28+i*2)...)
 			}
 
 			for _, r := range song.Steps(0, song.RowsPerBar, 1) {
-				w.p.Hit(song.At(b, r), chBass, cb.bass, k.bass, song.VolOpts(0x40)...)
+				w.p.Hit(song.At(b, r), chBass, cb.bass, k.bass, song.VolOpts(0x48)...)
 			}
 		}
 	}
@@ -515,7 +516,7 @@ func build(s *song.Song, k *kit) *song.Pattern {
 		w.p.Hit(song.At(3, r), chSnare, "C-4", k.snare, song.VolOpts(0x28+i*3)...)
 	}
 
-	w.p.Hit(song.At(3, 0), chKick, "C-2", k.kick)
+	w.p.Hit(song.At(3, 0), chKick, "C-3", k.kick)
 	w.tomFill(3, 12)
 
 	// the arpeggio swells through the roll
@@ -532,7 +533,7 @@ func intro2(s *song.Song, k *kit) *song.Pattern {
 
 	for b, cb := range verseChords {
 		w.arp(b, cb, 1, 0x30)
-		w.bass(b, cb, verseBass(cb), 0x38)
+		w.bass(b, cb, verseBass(cb), 0x40)
 
 		if b >= 1 {
 			w.hats(b, 2, 0x24, 0x2C)
@@ -561,20 +562,20 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 		switch b {
 		case 0, 1:
 			w.arp(b, cb, 1, 0x2C)
-			w.bass(b, cb, verseBass(cb), 0x40)
+			w.bass(b, cb, verseBass(cb), 0x48)
 			w.hats(b, 2, 0x20, 0x28)
 			w.drums(b, false)
 		case 2:
 			w.arp(b, cb, 1, 0x2C)
-			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x38)...)
+			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x40)...)
 			w.hats(b, 2, 0x1C, 0x24)
-			w.p.Hit(song.At(b, 0), chKick, "C-2", k.kick)
+			w.p.Hit(song.At(b, 0), chKick, "C-3", k.kick)
 		case 3:
 			// the final hit, ringing out
 			w.arp(b, cb, 2, 0x28)
 			w.p.Hit(song.At(b, 0), chHarm, "B-4", k.harm, song.VolOpts(0x2C)...)
-			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3C)...)
-			w.p.Hit(song.At(b, 0), chKick, "C-2", k.kick, song.VolOpts(0x40)...)
+			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x44)...)
+			w.p.Hit(song.At(b, 0), chKick, "C-3", k.kick, song.VolOpts(0x50)...)
 			w.p.Hit(song.At(b, 0), chSnare, "C-4", k.snare, song.VolOpts(0x34)...)
 			w.crash(b, 0x24)
 
@@ -595,7 +596,7 @@ func verse1(s *song.Song, k *kit) *song.Pattern {
 
 	for b, cb := range verseChords {
 		w.arp(b, cb, 1, 0x28)
-		w.bass(b, cb, verseBass(cb), 0x40)
+		w.bass(b, cb, verseBass(cb), 0x48)
 		w.hats(b, 2, 0x24, 0x30)
 		w.stabs(b, cb, 0x24)
 		w.drums(b, b == 3)
@@ -611,7 +612,7 @@ func verse2(s *song.Song, k *kit) *song.Pattern {
 
 	for b, cb := range verseChords {
 		w.arp(b, cb, 1, 0x2C)
-		w.bass(b, cb, verseBass(cb), 0x44)
+		w.bass(b, cb, verseBass(cb), 0x4C)
 		w.hats(b, 1, 0x1C, 0x2C)
 		w.stabs(b, cb, 0x28)
 		w.drums(b, b == 3)
@@ -630,8 +631,8 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 	for b, cb := range verseChords {
 		w.arp(b, cb, 2, 0x2C)
 		w.play(chLead, b, verse1Lead[b], k.mellow, 0x34)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x34)...)
-		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x30)...)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x38)...)
 	}
 
 	return w.p
@@ -644,7 +645,7 @@ func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
 	// a loud crash, snare and kick mark the drop out of the final chorus
 	w.crash(0, 0x40)
 	w.p.Hit(song.At(0, 0), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
-	w.p.Hit(song.At(0, 0), chKick, "C-2", w.k.kick, song.VolOpts(0x40)...)
+	w.p.Hit(song.At(0, 0), chKick, "C-3", w.k.kick, song.VolOpts(0x50)...)
 
 	// the chorus harmony is not played here, so a note off on its first row cuts the ringing chord
 	w.p.Hit(0, chHarm, "###", nil)
@@ -652,8 +653,8 @@ func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
 	for b, cb := range verseChords {
 		w.arp(b, cb, 2, 0x2C)
 		w.play(chLead, b, verse1Lead[b], k.mellow, 0x34)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x34)...)
-		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x30)...)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x38)...)
 	}
 
 	return w.p
@@ -668,15 +669,15 @@ func breakdownClose(s *song.Song, k *kit) *song.Pattern {
 		w.play(chLead, b, breakLead[b], k.mellow, 0x30+b*4)
 
 		if b < 2 {
-			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x30)...)
+			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x38)...)
 		} else {
-			w.bass(b, cb, verseBass(cb), 0x3C)
+			w.bass(b, cb, verseBass(cb), 0x44)
 			w.hats(b, 2, 0x20, 0x28)
 		}
 	}
 
-	w.p.Hit(song.At(3, 0), chKick, "C-2", k.kick)
-	w.p.Hit(song.At(3, 8), chKick, "C-2", k.kick)
+	w.p.Hit(song.At(3, 0), chKick, "C-3", k.kick)
+	w.p.Hit(song.At(3, 8), chKick, "C-3", k.kick)
 
 	for i, r := range []int{8, 10, 12, 13, 14, 15} {
 		w.p.Hit(song.At(3, r), chSnare, "C-4", k.snare, song.VolOpts(0x24+i*4)...)
@@ -731,7 +732,7 @@ func main() {
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
 			Recipe: kickRecipe,
-			Volume: 56,
+			Volume: 64,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
