@@ -190,6 +190,13 @@ func bassRows() []string {
 	return rows
 }
 
+// fourOnFloorStart and fourOnFloorEnd are the rows of pattern 6 before the six-note group, and fourOnFloorBeats is how many beats they hold
+const (
+	fourOnFloorStart = 768
+	fourOnFloorEnd = 880
+	fourOnFloorBeats = (fourOnFloorEnd - fourOnFloorStart) / 4
+)
+
 // guitarRows is the plucked guitar: it doubles the melody at the same pitch on the notes that start its phrases,
 // plays A#3 on every beat of pattern 6 until row 0x70, and then plays the six-note group
 func guitarRows(melody []string) []string {
@@ -227,6 +234,45 @@ func guitarRows(melody []string) []string {
 	rows[896] = "A#3"
 
 	return rows
+}
+
+// clapSample synthesises a clap: three quick bursts of noise, then a short tail
+func clapSample() []float64 {
+	const (
+		rate = 8363
+		frames = 2091 // a quarter of a second at the base rate
+	)
+
+	samples := make([]float64, frames)
+	seed := uint32(0x6a09e667)
+
+	for i := range samples {
+		t := float64(i) / rate
+
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+
+		bursts := 0.0
+		for _, at := range []float64{0, 0.012, 0.024} {
+			if t >= at {
+				bursts += math.Exp(-(t - at) / 0.004)
+			}
+		}
+
+		samples[i] = noise * (0.6*bursts + 0.4*math.Exp(-t/0.05))
+	}
+
+	// scale so the peak sits just under full scale
+	peak := 0.0
+	for _, v := range samples {
+		peak = max(peak, math.Abs(v))
+	}
+
+	for i := range samples {
+		samples[i] *= 0.95 / peak
+	}
+
+	return samples
 }
 
 // guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack.
@@ -286,7 +332,7 @@ func guitarSample() []float64 {
 	return samples
 }
 
-// hatRows is the closed hat: sparse in bars 25 to 56, then on the offbeat 8ths
+// hatRows is the closed hat: sparse in bars 25 to 56, then on the offbeat 8ths, and not in the four-on-the-floor of pattern 6
 func hatRows() []string {
 	rows := emptyRows()
 
@@ -294,6 +340,7 @@ func hatRows() []string {
 		rows[bar*song.RowsPerBar+8] = "C-6"
 	}
 
+	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
 	for bar := 56; bar < 64; bar++ {
 		for _, r := range []int{2, 6, 10, 14} {
 			rows[bar*song.RowsPerBar+r] = "C-6"
@@ -303,7 +350,24 @@ func hatRows() []string {
 	return rows
 }
 
-// kickRows is the kick: on the quarter notes of bars 49 to 64, and on the same rows as the snare in bars 25 to 56
+// clearRows makes rows from start up to end rests
+func clearRows(rows []string, start, end int) {
+	for i := start; i < end; i++ {
+		rows[i] = "."
+	}
+}
+
+// clapRows is the clap: on the beats of the four-on-the-floor in pattern 6, the ones the kick does not take
+func clapRows() []string {
+	rows := emptyRows()
+	for beat := 1; beat < fourOnFloorBeats; beat += 2 {
+		rows[fourOnFloorStart+4*beat] = "C-4"
+	}
+
+	return rows
+}
+
+// kickRows is the kick: on the quarter notes of bars 49 to 64, and on alternate beats of the four-on-the-floor in pattern 6
 func kickRows() []string {
 	rows := emptyRows()
 
@@ -317,6 +381,11 @@ func kickRows() []string {
 		for _, r := range hits {
 			rows[bar*song.RowsPerBar+r] = "C-4"
 		}
+	}
+
+	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
+	for beat := 0; beat < fourOnFloorBeats; beat += 2 {
+		rows[fourOnFloorStart+4*beat] = "C-4"
 	}
 
 	for bar := 56; bar < 64; bar++ {
@@ -432,7 +501,7 @@ func melodyRows() []string {
 	return rows
 }
 
-// snareRows is the snare: on the first row of every second bar from bar 25 to bar 56
+// snareRows is the snare: on the first row of every second bar from bar 25 to bar 56, and not in the four-on-the-floor of pattern 6
 func snareRows() []string {
 	rows := emptyRows()
 
@@ -440,6 +509,7 @@ func snareRows() []string {
 		rows[bar*song.RowsPerBar] = "C-4"
 	}
 
+	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
 	return rows
 }
 
@@ -517,7 +587,7 @@ func main() {
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
 	const barsPerPattern = 8
 
-	s := song.New("tracing paper", "Claude Haiku 5.5", 9)
+	s := song.New("tracing paper", "Claude Haiku 5.5", 10)
 
 	s.Timing(6, 120)
 
@@ -560,6 +630,11 @@ func main() {
 		Loop: true,
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
+	clap := s.Instrument(song.Instrument{
+		Name: "clap",
+		WAV: toWAV(clapSample()),
+	})
+
 	guitar := s.Instrument(song.Instrument{
 		Name: "guitar",
 		// the loudest part of the track, at full volume
@@ -601,6 +676,7 @@ func main() {
 		{hat, 6, hatRows(), true, true, false},
 		{snare, 7, snareRows(), true, true, false},
 		{guitar, 8, guitarRows(melodyNotes), false, true, false},
+		{clap, 9, clapRows(), true, true, false},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
 
