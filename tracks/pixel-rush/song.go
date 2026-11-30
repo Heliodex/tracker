@@ -97,78 +97,10 @@ var (
 
 	// Progressions: verse Em C G D, chorus G D Em C, bridge Am Em C D
 
-	verseChords = []chordBar{
-		{
-			chord: "Em",
-			bass: "E-2",
-		},
-		{
-			chord: "C",
-			bass: "C-2",
-		},
-		{
-			chord: "G",
-			bass: "G-2",
-		},
-		{
-			chord: "D",
-			bass: "D-2",
-		},
-	}
-	chorusChords = []chordBar{
-		{
-			chord: "G",
-			bass: "G-2",
-		},
-		{
-			chord: "D",
-			bass: "D-2",
-		},
-		{
-			chord: "Em",
-			bass: "E-2",
-		},
-		{
-			chord: "C",
-			bass: "C-2",
-		},
-	}
-	outroChords = []chordBar{
-		{
-			chord: "Em",
-			bass: "E-2",
-		},
-		{
-			chord: "C",
-			bass: "C-2",
-		},
-		{
-			chord: "G",
-			bass: "G-2",
-		},
-		{
-			chord: "Em",
-			bass: "E-2",
-		},
-	}
-	bridgeChords = []chordBar{
-		{
-			chord: "Am",
-			bass: "A-2",
-		},
-		{
-			chord: "Em",
-			bass: "E-2",
-		},
-		{
-			chord: "C",
-			bass: "C-2",
-		},
-		{
-			chord: "D",
-			bass: "D-2",
-		},
-	}
+	verseChords = []chordBar{{"Em", "E-2"}, {"C", "C-2"}, {"G", "G-2"}, {"D", "D-2"}}
+	chorusChords = []chordBar{{"G", "G-2"}, {"D", "D-2"}, {"Em", "E-2"}, {"C", "C-2"}}
+	outroChords = []chordBar{{"Em", "E-2"}, {"C", "C-2"}, {"G", "G-2"}, {"Em", "E-2"}}
+	bridgeChords = []chordBar{{"Am", "A-2"}, {"Em", "E-2"}, {"C", "C-2"}, {"D", "D-2"}}
 
 	// Melodies, one []hit per bar of the progression
 
@@ -237,7 +169,6 @@ var (
 	}
 )
 
-// at returns the row at offset r within bar b
 // fifthUp returns the fifth above the root note, such as E-2 to B-2
 func fifthUp(root string) string {
 	const tones string = "C-C#D-D#E-F-F#G-G#A-A#B-"
@@ -263,6 +194,15 @@ func octaveUp(note string) string {
 	}
 
 	return note[:2] + string(note[2]+1)
+}
+
+// alternatingPan pans even-numbered hits left and odd-numbered hits right
+func alternatingPan(i int) int {
+	if i%2 == 0 {
+		return 0x30
+	}
+
+	return 0xD0
 }
 
 // bass plays the bassline for a bar: the pattern of eighths named by the notes
@@ -306,26 +246,14 @@ func (w pattern) hats(b, step, baseVol, accentVol int) {
 			vol = accentVol
 		}
 
-		pan := 0xD0
-
-		if i%2 == 0 {
-			pan = 0x30
-		}
-
-		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(pan))...)
+		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(alternatingPan(i)))...)
 	}
 }
 
 // openHats plays open hats on the offbeat eighths, alternating panning
 func (w pattern) openHats(b int) {
 	for i, r := range []int{2, 6, 10, 14} {
-		pan := 0xD0
-
-		if i%2 == 0 {
-			pan = 0x30
-		}
-
-		w.p.Hit(song.At(b, r), chOpen, "C-5", w.k.openHat, song.VolOpts(0x2C, song.Pan(pan))...)
+		w.p.Hit(song.At(b, r), chOpen, "C-5", w.k.openHat, song.VolOpts(0x2C, song.Pan(alternatingPan(i)))...)
 	}
 }
 
@@ -353,7 +281,6 @@ func (w pattern) tomFill(b, start int) {
 	}
 }
 
-// rangeStep returns from, from+step, ... below to
 // triadOctave returns the triad for the chord, with the root in the given octave,
 // plus the root an octave up, as the four notes of an arpeggio beat
 func triadOctave(chord string, octave int) []string {
@@ -362,7 +289,6 @@ func triadOctave(chord string, octave int) []string {
 	return append(t, octaveUp(t[0]))
 }
 
-// withVol returns the options for a volume column value, which is left out when zero, followed by extra
 // arp plays the running arpeggio for a bar: the triad up and down, one note per step rows
 func (w pattern) arp(b int, cb chordBar, step, vol int) {
 	// one beat of the cycle: root third fifth third, so the bar repeats four times
@@ -371,6 +297,16 @@ func (w pattern) arp(b int, cb chordBar, step, vol int) {
 
 	for i, r := range song.Steps(0, song.RowsPerBar, step) {
 		w.p.Hit(song.At(b, r), chArp, cycle[i%len(cycle)], w.k.arp, song.VolOpts(vol)...)
+	}
+}
+
+// halfTime thins the groove to the arp, the mellow lead and a half-time bass, over the verse chords
+func (w pattern) halfTime(lead [][]hit) {
+	for b, cb := range verseChords {
+		w.arp(b, cb, 2, 0x2C)
+		w.play(chLead, b, lead[b], w.k.mellow, 0x34)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, w.k.bass, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), w.k.bass, song.VolOpts(0x38)...)
 	}
 }
 
@@ -627,13 +563,7 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
 
 	w.crash(0, 0x2C)
-
-	for b, cb := range verseChords {
-		w.arp(b, cb, 2, 0x2C)
-		w.play(chLead, b, verse1Lead[b], k.mellow, 0x34)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3C)...)
-		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x38)...)
-	}
+	w.halfTime(verse1Lead)
 
 	return w.p
 }
@@ -649,13 +579,7 @@ func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
 
 	// the chorus harmony is not played here, so a note off on its first row cuts the ringing chord
 	w.p.Hit(0, chHarm, "###", nil)
-
-	for b, cb := range verseChords {
-		w.arp(b, cb, 2, 0x2C)
-		w.play(chLead, b, verse1Lead[b], k.mellow, 0x34)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3C)...)
-		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x38)...)
-	}
+	w.halfTime(verse1Lead)
 
 	return w.p
 }
