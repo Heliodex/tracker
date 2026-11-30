@@ -62,38 +62,38 @@ var (
 	// Amplitudes are kept low so nine channels sum without clipping.
 
 	// thin pulse lead for the melody
-	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.1725).Duty(0.25).Square(recipe.Note(256, "C-5"), 0.05175).Duty(0.25).Sine(recipe.Note(256, "C-3"), 0.05175).String()
+	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.1725).Duty(0.25).Square(recipe.Note(256, "C-5"), 0.05175).Duty(0.25).Sine(recipe.Note(256, "C-3"), 0.05175)
 
 	// bright pulse arpeggio
-	arpRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.15525).Duty(0.125).Sine(recipe.Note(256, "C-5"), 0.0345).String()
+	arpRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.15525).Duty(0.125).Sine(recipe.Note(256, "C-5"), 0.0345)
 
 	// triangle bass with a little body
-	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-4"), 0.1035).Square(recipe.Note(256, "C-5"), 0.02875).String()
+	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-4"), 0.1035).Square(recipe.Note(256, "C-5"), 0.02875)
 
 	// fat pulse for harmony lines and stabs
-	harmRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.1725).Duty(0.5).Square(recipe.Note(256, "C-5"), 0.0414).Duty(0.5).String()
+	harmRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.1725).Duty(0.5).Square(recipe.Note(256, "C-5"), 0.0414).Duty(0.5)
 
 	// soft triangle lead for the bridge
-	mellowRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-5"), 0.05175).String()
+	mellowRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-5"), 0.05175)
 
 	// low sine thump with a little click
 	// the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
-	kickRecipe = recipe.New(2000).Sine(240, 0.345).Sine(480, 0.0805).Noise(4000, 0.023).String()
+	kickRecipe = recipe.New(2000).Sine(240, 0.345).Sine(480, 0.0805).Noise(4000, 0.023)
 
 	// noise snare with a little body
-	snareRecipe = recipe.New(3000).Noise(1500, 0.2415).Triangle(185, 0.1035).String()
+	snareRecipe = recipe.New(3000).Noise(1500, 0.2415).Triangle(185, 0.1035)
 
 	// short closed hat
-	hatRecipe = recipe.New(800).Noise(1, 0.3105).Square(4100, 0.0345).String()
+	hatRecipe = recipe.New(800).Noise(1, 0.3105).Square(4100, 0.0345)
 
 	// open hat, longer tail
-	openHatRecipe = recipe.New(2000).Noise(1, 0.3105).Square(4100, 0.0345).String()
+	openHatRecipe = recipe.New(2000).Noise(1, 0.3105).Square(4100, 0.0345)
 
 	// long bright noise crash
-	crashRecipe = recipe.New(8000).Noise(1, 0.2415).Noise(3000, 0.09775).String()
+	crashRecipe = recipe.New(8000).Noise(1, 0.2415).Noise(3000, 0.09775)
 
 	// tom, a low sine with a short decay
-	tomRecipe = recipe.New(1200).Sine(110, 0.2645).Sine(165, 0.0805).String()
+	tomRecipe = recipe.New(1200).Sine(110, 0.2645).Sine(165, 0.0805)
 
 	// Progressions: verse Em C G D, chorus G D Em C, bridge Am Em C D
 
@@ -618,14 +618,14 @@ func main() {
 	k := &kit{
 		lead: s.Instrument(song.Instrument{
 			Name: "pulse lead",
-			Recipe: leadRecipe,
+			Builder: leadRecipe,
 			Loop: true,
 			Volume: 48,
 			Pan: 112,
 		}),
 		arp: s.Instrument(song.Instrument{
 			Name: "arp",
-			Recipe: arpRecipe,
+			Builder: arpRecipe,
 			Loop: true,
 			Volume: 40,
 			Pan: 184,
@@ -633,21 +633,21 @@ func main() {
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "triangle bass",
-			Recipe: bassRecipe,
+			Builder: bassRecipe,
 			Loop: true,
 			Volume: 60,
 			Pan: 80,
 		}),
 		harm: s.Instrument(song.Instrument{
 			Name: "pulse harm",
-			Recipe: harmRecipe,
+			Builder: harmRecipe,
 			Loop: true,
 			Volume: 44,
 			Pan: 48,
 		}),
 		mellow: s.Instrument(song.Instrument{
 			Name: "mellow lead",
-			Recipe: mellowRecipe,
+			Builder: mellowRecipe,
 			Loop: true,
 			Volume: 44,
 			Pan: 120,
@@ -655,35 +655,35 @@ func main() {
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
-			Recipe: kickRecipe,
+			Builder: kickRecipe,
 			Volume: 64,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
 		snare: s.Instrument(song.Instrument{
 			Name: "snare",
-			Recipe: snareRecipe,
+			Builder: snareRecipe,
 			Volume: 52,
 			Pan: 176,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
-			Recipe: hatRecipe,
+			Builder: hatRecipe,
 			Volume: 36,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
 		openHat: s.Instrument(song.Instrument{
 			Name: "open hat",
-			Recipe: openHatRecipe,
+			Builder: openHatRecipe,
 			Volume: 32,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
 		crash: s.Instrument(song.Instrument{
 			Name: "crash",
-			Recipe: crashRecipe,
+			Builder: crashRecipe,
 			// looped, so the noise keeps sounding while the envelope decays to zero at about 1.6 seconds
 			Loop: true,
 			Volume: 44,
@@ -692,7 +692,7 @@ func main() {
 		}),
 		tom: s.Instrument(song.Instrument{
 			Name: "tom",
-			Recipe: tomRecipe,
+			Builder: tomRecipe,
 			Volume: 48,
 			Pan: 208,
 			Envelope: song.Points(0, 64, 8, 0),
