@@ -341,7 +341,7 @@ func hatRows() []string {
 	}
 
 	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
-	for bar := 56; bar < 64; bar++ {
+	for bar := 56; bar < 72; bar++ {
 		for _, r := range []int{2, 6, 10, 14} {
 			rows[bar*song.RowsPerBar+r] = "C-6"
 		}
@@ -367,7 +367,7 @@ func clapRows() []string {
 	return rows
 }
 
-// kickRows is the kick: on the quarter notes of bars 49 to 64, and through pattern 6 on the rows set out in its body
+// kickRows is the kick: on the quarter notes from bar 49 to bar 72, and through pattern 6 on the rows set out in its body
 func kickRows() []string {
 	rows := emptyRows()
 
@@ -398,7 +398,7 @@ func kickRows() []string {
 		rows[fourOnFloorStart+r] = "C-4"
 	}
 
-	for bar := 56; bar < 64; bar++ {
+	for bar := 56; bar < 72; bar++ {
 		for _, r := range []int{0, 4, 8, 12} {
 			rows[bar*song.RowsPerBar+r] = "C-4"
 		}
