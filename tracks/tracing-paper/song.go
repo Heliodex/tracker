@@ -367,7 +367,7 @@ func clapRows() []string {
 	return rows
 }
 
-// kickRows is the kick: on the quarter notes of bars 49 to 64, and on every beat of the four-on-the-floor in pattern 6
+// kickRows is the kick: on the quarter notes of bars 49 to 64, and through pattern 6 on the rows set out in its body
 func kickRows() []string {
 	rows := emptyRows()
 
@@ -383,9 +383,19 @@ func kickRows() []string {
 		}
 	}
 
-	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
-	for beat := 0; beat < fourOnFloorBeats; beat++ {
-		rows[fourOnFloorStart+4*beat] = "C-4"
+	// through pattern 6 the kick gets busier: on every beat, then twice as often from row 0x40, twice as often again
+	// from row 0x60, and not at all from row 0x70 to the end of the pattern
+	clearRows(rows, fourOnFloorStart, fourOnFloorStart+song.RowsPerBar*8)
+	for r := 0x00; r < 0x40; r += 4 {
+		rows[fourOnFloorStart+r] = "C-4"
+	}
+
+	for r := 0x40; r < 0x60; r += 2 {
+		rows[fourOnFloorStart+r] = "C-4"
+	}
+
+	for r := 0x60; r < 0x70; r++ {
+		rows[fourOnFloorStart+r] = "C-4"
 	}
 
 	for bar := 56; bar < 64; bar++ {
