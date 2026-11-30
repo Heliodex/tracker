@@ -697,14 +697,14 @@ func main() {
 			Recipe: leadRecipe,
 			Loop: true,
 			Volume: 48,
-			Pan: 148,
+			Pan: 112,
 		}),
 		arp: s.Instrument(song.Instrument{
 			Name: "arp",
 			Recipe: arpRecipe,
 			Loop: true,
 			Volume: 40,
-			Pan: 96,
+			Pan: 184,
 			Envelope: song.Points(0, 64, 5, 18),
 		}),
 		bass: s.Instrument(song.Instrument{
@@ -719,7 +719,7 @@ func main() {
 			Recipe: harmRecipe,
 			Loop: true,
 			Volume: 44,
-			Pan: 110,
+			Pan: 48,
 		}),
 		mellow: s.Instrument(song.Instrument{
 			Name: "mellow lead",
@@ -770,7 +770,7 @@ func main() {
 			Name: "tom",
 			Recipe: tomRecipe,
 			Volume: 48,
-			Pan: 140,
+			Pan: 208,
 			Envelope: song.Points(0, 64, 8, 0),
 		}),
 	}
