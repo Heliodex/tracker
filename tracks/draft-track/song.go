@@ -189,7 +189,11 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 				energy = 1
 			}
 		case 7:
-			energy = 1
+			if bar < 2 {
+				energy = 2
+			} else if bar < 5 {
+				energy = 1
+			}
 		}
 
 		padVolume := 0x13
@@ -199,12 +203,18 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 		if energy >= 3 {
 			padVolume = 0x1D
 		}
+		if section == 7 {
+			padVolume = max(0x08, 0x16-bar*2)
+		}
 		pads(p, k, bar, padVolume)
 
 		if energy > 0 {
 			bassVolume := 0x2A
 			if energy >= 3 {
 				bassVolume = 0x34
+			}
+			if section == 7 {
+				bassVolume = max(0x08, 0x24-bar*3)
 			}
 			bassline(p, k, bar, bassVolume, energy >= 2 && bar%2 == 1)
 		}
@@ -236,12 +246,17 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 }
 
 func ending(s *song.Song, k *kit) *song.Pattern {
-	p := s.Pattern(song.RowsPerBar)
-	pads(p, k, 0, 0x14)
-	p.Hit(0, chBass, "D-2", k.bass, song.VolOpts(0x20)...)
-	p.Hit(0, chLead, "A-4", k.bell, song.VolOpts(0x20, song.Pan(0x90))...)
-	p.Hit(12, chBass, "###", nil)
-	p.Hit(12, chLead, "###", nil)
+	p := s.Pattern(2 * song.RowsPerBar)
+	c := chordAt(0)
+	pans := [3]int{0x18, 0x80, 0xE8}
+	for i, note := range c.pad {
+		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x0C, song.Pan(pans[i]))...)
+		p.Hit(20, chPadL+i, "###", nil)
+	}
+	p.Hit(0, chBass, "D-2", k.bass, song.VolOpts(0x14)...)
+	p.Hit(0, chLead, "D-5", k.bell, song.VolOpts(0x14, song.Pan(0x90))...)
+	p.Hit(20, chBass, "###", nil)
+	p.Hit(20, chLead, "###", nil)
 	return p
 }
 
