@@ -1001,22 +1001,23 @@ func volume(bar int) []song.Opt {
 	return nil
 }
 
-// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 68 Hz,
-// driven into a soft clip so its odd harmonics carry it on a small speaker, an amplitude that decays over about a third
-// of a second, and a short noise transient on the attack.
+// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 48 Hz,
+// an amplitude that decays over about half a second, and a short noise transient on the attack.
+// The last few frames fade to silence, so the decay is not cut off into a click, and the sine is left clean, as a
+// soft clip turned it buzzy.
 // It is written at the tracker's base rate, so it sounds at its own pitch at C-4
 func kickSample() []float64 {
 	const (
 		rate = 8363
 		frames = 4182 // half a second at the base rate
 		fStart = 200.0
-		fEnd = 68.0
-		pitchTime = 0.04
-		ampTime = 0.38
-		// drive is how hard the body is pushed into the clip, which turns the sine into a fuller wave
-		drive = 3.0
+		fEnd = 48.0
+		pitchTime = 0.05
+		ampTime = 0.42
 		clickTime = 0.005
-		clickAmp = 0.2
+		clickAmp = 0.18
+		// fadeTime is the length of the fade at the end of the sample
+		fadeTime = 0.012
 	)
 
 	body := make([]float64, frames)
@@ -1028,7 +1029,7 @@ func kickSample() []float64 {
 		t := float64(i) / rate
 		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
 		phase += 2 * math.Pi * freq / rate
-		body[i] = math.Tanh(drive*math.Sin(phase)) / math.Tanh(drive) * math.Exp(-t/ampTime)
+		body[i] = math.Sin(phase) * math.Exp(-t/ampTime)
 
 		seed = seed*1664525 + 1013904223
 		noise := float64(int32(seed)) / (1 << 31)
@@ -1042,8 +1043,13 @@ func kickSample() []float64 {
 	}
 
 	samples := make([]float64, frames)
+	fadeFrames := int(math.Round(fadeTime * rate))
 	for i := range samples {
 		samples[i] = (body[i] + click[i]) * 0.9 / peak
+
+		if i > frames-fadeFrames {
+			samples[i] *= float64(frames-1-i) / float64(fadeFrames)
+		}
 	}
 
 	return samples
