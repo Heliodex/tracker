@@ -267,6 +267,7 @@ func hatRows() []string {
 	}
 
 	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
+	clearRows(rows, fourOnFloorEnd, fourOnFloorEnd+song.RowsPerBar)
 	return rows
 }
 
@@ -428,6 +429,7 @@ func snareRows() []string {
 	}
 
 	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
+	clearRows(rows, fourOnFloorEnd, fourOnFloorEnd+song.RowsPerBar)
 	return rows
 }
 
