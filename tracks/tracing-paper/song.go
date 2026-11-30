@@ -8,12 +8,14 @@
 package main
 
 import (
+	"encoding/binary"
 	"log"
 	"math"
 	"strings"
 
 	"github.com/Heliodex/tracker/recipe"
 	"github.com/Heliodex/tracker/song"
+	"github.com/Heliodex/tracker/wav"
 )
 
 type (
@@ -51,9 +53,6 @@ var (
 
 	// noise burst for the closed hat. It is played at C-6, so it lasts 0.08 seconds and reaches the top of the range
 	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
-
-	// a sine that sweeps from 160 Hz down to 45 Hz, for the kick
-	kickRecipe = recipe.New(recipe.Frames(0.5)).Sine(160, 0.95).Sweep(45, 0.035)
 
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
@@ -1002,6 +1001,68 @@ func volume(bar int) []song.Opt {
 	return nil
 }
 
+// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 50 Hz,
+// an amplitude that decays over about half a second, and a short, quiet noise transient on the attack.
+// It is written at the tracker's base rate, so it sounds at its own pitch at C-4
+func kickSample() []float64 {
+	const (
+		rate = 8363
+		frames = 4182 // half a second at the base rate
+		fStart = 200.0
+		fEnd = 50.0
+		pitchTime = 0.04
+		ampTime = 0.25
+		clickTime = 0.006
+		clickAmp = 0.15
+	)
+
+	body := make([]float64, frames)
+	click := make([]float64, frames)
+	phase := 0.0
+	seed := uint32(0x9e3779b9)
+
+	for i := range body {
+		t := float64(i) / rate
+		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
+		phase += 2 * math.Pi * freq / rate
+		body[i] = math.Sin(phase) * math.Exp(-t/ampTime)
+
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+		click[i] = noise * clickAmp * math.Exp(-t/clickTime)
+	}
+
+	// scale the body so its peak is 0.85, and leave room for the click, so the sum stays within full scale
+	peak := 0.0
+	for _, v := range body {
+		peak = max(peak, math.Abs(v))
+	}
+
+	samples := make([]float64, frames)
+	for i := range samples {
+		samples[i] = body[i]*0.85/peak + click[i]
+	}
+
+	return samples
+}
+
+// toWAV encodes samples from -1 to 1 as a mono 16-bit WAV file
+func toWAV(samples []float64) []byte {
+	pcm := make([]byte, len(samples)*2)
+
+	for i, v := range samples {
+		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
+		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
+	}
+
+	file, err := wav.Encode(pcm, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return file
+}
+
 func main() {
 	s := song.New("tracing paper", "Claude Haiku 5.5", 8)
 	s.Timing(6, 120)
@@ -1053,11 +1114,9 @@ func main() {
 
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
-		Builder: kickRecipe,
-		// the main percussion, at full volume
+		// the main percussion, at full volume, in the style of a MilkySynth kick
+		WAV: toWAV(kickSample()),
 		Pan: 128,
-		// a fast decay on the body, which ends after about half a second
-		Envelope: song.Points(0, 64, 4, 60, 16, 0),
 	})
 
 	hat := s.Instrument(song.Instrument{
