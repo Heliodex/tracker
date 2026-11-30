@@ -1,4 +1,5 @@
-// Command untitled-five writes a five-beat instrumental as an XM module and rendered audio.
+// Command borrowed-weather writes "borrowed weather", a five-beat instrumental as an XM module and rendered
+// audio. Its crooked 5/4 pulse, dry mallet melody, and clipped bass set it apart from the pad-led tracks around it.
 package main
 
 import (
@@ -234,7 +235,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 func main() {
 	const loopFrames = 512
 
-	s := song.New("untitled five", "OpenCode", channels)
+	s := song.New("borrowed weather", "OpenCode", channels)
 	s.Timing(speed, tempo)
 
 	k := &kit{
