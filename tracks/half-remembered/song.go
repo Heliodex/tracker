@@ -59,12 +59,12 @@ const (
 )
 
 var (
-	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.14).Sine(recipe.Note(512, "C-5"), 0.05).String()
-	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-3"), 0.12).String()
-	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.16).Duty(0.4).Triangle(recipe.Note(256, "C-5"), 0.08).String()
-	kickRecipe = recipe.New(2400).Sine(55, 0.9).Sine(110, 0.15).NoiseLevel(0.03).String()
-	snareRecipe = recipe.New(2000).NoiseLevel(0.4).Triangle(180, 0.25).String()
-	hatRecipe = recipe.New(360).NoiseLevel(0.32).String()
+	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.14).Sine(recipe.Note(512, "C-5"), 0.05)
+	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-3"), 0.12)
+	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.16).Duty(0.4).Triangle(recipe.Note(256, "C-5"), 0.08)
+	kickRecipe = recipe.New(2400).Sine(55, 0.9).Sine(110, 0.15).NoiseLevel(0.03)
+	snareRecipe = recipe.New(2000).NoiseLevel(0.4).Triangle(180, 0.25)
+	hatRecipe = recipe.New(360).NoiseLevel(0.32)
 
 	// progression is vi - IV - I - V, a minor loop that lands on the dominant
 	progression = []string{"Am", "F", "C", "G"}
@@ -244,7 +244,7 @@ func main() {
 	k := &kit{
 		pad: s.Instrument(song.Instrument{
 			Name: "pad",
-			Recipe: padRecipe,
+			Builder: padRecipe,
 			Loop: true,
 			Volume: 28,
 			Pan: 128,
@@ -253,7 +253,7 @@ func main() {
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "bass",
-			Recipe: bassRecipe,
+			Builder: bassRecipe,
 			Loop: true,
 			Volume: 60,
 			Pan: 128,
@@ -261,7 +261,7 @@ func main() {
 		}),
 		lead: s.Instrument(song.Instrument{
 			Name: "lead",
-			Recipe: leadRecipe,
+			Builder: leadRecipe,
 			Loop: true,
 			Volume: 44,
 			Pan: 96,
@@ -270,21 +270,21 @@ func main() {
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
-			Recipe: kickRecipe,
+			Builder: kickRecipe,
 			Volume: 64,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
 		snare: s.Instrument(song.Instrument{
 			Name: "snare",
-			Recipe: snareRecipe,
+			Builder: snareRecipe,
 			Volume: 56,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
-			Recipe: hatRecipe,
+			Builder: hatRecipe,
 			Volume: 44,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
