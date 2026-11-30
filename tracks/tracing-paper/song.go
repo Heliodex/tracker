@@ -1129,7 +1129,7 @@ func main() {
 		Volume: otherLevel,
 		Builder: melodyRecipe,
 		Loop: true,
-		Envelope: song.Points(0, 64, 6, 48, 12, 0),
+		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
 
 	kick := s.Instrument(song.Instrument{
