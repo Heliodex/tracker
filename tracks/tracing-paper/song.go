@@ -8,12 +8,14 @@
 package main
 
 import (
+	"encoding/binary"
 	"log"
 	"math"
 	"strings"
 
 	"github.com/Heliodex/tracker/recipe"
 	"github.com/Heliodex/tracker/song"
+	"github.com/Heliodex/tracker/wav"
 )
 
 type (
@@ -51,9 +53,6 @@ var (
 
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
-
-	// punchy sine for the kick, around G3 when played at C-4, above the sub so it is not masked, with harmonics and a click
-	kickRecipe = recipe.New(recipe.Frames(0.6)).Sine(196, 0.45).Square(196, 0.4).Duty(0.5).Sine(392, 0.1).NoiseLevel(0.1)
 
 	// mellow triangle with a second harmonic for the secondary melody
 	fluteRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.5).Sine(recipe.Note(256, "C-5"), 0.2)
@@ -999,6 +998,63 @@ func volume(bar int) []song.Opt {
 	return nil
 }
 
+// kickSample synthesises a kick: a sine whose pitch falls from 160 Hz to 45 Hz over the first few tens of milliseconds,
+// with a short click on top. It is written at the tracker's base rate, so it sounds at its own pitch at C-4
+func kickSample() []float64 {
+	const (
+		rate = 8363
+		frames = 4182 // half a second at the base rate
+		fStart = 160.0
+		fEnd = 45.0
+	)
+
+	samples := make([]float64, frames)
+	phase := 0.0
+	seed := uint32(0x9e3779b9)
+
+	for i := range samples {
+		t := float64(i) / rate
+		freq := fEnd + (fStart-fEnd)*math.Exp(-t/0.035)
+		phase += 2 * math.Pi * freq / rate
+
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+
+		body := math.Sin(phase) * math.Exp(-t/0.15)
+		click := noise * math.Exp(-t/0.004) * 0.4
+		samples[i] = body + click
+	}
+
+	// scale so the peak sits just under full scale
+	peak := 0.0
+	for _, v := range samples {
+		peak = max(peak, math.Abs(v))
+	}
+
+	for i := range samples {
+		samples[i] *= 0.95 / peak
+	}
+
+	return samples
+}
+
+// toWAV encodes samples from -1 to 1 as a mono 16-bit WAV file
+func toWAV(samples []float64) []byte {
+	pcm := make([]byte, len(samples)*2)
+
+	for i, v := range samples {
+		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
+		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
+	}
+
+	file, err := wav.Encode(pcm, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return file
+}
+
 func main() {
 	s := song.New("tracing paper", "Claude Haiku 5.5", 8)
 	s.Timing(6, 120)
@@ -1046,10 +1102,9 @@ func main() {
 
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
-		Builder: kickRecipe,
 		// the main percussion, at full volume
+		WAV: toWAV(kickSample()),
 		Pan: 128,
-		Envelope: song.Points(0, 64, 4, 56, 24, 40, 40, 0),
 	})
 
 	hat := s.Instrument(song.Instrument{
