@@ -58,25 +58,25 @@ const (
 
 var (
 	// soft sine lead for sleepy melodies, tuned to C-4
-	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.155).Sine(recipe.Note(256, "C-5"), 0.05).String()
+	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.155).Sine(recipe.Note(256, "C-5"), 0.05)
 
 	// dusty rhodes-ish keys, tuned to C-4
-	keysRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.14).Sine(recipe.Note(256, "C-4"), 0.10).Sine(recipe.Note(256, "C-5"), 0.03).String()
+	keysRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.14).Sine(recipe.Note(256, "C-4"), 0.10).Sine(recipe.Note(256, "C-5"), 0.03)
 
 	// round sub bass, tuned to C-4
-	bassRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.22).Triangle(recipe.Note(256, "C-4"), 0.12).String()
+	bassRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.22).Triangle(recipe.Note(256, "C-4"), 0.12)
 
 	// soft lo-fi thump
-	kickRecipe = recipe.New(2000).Sine(55, 0.32).Sine(110, 0.07).Noise(3000, 0.02).String()
+	kickRecipe = recipe.New(2000).Sine(55, 0.32).Sine(110, 0.07).Noise(3000, 0.02)
 
 	// dusty noise snare with a little body
-	snareRecipe = recipe.New(3000).Noise(1500, 0.22).Triangle(185, 0.09).String()
+	snareRecipe = recipe.New(3000).Noise(1500, 0.22).Triangle(185, 0.09)
 
 	// short closed hat
-	hatRecipe = recipe.New(800).Noise(1, 0.28).Square(4100, 0.03).String()
+	hatRecipe = recipe.New(800).Noise(1, 0.28).Square(4100, 0.03)
 
 	// open hat, longer tail
-	openHatRecipe = recipe.New(2000).Noise(1, 0.28).Square(4100, 0.03).String()
+	openHatRecipe = recipe.New(2000).Noise(1, 0.28).Square(4100, 0.03)
 
 	// the loop: Dm9 G13 Cmaj9 A7, a ii-V-I-VI in C with smooth voice leading
 	loop = []chordBar{
@@ -369,7 +369,7 @@ func main() {
 	k := &kit{
 		lead: s.Instrument(song.Instrument{
 			Name: "soft lead",
-			Recipe: leadRecipe,
+			Builder: leadRecipe,
 			Loop: true,
 			Volume: 48,
 			Pan: 120,
@@ -377,7 +377,7 @@ func main() {
 		}),
 		keys: s.Instrument(song.Instrument{
 			Name: "rhodes",
-			Recipe: keysRecipe,
+			Builder: keysRecipe,
 			Loop: true,
 			Volume: 56,
 			Pan: 128,
@@ -385,35 +385,35 @@ func main() {
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "sub bass",
-			Recipe: bassRecipe,
+			Builder: bassRecipe,
 			Loop: true,
 			Volume: 60,
 			Pan: 128,
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
-			Recipe: kickRecipe,
+			Builder: kickRecipe,
 			Volume: 60,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
 		snare: s.Instrument(song.Instrument{
 			Name: "snare",
-			Recipe: snareRecipe,
+			Builder: snareRecipe,
 			Volume: 56,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
-			Recipe: hatRecipe,
+			Builder: hatRecipe,
 			Volume: 32,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
 		openHat: s.Instrument(song.Instrument{
 			Name: "open hat",
-			Recipe: openHatRecipe,
+			Builder: openHatRecipe,
 			Volume: 30,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
