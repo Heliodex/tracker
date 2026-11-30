@@ -32,6 +32,9 @@ type (
 const (
 	// bars is the length of the song in bars, each of song.RowsPerBar rows
 	bars = 110
+
+	// otherLevel is the volume of every instrument but the kick, so the kick stands out
+	otherLevel = 32
 )
 
 var (
@@ -50,7 +53,7 @@ var (
 	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
 
 	// a sine that sweeps from 160 Hz down to 45 Hz, for the kick, with a little noise for its click
-	kickRecipe = recipe.New(recipe.Frames(0.5)).Square(160, 0.5).Duty(0.5).Sweep(45, 0.035).Sine(160, 0.4).Sweep(45, 0.035).NoiseLevel(0.1)
+	kickRecipe = recipe.New(recipe.Frames(0.5)).Sine(160, 0.9).Sweep(45, 0.035).NoiseLevel(0.1)
 
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
@@ -991,9 +994,9 @@ func volume(bar int) []song.Opt {
 	switch {
 	case bar < 8:
 		gain := math.Pow(10, (-30+30*float64(bar)/7)/20)
-		return []song.Opt{song.Vol(0x10 + int(64*gain))}
+		return []song.Opt{song.Vol(0x10 + int(otherLevel*gain))}
 	case bar >= bars-6:
-		return []song.Opt{song.Vol(0x10 + 64*(bars-bar)/7)}
+		return []song.Opt{song.Vol(0x10 + otherLevel*(bars-bar)/7)}
 	}
 
 	return nil
@@ -1005,6 +1008,7 @@ func main() {
 
 	lead := s.Instrument(song.Instrument{
 		Name: "pluck",
+		Volume: otherLevel,
 		Builder: pluckRecipe,
 		Loop: true,
 		Pan: 176,
@@ -1016,12 +1020,13 @@ func main() {
 		Builder: bassRecipe,
 		Loop: true,
 		// quieter than full, so the synth can sit on top
-		Volume: 40,
+		Volume: otherLevel,
 		Pan: 128,
 	})
 
 	synth := s.Instrument(song.Instrument{
 		Name: "synth",
+		Volume: otherLevel,
 		Builder: synthRecipe,
 		Loop: true,
 		Pan: 128,
@@ -1031,6 +1036,7 @@ func main() {
 
 	snare := s.Instrument(song.Instrument{
 		Name: "snare",
+		Volume: otherLevel,
 		Builder: snareRecipe,
 		Pan: 150,
 		Envelope: song.Points(0, 64, 2, 40, 12, 0),
@@ -1038,6 +1044,7 @@ func main() {
 
 	melody := s.Instrument(song.Instrument{
 		Name: "flute",
+		Volume: otherLevel,
 		Builder: fluteRecipe,
 		Loop: true,
 		Pan: 110,
@@ -1057,7 +1064,7 @@ func main() {
 		Name: "hat",
 		Builder: hatRecipe,
 		// layered on top of the kick, at full volume
-		Volume: 64,
+		Volume: otherLevel,
 		Pan: 200,
 		Envelope: song.Points(0, 64, 3, 0),
 	})
@@ -1067,7 +1074,7 @@ func main() {
 		Builder: padRecipe,
 		Loop: true,
 		// quieter than full, so the synth can sit on top
-		Volume: 24,
+		Volume: otherLevel / 2,
 		Pan: 80,
 		Envelope: song.Points(0, 0, 8, 44, 30, 52),
 	})
