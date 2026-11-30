@@ -6,6 +6,7 @@ import (
 
 	"github.com/Heliodex/tracker/recipe"
 	"github.com/Heliodex/tracker/song"
+	"github.com/Heliodex/tracker/types"
 )
 
 type (
@@ -116,6 +117,9 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	if energy >= 2 && bar%2 == 1 {
 		kickRows = append(kickRows, 14)
 	}
+	if energy >= 3 && bar%2 == 0 {
+		kickRows = append(kickRows, 6)
+	}
 
 	for _, row := range kickRows {
 		volume := 0x30 + energy*3
@@ -129,6 +133,9 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 		volume := 0x28 + energy*3
 		p.Hit(at(bar, row), chSnare, "C-4", k.snare, song.VolOpts(volume, song.Pan(0x70+i*0x20))...)
 	}
+	if energy >= 2 && bar == bars-1 {
+		p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x18, song.Pan(0xA0))...)
+	}
 
 	for i, row := range []int{2, 6, 10, 14} {
 		volume := 0x14 + energy*2
@@ -139,10 +146,22 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	}
 }
 
+func octave(note string) string {
+	n, err := types.ParseNote(note)
+	if err != nil {
+		panic(err)
+	}
+
+	return types.Note(int(n) + 12).String()
+}
+
 func motif(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
 	positions := [6]int{0, 3, 6, 9, 12, 14}
 
 	for i, note := range c.melody {
+		if variation == 2 && bar%2 == 0 {
+			note = octave(note)
+		}
 		if variation == 0 && (i == 1 || i == 4) {
 			continue
 		}
@@ -275,11 +294,15 @@ func main() {
 		}),
 	}
 
-	intro := section(s, k, 0, 0, 0, true, false)
+	intro := section(s, k, 0, 0, 0, false, false)
+	for bar := range bars {
+		bellAccent(intro, k, bar, chordAt(bar, 0), 0x1C)
+	}
+
 	verse := section(s, k, 0, 1, 1, true, false)
 	interlude := section(s, k, 2, 1, 0, false, true)
 	lift := section(s, k, 0, 3, 2, true, true)
-	breakdown := section(s, k, 1, 0, 1, true, true)
+	breakdown := section(s, k, 1, 0, 1, true, false)
 	returning := section(s, k, 0, 2, 2, true, true)
 
 	s.Play(intro, verse, interlude, lift, breakdown, returning, ending(s, k))
