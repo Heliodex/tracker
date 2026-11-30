@@ -9,6 +9,7 @@ package main
 
 import (
 	"log"
+	"math"
 	"strings"
 
 	"github.com/Heliodex/tracker/recipe"
@@ -397,11 +398,13 @@ func parseSheet(sheet string) []string {
 	return rows
 }
 
-// volume ramps the song in over its first bars and out over its last, using the volume column
+// volume ramps the song in over its first two patterns and out over its last bars, using the volume column.
+// The fade-in rises by the same number of decibels each bar, from -30 dB at the first bar to full at the sixteenth
 func volume(bar int) []song.Opt {
 	switch {
-	case bar < 8:
-		return []song.Opt{song.Vol(0x10 + 64*(bar+1)/9)}
+	case bar < 16:
+		gain := math.Pow(10, (-30+30*float64(bar)/15)/20)
+		return []song.Opt{song.Vol(0x10 + int(64*gain))}
 	case bar >= bars-6:
 		return []song.Opt{song.Vol(0x10 + 64*(bars-bar)/7)}
 	}
