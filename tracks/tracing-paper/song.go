@@ -52,8 +52,8 @@ var (
 	// noise burst for the closed hat. It is played at C-6, so it lasts 0.08 seconds and reaches the top of the range
 	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
 
-	// a sine that sweeps from 160 Hz down to 45 Hz, for the kick, with a little noise for its click
-	kickRecipe = recipe.New(recipe.Frames(0.5)).Sine(160, 0.9).Sweep(45, 0.035).NoiseLevel(0.1)
+	// a sine that sweeps from 160 Hz down to 45 Hz, for the kick
+	kickRecipe = recipe.New(recipe.Frames(0.5)).Sine(160, 0.95).Sweep(45, 0.035)
 
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
