@@ -1011,11 +1011,9 @@ func kickSample() []float64 {
 		fStart = 200.0
 		fEnd = 50.0
 		pitchTime = 0.04
-		ampTime = 0.4
+		ampTime = 0.25
 		clickTime = 0.006
-		clickAmp = 0.12
-		tailAmp = 0.06
-		tailTime = 0.12
+		clickAmp = 0.15
 	)
 
 	body := make([]float64, frames)
@@ -1031,10 +1029,10 @@ func kickSample() []float64 {
 
 		seed = seed*1664525 + 1013904223
 		noise := float64(int32(seed)) / (1 << 31)
-		click[i] = noise * (clickAmp*math.Exp(-t/clickTime) + tailAmp*math.Exp(-t/tailTime))
+		click[i] = noise * clickAmp * math.Exp(-t/clickTime)
 	}
 
-	// scale the body so its peak is 0.8, and leave room for the click and noise tail, so the sum stays within full scale
+	// scale the body so its peak is 0.85, and leave room for the click, so the sum stays within full scale
 	peak := 0.0
 	for _, v := range body {
 		peak = max(peak, math.Abs(v))
@@ -1042,7 +1040,7 @@ func kickSample() []float64 {
 
 	samples := make([]float64, frames)
 	for i := range samples {
-		samples[i] = body[i]*0.8/peak + click[i]
+		samples[i] = body[i]*0.85/peak + click[i]
 	}
 
 	return samples
