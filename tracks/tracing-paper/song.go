@@ -46,22 +46,22 @@ var (
 
 // leadSheet is the lead, one bar per line
 const leadSheet = `
-	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 D#5 D#5 D#5 A#4 C#5 D#5 D#5
-	D#5 C#5 A#4 C#5 D#5 D#5 D#5 C#5 A#4 C#5 D#5 D#5 D#5 C#5 A#4 A#4
-	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 C5 C#5 D#5
-	D#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 C5
+	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F4
+	D#5 C#5 A#4 C#5 D#5 F4 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5
+	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
+	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
 	F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5
 	C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4
-	G#4 C5 C#5 D#5 D#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 C5 C#5 D#5
-	D#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 C5
-	A#4 C#5 D#5 A#4 F4 C#5 A#4 A#4 F4 F4 F4 F4 A#4 C#5 D#5 D#5
-	D#5 C#5 A#4 A#4 A#4 F4 F4 F4 F4 F4 F4 F4 D#5 C#5 A#4 A#4
-	G#4 C5 C#5 D#5 C#5 C5 G#4 G#4 G#4 D#5 C#5 C5 G#4 G#4 C#5 D#5
-	D#5 C5 G#4 G#4 G#4 G#4 C#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 G#4
-	G#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5
+	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
+	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
+	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F4
+	D#5 C#5 A#4 C#5 D#5 F4 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5
+	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
+	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
+	F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5
 	C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4
-	G#4 C5 C#5 D#5 D#5 C5 G#4 G#4 G#4 G#4 G#4 G#4 G#4 C5 C#5 D#5
-	D#5 C5 G#4 G#4 G#4 G#4 C#5 C5 G#4 C5 C#5 D#5 D#5 C5 G#4 F4
+	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
+	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
