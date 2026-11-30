@@ -52,8 +52,8 @@ var (
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
 
-	// punchy sine for the kick, around C3 when played at C-4, with a little second harmonic for its click
-	kickRecipe = recipe.New(recipe.Frames(0.3)).Sine(130.8, 0.85).Sine(261.6, 0.15)
+	// punchy sine for the kick, around G3 when played at C-4, above the sub so it is not masked, with harmonics and a click
+	kickRecipe = recipe.New(recipe.Frames(0.6)).Sine(196, 0.45).Square(196, 0.4).Duty(0.5).Sine(392, 0.1).NoiseLevel(0.1)
 
 	// mellow triangle with a second harmonic for the secondary melody
 	fluteRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.5).Sine(recipe.Note(256, "C-5"), 0.2)
@@ -1049,7 +1049,7 @@ func main() {
 		Builder: kickRecipe,
 		// the main percussion, at full volume
 		Pan: 128,
-		Envelope: song.Points(0, 64, 6, 28, 14, 0),
+		Envelope: song.Points(0, 64, 4, 56, 24, 40, 40, 0),
 	})
 
 	hat := s.Instrument(song.Instrument{
