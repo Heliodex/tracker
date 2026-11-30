@@ -155,7 +155,7 @@ func main() {
 	k := &kit{
 		reed: s.Instrument(song.Instrument{
 			Name: "tram reed",
-			Builder: recipe.New(1024).Saw(recipe.Note(1024, "C-4"), 0.18).Square(recipe.Note(1024, "C-5"), 0.055).Triangle(recipe.Note(1024, "G-4"), 0.055),
+			Builder: recipe.New(1024).Saw(recipe.Note(1024, "C-4"), 0.36).Square(recipe.Note(1024, "C-5"), 0.11).Triangle(recipe.Note(1024, "G-4"), 0.11),
 			Loop: true,
 			Volume: 48,
 			Envelope: song.Points(0, 0, 2, 64, 30, 48, 48, 0),
@@ -169,7 +169,7 @@ func main() {
 		}),
 		chord: s.Instrument(song.Instrument{
 			Name: "accordion chop",
-			Builder: recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.13).Saw(recipe.Note(1024, "C-5"), 0.05).Sine(recipe.Note(1024, "G-5"), 0.035),
+			Builder: recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.24).Saw(recipe.Note(1024, "C-5"), 0.09).Sine(recipe.Note(1024, "G-5"), 0.07),
 			Loop: true,
 			Volume: 42,
 			Envelope: song.Points(0, 64, 4, 42, 14, 0),
@@ -182,7 +182,7 @@ func main() {
 		}),
 		brush: s.Instrument(song.Instrument{
 			Name: "wire brush",
-			Builder: recipe.New(recipe.Frames(0.15)).NoiseLevel(0.24).Sine(190, 0.16),
+			Builder: recipe.New(recipe.Frames(0.15)).NoiseLevel(0.28).Sine(190, 0.18),
 			Volume: 42,
 			Envelope: song.Points(0, 64, 6, 0),
 		}),
@@ -194,7 +194,7 @@ func main() {
 		}),
 		bell: s.Instrument(song.Instrument{
 			Name: "platform bell",
-			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.40).Sine(recipe.Note(1024, "G-5"), 0.12).Sine(recipe.Note(1024, "D-6"), 0.05),
+			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.46).Sine(recipe.Note(1024, "G-5"), 0.14).Sine(recipe.Note(1024, "D-6"), 0.06),
 			Loop: true,
 			Volume: 34,
 			Envelope: song.Points(0, 64, 3, 34, 20, 0),
