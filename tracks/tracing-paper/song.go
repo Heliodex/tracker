@@ -610,6 +610,9 @@ func main() {
 		copy(c.rows[8*barsPerPattern*song.RowsPerBar:], pattern5)
 	}
 
+	// the melody only sounds in pattern 4 and on the first note of pattern 5, so the rest of its rows are cleared
+	clearRows(melodyNotes, 5*barsPerPattern*song.RowsPerBar+4, len(melodyNotes))
+
 	for _, c := range channels {
 		rows := c.rows
 		if len(rows) != bars*song.RowsPerBar {
