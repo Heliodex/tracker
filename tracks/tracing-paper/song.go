@@ -36,7 +36,7 @@ type (
 
 const (
 	// bars is the length of the song in bars, each of song.RowsPerBar rows
-	bars = 110
+	bars = 72
 
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
 	otherLevel = 16
@@ -70,9 +70,6 @@ var (
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
 
-	// a saw and square with a sine octave, for the synth lead in the chorus
-	chorusRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Square(recipe.Note(256, "C-4"), 0.3).Duty(0.5).Sine(recipe.Note(256, "C-5"), 0.15)
-
 	// a sharp square with a saw under it, for the secondary melody
 	melodyRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.25).Saw(recipe.Note(256, "C-4"), 0.25)
 
@@ -91,101 +88,9 @@ var (
 	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
 `
 
-	// leadTail is the lead from bar 57 to the end, one bar per line, transcribed from copy.opus
-	leadTail = `
-	. A#3 C#4 C#4 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 A#3 F4 A#3 A#3 F4 F4 F4 A#3 A#3 F4 C#4 F4 F4 F4 F4
-	F4 F4 F4 C#4 . . . F4 . . . . . F4 D#4 .
-	. . . . . F4 C#4 C#4 . C4 D#4 D#5 . F4 C#4 C#4
-	. . C#4 C#4 . D#4 F4 . . D#4 . . F4 F4 F4 F4
-	. A#4 C#4 C#4 . D#4 F4 F4 . . C#4 C#4 . . . C#4
-	. . C#4 C#4 . . F4 F4 . D#4 . . . F4 D#4 .
-	. C#4 . . . F4 C#4 C#4 . . D#4 D#5 . F4 . .
-	A#3 A#4 C#5 C#5 D#5 D#5 . F5 . D#5 D#5 A#3 A#3 F4 A#3 F5
-	. A#3 . C#5 D#5 D#5 F5 F5 . . C#5 C#5 . . . C#5
-	. A#4 . C#5 . D#5 F5 F5 . D#5 . G#5 . . . .
-	. C#4 D#5 D#5 . . . . C5 . . . . . . .
-	. . . C#5 . D#5 F5 . . D#5 . . . . . .
-	. A#4 C#5 C#5 . D#5 F5 F5 . D#5 C#5 C#5 . . . .
-	. A#4 . C#5 . D#5 F5 F5 . D#5 . G#5 . . . .
-	. C#5 D#5 D#5 . . . C#4 C5 . A#4 A#4 . G#4 . F4
-	. . . C#4 . . F4 F4 . A#3 . A#3 . . . .
-	A#3 A#3 C#4 C#4 . D#4 F4 F4 . . C#4 C#4 . A#3 . C#4
-	. . C#4 C#4 . . F4 F4 . . G#4 G#4 . F4 D#4 D#4
-	. C#4 . . F4 F4 C#4 C#4 C4 C4 D#4 D#4 F4 . . C#4
-	. . C#4 C#4 . . . F4 . . G#4 . F4 F4 F4 F4
-	. A#3 . . . D#4 . F4 . D#4 C#4 . . . . .
-	. . C#4 C#4 . . F4 F4 . . . G#4 . F4 D#4 D#5
-	. C#4 D#4 . . F4 . C#4 . C4 D#4 D#4 . . . .
-	A#3 A#4 . . . . F5 F5 D#5 D#5 D#5 A#3 . A#3 . F5
-	. A#3 C#5 C#5 D#5 D#5 . F5 . . . C#5 A#4 A#4 . C#5
-	. A#4 . C#5 . . F5 F5 . D#5 . G#5 . . . D#5
-	. C#5 D#5 D#5 . F5 . C#4 . . . D#5 . . . .
-	. A#4 . C#5 . D#5 F5 . . D#5 . . . . . .
-	. . . . . D#5 F5 F5 . . C#5 . A#4 . . C#5
-	. . . . . . . F5 . . . . . . . D#5
-	. C#5 D#5 A#3 . F5 C#4 A#3 . C4 C5 C5 . . C#5 C#5
-	. A#4 . A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 F4
-	. A#3 F4 F4 F4 F4 F4 F4 A#3 A#3 A#3 F4 F4 F4 F4 F4
-	F4 F4 F4 . . . . . . . . . . . . .
-	. . . . . . . . . . . D#4 . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . A#3 A#3 . . . . . . . C#5 . G4 C5 .
-	. A#3 . . A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	F4 F4 F4 A#3 F4 A#3 A#3 A#3 . A#3 A#3 F4 F4 F4 F4 F4
-	F4 F4 F4 F4 . . . . . . . D#4 . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . A#3 F4 . . . A#3 . . . . . . . .
-	. A#3 . . A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 F4 F4 A#3 A#3 F4 A#3 A#3 A#3 A#3 A#3 F4 F4 F4 F4 F4
-	A#3 F4 F4 A#3 A#3 . A#3 . A#3 . A#3 . . A#4 . A#3
-	. A#3 . A#3 . A#3 . A#3 . . . . . . . .
-	A#3 A#5 A#3 A#3 A#3 A#4 C#5 C#4 A#4 A#4 A#4 C#5 A#4 A#4 C#4 C#5
-	A#4 A#3 F5 C#5 A#3 C#4 A#3 A#3 A#4 A#4 A#3 A#3 A#3 A#4 A#4 F4
-`
-
-	// bassRoots is the chord root of each two-bar block from bar 9, one per block, which the sub holds for the whole block
+	// bassRoots is the chord root of each two-bar block from bar 9 to bar 56, which the sub holds for the whole block
 	bassRoots = `
-	A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2
-	G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2
-	F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 A#2 .
-`
-
-	// chorusLead is the synth lead in the chorus, bars 57 to 72, one bar per line. It is a rough transcription, still to be corrected
-	chorusLead = `
-	A#3 C#4 A#3 A#3 D#4 D#4 F4 F4 F4 F4 F4 G#4 F4 F4 F4 F4
-	F4 F4 C#4 C#4 F4 A#3 A#3 A#3 F4 D#4 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 A#3 C#4 F4 D#4 D#4 F4 C4 D#4 D#4 G#3 G#3 G#3 C4 G#3 A#3
-	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 A#3 F4 C4 G#3 G#3
-	A#3 A#3 A#3 A#3 D#4 A#3 A#3 A#3 D#4 C#4 G#3 G#3 A#3 A#3 A#3 A#3
-	A#3 A3 A#3 A#3 D#4 C#4 A#3 A#3 D#4 D#4 A#3 G#3 A#3 A#3 A#3 A#3
-	G#3 A#3 G#3 G#3 D#4 D#4 G#3 G#3 G#3 G#3 G#3 G#3 G#3 C4 G#3 G#3
-	G#3 G#3 D#4 D#4 G#3 G#3 G#3 G#3 G#3 G#3 G#3 A#3 F4 C4 G#3 G#3
-	G#3 C#4 A#3 A#3 A#3 A#3 A#3 C#4 D#4 A#3 A#3 C#4 F4 C#4 F4 D#4
-	D#4 D#4 C#4 A#3 A#3 A#3 D#4 C#4 D#4 D#4 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 C4 C#4 D#4 D#4 C4 G#3 C4 D#4 C#4 C#4 D#4 F4 F4 D#4 D#4
-	D#4 D#4 G#4 G#4 F4 F4 C#4 C#4 G#3 C#4 D#4 D#4 F4 F4 C#4 C#4
-	A#3 A#3 C#4 F#4 D#4 A#4 A#4 A#4 D#4 C#4 G#4 G#4 F4 F4 F4 F4
-	C4 A3 A#3 A#3 D#4 C#4 C#4 C#4 D#4 A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	A#3 C4 C#4 D#4 D#4 C4 C#4 C#4 D#4 G#4 G#4 D#4 F4 F4 D#4 D#4
-	D#4 C4 G#4 G#4 F4 F4 C#4 G#3 G#3 G#3 G#3 G#3 G#3 C4 F4 C4
-`
-
-	// melodyTail is the five notes of each bar from bar 57 to bar 64, one bar per line
-	melodyTail = `
-	A#3 D4 F4 G4 A#4
-	D#4 F4 D#4 F4 D#4
-	C#4 D#4 F4 C#4 F4
-	C#4 F4 G4 C4 F4
-	F#4 D#4 F4 D#4 C#4
-	C4 D#4 C4 C#4 D#4
-	B3 C#4 D#4 F4 G4
-	C#4 F4 G#4 C#4 F4
+	A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2
 `
 )
 
@@ -197,13 +102,6 @@ func emptyRows() []string {
 		rows[i] = "."
 	}
 
-	return rows
-}
-
-// chorusRows is the synth lead in the chorus: it plays from bar 57 to the end of pattern 8, and the pluck stays underneath it
-func chorusRows() []string {
-	rows := emptyRows()
-	copy(rows[56*song.RowsPerBar:], strings.Fields(chorusLead))
 	return rows
 }
 
@@ -260,8 +158,6 @@ func guitarRows(melody []string) []string {
 	for i := 768; i < 880; i += 4 {
 		rows[i] = "A#3"
 	}
-
-	rows[896] = "A#3"
 
 	return rows
 }
@@ -362,7 +258,7 @@ func guitarSample() []float64 {
 	return samples
 }
 
-// hatRows is the closed hat: sparse in bars 25 to 56, then on the offbeat 8ths, and not in the four-on-the-floor of pattern 6
+// hatRows is the closed hat: sparse in bars 25 to 56, and not in the four-on-the-floor of pattern 6
 func hatRows() []string {
 	rows := emptyRows()
 
@@ -371,12 +267,6 @@ func hatRows() []string {
 	}
 
 	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
-	for bar := 56; bar < 72; bar++ {
-		for _, r := range []int{2, 6, 10, 14} {
-			rows[bar*song.RowsPerBar+r] = "C-6"
-		}
-	}
-
 	return rows
 }
 
@@ -397,7 +287,7 @@ func clapRows() []string {
 	return rows
 }
 
-// kickRows is the kick: on the quarter notes from bar 49 to bar 72, and through pattern 6 on the rows set out in its body
+// kickRows is the kick: through pattern 6 on the rows set out in its body, and on the same rows as the snare from bar 25 to bar 56
 func kickRows() []string {
 	rows := emptyRows()
 
@@ -426,12 +316,6 @@ func kickRows() []string {
 
 	for r := 0x60; r < 0x70; r++ {
 		rows[fourOnFloorStart+r] = "C-4"
-	}
-
-	for bar := 56; bar < 72; bar++ {
-		for _, r := range []int{0, 4, 8, 12} {
-			rows[bar*song.RowsPerBar+r] = "C-4"
-		}
 	}
 
 	return rows
@@ -494,36 +378,30 @@ func kickSample() []float64 {
 	return samples
 }
 
-// leadRows is the lead: the phrase repeats through bar 48, pattern 6 runs a four-note cycle, and the rest is transcribed
+// leadRows is the lead: the phrase repeats through bar 48, and pattern 6 runs a four-note cycle
 func leadRows() []string {
 	phrase := strings.Fields(leadPhrase)
 	cycle := []string{"A#4", "C#5", "D#5", "F5"}
-	rows := make([]string, 0, bars*song.RowsPerBar)
+	rows := emptyRows()
 
 	for i := range 768 {
-		rows = append(rows, phrase[i%len(phrase)])
+		rows[i] = phrase[i%len(phrase)]
 	}
 
 	for i := range 128 {
-		rows = append(rows, cycle[i%len(cycle)])
+		rows[768+i] = cycle[i%len(cycle)]
 	}
 
-	return append(rows, strings.Fields(leadTail)...)
+	return rows
 }
 
-// melodyRows is the secondary melody: five notes in each bar from bar 33, each held until the next starts
+// melodyRows is the secondary melody: five notes in each bar from bar 33 to bar 56, each held until the next starts
 func melodyRows() []string {
-	cell := []string{"A#3", "C#4", "A#3", "C#4", "C-4"}
-	tail := strings.Fields(melodyTail)
+	notes := []string{"A#3", "C#4", "A#3", "C#4", "C-4"}
 	slots := []int{0, 4, 6, 8, 12}
 	rows := emptyRows()
 
-	for bar := 32; bar < 64; bar++ {
-		notes := cell
-
-		if bar >= 56 {
-			notes = tail[(bar-56)*len(slots) : (bar-55)*len(slots)]
-		}
+	for bar := 32; bar < 56; bar++ {
 
 		for k, slot := range slots {
 			end := song.RowsPerBar
@@ -608,7 +486,7 @@ func padRows(bass []string) []string {
 	return rows
 }
 
-// volume fades the lead in over the first pattern and out over the last bars, using the volume column.
+// volume fades the lead in over the first pattern, using the volume column.
 // The fade-in rises by the same number of decibels each bar, from -30 dB at the first bar to full at the eighth
 func volume(bar int) []song.Opt {
 	switch {
@@ -616,8 +494,6 @@ func volume(bar int) []song.Opt {
 		gain := math.Pow(10, (-30+30*float64(bar)/7)/20)
 
 		return []song.Opt{song.Vol(0x10 + int(leadLevel*gain))}
-	case bar >= bars-6:
-		return []song.Opt{song.Vol(0x10 + otherLevel*(bars-bar)/7)}
 	}
 
 	return nil
@@ -627,7 +503,7 @@ func main() {
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
 	const barsPerPattern = 8
 
-	s := song.New("tracing paper", "Claude Haiku 5.5", 11)
+	s := song.New("tracing paper", "Claude Haiku 5.5", 10)
 
 	s.Timing(6, 120)
 
@@ -671,15 +547,6 @@ func main() {
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
 	// a saw and square with a sine octave, for the synth lead in the chorus
-	chorusLead := s.Instrument(song.Instrument{
-		Name: "synth lead",
-		Volume: 24,
-		Builder: chorusRecipe,
-		Loop: true,
-		Pan: 80,
-		Envelope: song.Points(0, 64, 6, 56, 40, 40, 80, 0),
-	})
-
 	clap := s.Instrument(song.Instrument{
 		Name: "clap",
 		WAV: toWAV(clapSample()),
@@ -727,7 +594,6 @@ func main() {
 		{snare, 7, snareRows(), true, true, false},
 		{guitar, 8, guitarRows(melodyNotes), false, true, false},
 		{clap, 9, clapRows(), true, true, false},
-		{chorusLead, 10, chorusRows(), false, false, false},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
 
@@ -736,6 +602,13 @@ func main() {
 	}
 
 	s.Play(pats...)
+
+	// patterns 7 and 8, the chorus, start as copies of pattern 5, to be changed from there
+	for _, c := range channels {
+		pattern5 := c.rows[5*barsPerPattern*song.RowsPerBar : 6*barsPerPattern*song.RowsPerBar]
+		copy(c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar], pattern5)
+		copy(c.rows[8*barsPerPattern*song.RowsPerBar:], pattern5)
+	}
 
 	for _, c := range channels {
 		rows := c.rows
