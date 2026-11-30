@@ -278,18 +278,20 @@ func clearRows(rows []string, start, end int) {
 	}
 }
 
-// percussionLoop sets the drums of patterns 6 and 7 to a kick, hat, clap and hat loop, one of them on each beat of every bar
+// percussionLoop sets the drums of patterns 6 and 7 to a kick, hat, clap and hat loop, one drum every half beat of every bar
 func percussionLoop(kick, hat, clap, snare []string) {
 	const start, end = 6 * 8 * song.RowsPerBar, 8 * 8 * song.RowsPerBar
 	for _, notes := range [][]string{kick, hat, clap, snare} {
 		clearRows(notes, start, end)
 	}
 
+	// the loop runs twice per beat, so its hats fall on the half beats
 	for row := start; row < end; row += song.RowsPerBar {
-		kick[row] = "C-4"
-		hat[row+4] = "C-6"
-		clap[row+8] = "C-4"
-		hat[row+12] = "C-6"
+		kick[row], kick[row+8] = "C-4", "C-4"
+		clap[row+4], clap[row+12] = "C-4", "C-4"
+		for _, r := range []int{2, 6, 10, 14} {
+			hat[row+r] = "C-6"
+		}
 	}
 }
 
