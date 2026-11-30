@@ -23,7 +23,7 @@ type (
 
 	arrangement struct {
 		energy int
-		lead, arpeggio, bell, lift bool
+		lead, arpeggio, bell, lift, resolve bool
 	}
 )
 
@@ -97,10 +97,13 @@ func barChord(bar int) chord {
 
 func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 	p := s.Pattern(rows)
-	padVolume := 0x14 + config.energy*3
+	padVolume := 0x20 + config.energy*3
 
 	for bar := range bars {
 		c := barChord(bar)
+		if config.resolve && bar == bars-1 {
+			c = progression[0]
+		}
 
 		for voice, note := range c.pad {
 			p.Hit(at(bar, 0), chPadLow+voice, note, k.pad, song.VolOpts(padVolume, song.Pan(0x50+voice*0x30))...)
@@ -166,6 +169,9 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 					continue
 				}
 				volume := 0x32 + config.energy*3
+				if config.energy == 0 {
+					volume = 0x26
+				}
 				if i == 4 {
 					volume += 4
 				}
@@ -253,13 +259,13 @@ func main() {
 		}),
 	}
 
-	intro := makeSection(s, k, arrangement{energy: 0, bell: true})
+	intro := makeSection(s, k, arrangement{energy: 0, lead: true, bell: true})
 	theme := makeSection(s, k, arrangement{energy: 1, lead: true, bell: true})
 	interlock := makeSection(s, k, arrangement{energy: 2, lead: true, arpeggio: true})
 	breakdown := makeSection(s, k, arrangement{energy: 0, lead: true, bell: true})
 	build := makeSection(s, k, arrangement{energy: 2, arpeggio: true, lift: true})
 	finale := makeSection(s, k, arrangement{energy: 3, lead: true, arpeggio: true, bell: true, lift: true})
-	outro := makeSection(s, k, arrangement{energy: 0, lead: true})
+	outro := makeSection(s, k, arrangement{energy: 0, lead: true, resolve: true})
 
 	s.Play(intro, theme, interlock, breakdown, build, finale, interlock, outro)
 
