@@ -155,7 +155,7 @@ func main() {
 	k := &kit{
 		reed: s.Instrument(song.Instrument{
 			Name: "tram reed",
-			Builder: recipe.New(1024).Saw(recipe.Note(1024, "C-4"), 0.36).Square(recipe.Note(1024, "C-5"), 0.11).Triangle(recipe.Note(1024, "G-4"), 0.11),
+			Builder: recipe.New(1024).Saw(recipe.Note(1024, "C-4"), 0.54).Square(recipe.Note(1024, "C-5"), 0.165).Triangle(recipe.Note(1024, "G-4"), 0.165),
 			Loop: true,
 			Volume: 48,
 			Envelope: song.Points(0, 0, 2, 64, 30, 48, 48, 0),
@@ -169,7 +169,7 @@ func main() {
 		}),
 		chord: s.Instrument(song.Instrument{
 			Name: "accordion chop",
-			Builder: recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.24).Saw(recipe.Note(1024, "C-5"), 0.09).Sine(recipe.Note(1024, "G-5"), 0.07),
+			Builder: recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.36).Saw(recipe.Note(1024, "C-5"), 0.135).Sine(recipe.Note(1024, "G-5"), 0.105),
 			Loop: true,
 			Volume: 42,
 			Envelope: song.Points(0, 64, 4, 42, 14, 0),
