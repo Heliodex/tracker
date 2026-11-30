@@ -1001,19 +1001,22 @@ func volume(bar int) []song.Opt {
 	return nil
 }
 
-// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 50 Hz,
-// an amplitude that decays over about half a second, and a short, quiet noise transient on the attack.
+// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 68 Hz,
+// driven into a soft clip so its odd harmonics carry it on a small speaker, an amplitude that decays over about a third
+// of a second, and a short noise transient on the attack.
 // It is written at the tracker's base rate, so it sounds at its own pitch at C-4
 func kickSample() []float64 {
 	const (
 		rate = 8363
 		frames = 4182 // half a second at the base rate
 		fStart = 200.0
-		fEnd = 50.0
+		fEnd = 68.0
 		pitchTime = 0.04
-		ampTime = 0.25
-		clickTime = 0.006
-		clickAmp = 0.15
+		ampTime = 0.38
+		// drive is how hard the body is pushed into the clip, which turns the sine into a fuller wave
+		drive = 3.0
+		clickTime = 0.005
+		clickAmp = 0.2
 	)
 
 	body := make([]float64, frames)
@@ -1025,22 +1028,22 @@ func kickSample() []float64 {
 		t := float64(i) / rate
 		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
 		phase += 2 * math.Pi * freq / rate
-		body[i] = math.Sin(phase) * math.Exp(-t/ampTime)
+		body[i] = math.Tanh(drive*math.Sin(phase)) / math.Tanh(drive) * math.Exp(-t/ampTime)
 
 		seed = seed*1664525 + 1013904223
 		noise := float64(int32(seed)) / (1 << 31)
 		click[i] = noise * clickAmp * math.Exp(-t/clickTime)
 	}
 
-	// scale the body so its peak is 0.85, and leave room for the click, so the sum stays within full scale
+	// scale the body and the click together so the peak is 0.9, which uses nearly all of the sample's range
 	peak := 0.0
-	for _, v := range body {
-		peak = max(peak, math.Abs(v))
+	for i := range body {
+		peak = max(peak, math.Abs(body[i]+click[i]))
 	}
 
 	samples := make([]float64, frames)
 	for i := range samples {
-		samples[i] = body[i]*0.85/peak + click[i]
+		samples[i] = (body[i] + click[i]) * 0.9 / peak
 	}
 
 	return samples
