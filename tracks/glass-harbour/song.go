@@ -61,16 +61,16 @@ const (
 )
 
 var (
-	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.16).Triangle(263.5, 0.12).Sine(recipe.Note(512, "C-3"), 0.08).String()
+	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.16).Triangle(263.5, 0.12).Sine(recipe.Note(512, "C-3"), 0.08)
 	// layers are at C-4, the sample's base note, so a bass note sounds at its own pitch
-	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-4"), 0.14).String()
-	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.3).Sine(recipe.Note(256, "C-5"), 0.06).String()
-	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-5"), 0.1).Sine(recipe.Note(256, "C-6"), 0.03).String()
-	pluckRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.2).Triangle(recipe.Note(512, "C-5"), 0.05).String()
+	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-4"), 0.14)
+	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.2).Duty(0.3).Sine(recipe.Note(256, "C-5"), 0.06)
+	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-5"), 0.1).Sine(recipe.Note(256, "C-6"), 0.03)
+	pluckRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.2).Triangle(recipe.Note(512, "C-5"), 0.05)
 	// the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
-	kickRecipe = recipe.New(2000).Sine(240, 0.9).Sine(480, 0.2).Noise(2000, 0.03).String()
-	snareRecipe = recipe.New(2400).Noise(900, 0.5).Triangle(200, 0.2).String()
-	hatRecipe = recipe.New(400).Noise(4000, 0.35).String()
+	kickRecipe = recipe.New(2000).Sine(240, 0.9).Sine(480, 0.2).Noise(2000, 0.03)
+	snareRecipe = recipe.New(2400).Noise(900, 0.5).Triangle(200, 0.2)
+	hatRecipe = recipe.New(400).Noise(4000, 0.35)
 
 	// progression is i - VI - III - VII in D minor
 	progression = []string{"Dm", "A#", "F", "C"}
@@ -318,7 +318,7 @@ func main() {
 	k := &kit{
 		pad: s.Instrument(song.Instrument{
 			Name: "pad",
-			Recipe: padRecipe,
+			Builder: padRecipe,
 			OffCycle: true,
 			Loop: true,
 			Volume: 28,
@@ -328,7 +328,7 @@ func main() {
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "bass",
-			Recipe: bassRecipe,
+			Builder: bassRecipe,
 			Loop: true,
 			Volume: 48,
 			Pan: 128,
@@ -336,7 +336,7 @@ func main() {
 		}),
 		lead: s.Instrument(song.Instrument{
 			Name: "lead",
-			Recipe: leadRecipe,
+			Builder: leadRecipe,
 			Loop: true,
 			Volume: 34,
 			Pan: 96,
@@ -345,7 +345,7 @@ func main() {
 		}),
 		counter: s.Instrument(song.Instrument{
 			Name: "counter",
-			Recipe: counterRecipe,
+			Builder: counterRecipe,
 			Loop: true,
 			Volume: 40,
 			Pan: 160,
@@ -354,28 +354,28 @@ func main() {
 		}),
 		pluck: s.Instrument(song.Instrument{
 			Name: "pluck",
-			Recipe: pluckRecipe,
+			Builder: pluckRecipe,
 			Volume: 36,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
-			Recipe: kickRecipe,
+			Builder: kickRecipe,
 			Volume: 58,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
 		snare: s.Instrument(song.Instrument{
 			Name: "snare",
-			Recipe: snareRecipe,
+			Builder: snareRecipe,
 			Volume: 44,
 			Pan: 96,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
-			Recipe: hatRecipe,
+			Builder: hatRecipe,
 			Volume: 30,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
