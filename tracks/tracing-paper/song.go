@@ -43,6 +43,9 @@ const (
 	// leadLevel is the volume of the main melody, a little under the other instruments
 	leadLevel = 13
 
+	// synthLevel is the volume of the low synth, a little above the other instruments, so it sits on top
+	synthLevel = 28
+
 	// leftPan and rightPan are the sides the secondary melody alternates between
 	leftPan = 48
 	rightPan = 208
@@ -58,7 +61,7 @@ var (
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.7).Sine(recipe.Note(256, "C-5"), 0.25)
 
 	// loud, bright square and saw for the low background synth, with an octave sine underneath. It sits near full scale
-	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.6).Duty(0.5).Saw(recipe.Note(256, "C-4"), 0.3).Sine(recipe.Note(256, "C-5"), 0.1)
+	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.25).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.1)
 
 	// noise burst for the closed hat. It is played at C-6, so it lasts 0.08 seconds and reaches the top of the range
 	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
@@ -1105,7 +1108,7 @@ func main() {
 
 	synth := s.Instrument(song.Instrument{
 		Name: "synth",
-		Volume: otherLevel,
+		Volume: synthLevel,
 		Builder: synthRecipe,
 		Loop: true,
 		Pan: 128,
