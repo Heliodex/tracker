@@ -126,14 +126,14 @@ const leadSheet = `
 	C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4
 	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
 	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
-	. A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3
-	. A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3
-	. A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3
-	. A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3
-	. A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3 A#3 A#3 A#3 A#3
-	. A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 A#3 A#3 . A#3 . A#3
-	. . A#3 A#3 . . . A#3 . . . A#3 . . A#3 A#3
-	. . A#3 F4 . . A#3 A#3 . . . . . . . .
+	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5
+	D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5
+	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
+	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
+	F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5
+	C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4
+	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
+	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
 	. A#3 C#4 C#4 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
 	A#3 A#3 F4 A#3 A#3 F4 F4 F4 A#3 A#3 F4 C#4 F4 F4 F4 F4
 	F4 F4 F4 C#4 . . . F4 . . . . . F4 D#4 .
@@ -240,14 +240,14 @@ const bassSheet = `
 	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
 	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
 	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
 	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
@@ -354,14 +354,14 @@ const padSheet = `
 	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
 	D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3
 	D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3
-	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
-	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
-	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
-	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
-	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
-	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
 	F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3
 	F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3
+	D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3
+	D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3
+	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
+	C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3 C#3
+	D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3
+	D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3
 	F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3
 	F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3 F3
 	D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3 D#3
@@ -468,14 +468,14 @@ const kickSheet = `
 	. . . . . . C-4 . . . C-4 . . C-4 . .
 	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
 	. . . . . . C-4 . . . C-4 . . C-4 . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
-	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	. . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	. . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	. . . . . . C-4 . . . C-4 . . C-4 . .
+	C-4 . . . . . C-4 . . . C-4 . . C-4 . .
+	. . . . . . C-4 . . . C-4 . . C-4 . .
 	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
 	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
 	C-4 . . . C-4 . . . C-4 . . . C-4 . . .
@@ -582,14 +582,14 @@ const hatSheet = `
 	. . . . . . . . C-6 . . . . . . .
 	. . . . . . . . C-6 . . . . . . .
 	. . . . . . . . C-6 . . . . . . .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
-	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
+	. . . . . . . . C-6 . . . . . . .
+	. . . . . . . . C-6 . . . . . . .
+	. . . . . . . . C-6 . . . . . . .
+	. . . . . . . . C-6 . . . . . . .
+	. . . . . . . . C-6 . . . . . . .
+	. . . . . . . . C-6 . . . . . . .
+	. . . . . . . . C-6 . . . . . . .
+	. . . . . . . . C-6 . . . . . . .
 	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
 	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
 	. . C-6 . . . C-6 . . . C-6 . . . C-6 .
@@ -696,14 +696,14 @@ const synthSheet = `
 	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
 	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
 	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
-	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2 F#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
+	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
 	A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2 A#2
 	G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2 G#2
@@ -811,13 +811,13 @@ const snareSheet = `
 	. . . . . . . . . . . . . . . .
 	C-4 . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
+	C-4 . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
+	C-4 . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
+	C-4 . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
-	. . . . . . . . . . . . . . . .
+	C-4 . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -924,14 +924,14 @@ const melodySheet = `
 	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
 	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
 	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
-	A#3 A#3 A#3 A#3 C4 C4 F4 F4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
-	A#3 A#3 A#3 A#3 C4 C4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
-	A#3 A#3 A#3 A#3 C4 C4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
-	A#3 A#3 A#3 A#3 C4 C4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
-	A#3 A#3 A#3 A#3 C4 C4 C#4 C#4 A#3 A#3 A#3 A#3 F4 F4 F4 F4
-	A#3 A#3 A#3 A#3 C4 C4 F4 F4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
-	B3 B3 B3 B3 A#3 A#3 C4 C4 A#3 A#3 A#3 A#3 B3 B3 B3 B3
-	F4 F4 F4 F4 C#4 C#4 D#4 D#4 A#3 A#3 A#3 A#3 C4 C4 C4 C4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
+	A#3 A#3 A#3 A#3 C#4 C#4 A#3 A#3 C#4 C#4 C#4 C#4 C-4 C-4 C-4 C-4
 	A#3 A#3 A#3 A#3 D4 D4 F4 F4 G4 G4 G4 G4 A#4 A#4 A#4 A#4
 	D#4 D#4 D#4 D#4 F4 F4 D#4 D#4 F4 F4 F4 F4 D#4 D#4 D#4 D#4
 	C#4 C#4 C#4 C#4 D#4 D#4 F4 F4 C#4 C#4 C#4 C#4 F4 F4 F4 F4
@@ -940,6 +940,120 @@ const melodySheet = `
 	C4 C4 C4 C4 D#4 D#4 C4 C4 C#4 C#4 C#4 C#4 D#4 D#4 D#4 D#4
 	B3 B3 B3 B3 C#4 C#4 D#4 D#4 F4 F4 F4 F4 G4 G4 G4 G4
 	C#4 C#4 C#4 C#4 F4 F4 G#4 G#4 C#4 C#4 C#4 C#4 F4 F4 F4 F4
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+`
+
+// guitarSheet is the plucked guitar, one bar per line. It enters on the last two notes of pattern 5 and plays the chord root an octave up until the end of pattern 6
+const guitarSheet = `
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
+	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
+	A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
+	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
+	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
+	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
+	F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3 F#3
+	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
+	G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3 G#3
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
+	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -1084,8 +1198,54 @@ func toWAV(samples []float64) []byte {
 	return file
 }
 
+// guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack.
+// It is written at the tracker's base rate, so it sounds at its own pitch at C-4
+func guitarSample() []float64 {
+	const (
+		rate = 8363
+		frames = 33452 // four seconds at the base rate, so a chord rings until the next
+		freq = 261.63
+	)
+
+	// the harmonics of the string, with the time constant in seconds of each one's decay
+	partials := []struct{ amp, decay float64 }{{1, 3.0}, {0.5, 2.0}, {0.3, 1.2}, {0.15, 0.6}, {0.08, 0.3}}
+	samples := make([]float64, frames)
+	seed := uint32(0x2545f491)
+
+	for i := range samples {
+		t := float64(i) / rate
+
+		v := 0.0
+		for h, p := range partials {
+			v += p.amp * math.Sin(2*math.Pi*freq*float64(h+1)*t) * math.Exp(-t/p.decay)
+		}
+
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+		samples[i] = v + noise*0.2*math.Exp(-t/0.008)
+	}
+
+	// soft clip the wave, which makes it fuller and so louder over its length
+	const drive = 2.5
+	for i, v := range samples {
+		samples[i] = math.Tanh(drive*v) / math.Tanh(drive)
+	}
+
+	// scale so the peak sits just under full scale
+	peak := 0.0
+	for _, v := range samples {
+		peak = max(peak, math.Abs(v))
+	}
+
+	for i := range samples {
+		samples[i] *= 0.95 / peak
+	}
+
+	return samples
+}
+
 func main() {
-	s := song.New("tracing paper", "Claude Haiku 5.5", 8)
+	s := song.New("tracing paper", "Claude Haiku 5.5", 9)
 	s.Timing(6, 120)
 
 	lead := s.Instrument(song.Instrument{
@@ -1132,6 +1292,13 @@ func main() {
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
 
+	guitar := s.Instrument(song.Instrument{
+		Name: "guitar",
+		// the loudest part of the track, at full volume
+		WAV: toWAV(guitarSample()),
+		Pan: 128,
+	})
+
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
 		// the main percussion, at full volume, in the style of a MilkySynth kick
@@ -1167,6 +1334,7 @@ func main() {
 		{kick, 5, kickSheet, true, true, false},
 		{hat, 6, hatSheet, true, true, false},
 		{snare, 7, snareSheet, true, true, false},
+		{guitar, 8, guitarSheet, false, true, false},
 	}
 
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
