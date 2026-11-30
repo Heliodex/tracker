@@ -37,7 +37,7 @@ The text format is now write-only: `tracker export` writes it for inspection, bu
 
 ## Writing a song as Go code
 
-- `s.Instrument` adds a sample and its playback settings. A recipe is inline text; see `recipe/recipe.go` for the syntax. A `song.go` can also synthesise samples in memory and pass WAV bytes to `song.Instrument`, so a folder needs no sample files. Keep looping samples to whole cycles, as for a recipe: see `tracks/marmelade-rain/song.go`.
+- `s.Instrument` adds a sample and its playback settings. The sample is one of `Recipe` (inline recipe text; see `recipe/recipe.go` for the syntax), `Builder` (a `recipe.New(...)` chain, with no `.String()`, which is what the tracks use), or `WAV`. Set only one of them. A `song.go` can also synthesise samples in memory and pass WAV bytes to `song.Instrument`, so a folder needs no sample files. Keep looping samples to whole cycles, as for a recipe: see `tracks/marmelade-rain/song.go`.
 - `s.Pattern` adds a fixed-size grid. `Hit`, `HitBar`, `Line` and `HitRows` write cells; `Play` appends patterns to the order. `RowsPerBar` is 16.
 - Existing tracks use `//go:embed samples` for WAV files that are not recipes; tracks/cool-guy is an example.
 - To listen to a recipe alone, render it outside the song folder: `go run ./cmd/tracker render -o /tmp/lead.wav path/to/recipe.txt`.
@@ -55,7 +55,8 @@ The text format is now write-only: `tracker export` writes it for inspection, bu
 - `VolOpts` returns `[]song.Opt`, so spread it: `song.VolOpts(vol, pan)...`. For the common case, `song.VolPan(vol, pan)` returns one `Opt` and needs no spread.
 - `song.At(bar, row)` does not check the pattern length. Prefer `p.HitBar(bar, row, ch, ...)`, and use `p.Rows()` and `p.Channels()` for bounds.
 - `Instrument.Volume`, `Pan` and `Fadeout` treat zero as their default (`FullVolume` 64, `CentrePan` 128, `DefaultFadeout` 256), not as a literal zero.
-- `recipe.Builder.New` starts at 16-bit, while a text recipe defaults to 8-bit. Call `Eight()` if 8-bit matters.
+- `recipe.New` (the Builder) starts at 16-bit, while a text recipe defaults to 8-bit. Call `Eight()` if 8-bit matters.
+- Prefer `Builder: recipe.New(...)...` in tracks over `Recipe:` text. A `Recipe` string still works, and the text tests rely on it.
 - `tracker export -o` names a folder when the module has instruments, as `-d` does. `tracker build` runs `song.go` and overwrites `song.xm` and `song.opus`.
 - A looping recipe's sine frequencies must be exact multiples of `recipe.Rate / Frames`. A value rounded to six digits, such as `392.016` for 64 frames, fails the loop check, while `392.015625` passes. Print them at full precision, or compute them as `k * recipe.Rate / Frames`.
 - A layer's amplitude must be from 0 to 1, and a sum is only scaled down when it passes full scale. Scale a fitted sample whose fundamental is above 1 by hand, or it will not build.
