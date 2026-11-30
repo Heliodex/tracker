@@ -17,6 +17,12 @@ func (rc *Recipe) Loopable() error {
 			continue
 		}
 
+		// a sweep ends at a different pitch from where it starts, so the wave cannot meet itself at the loop point
+		if l.sweepTo != 0 {
+			bad = append(bad, fmt.Sprintf("%g Hz sweeping to %g Hz", l.freq, l.sweepTo))
+			continue
+		}
+
 		if cycles := l.freq * float64(rc.Frames) / Rate; math.Abs(cycles-math.Round(cycles)) > 1e-9 {
 			bad = append(bad, fmt.Sprintf("%g Hz is %.3f cycles", l.freq, cycles))
 		}

@@ -46,6 +46,18 @@ func TestSweepPhaseMatchesFrequency(t *testing.T) {
 	}
 }
 
+func TestSweepIsNotLoopable(t *testing.T) {
+	// 160 Hz is a whole number of cycles over 4182 frames, but the sweep still ends at another pitch
+	rc, err := Parse(strings.NewReader("Frames: 4182\nLayer: sine 160 1 sweep=45 sweep_time=0.035\n"))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+
+	if err := rc.Loopable(); err == nil {
+		t.Errorf("a sweeping layer should not be loopable")
+	}
+}
+
 func TestSweepRendersAndMatchesBuilder(t *testing.T) {
 	built := New(Frames(0.5)).Sine(160, 1).Sweep(45, 0.035).String()
 	want := "Frames: 4182\nBits: 16\nLayer: sine 160 1 sweep=45 sweep_time=0.035\n"
