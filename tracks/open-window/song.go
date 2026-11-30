@@ -62,25 +62,25 @@ var (
 	stabCh = [2]int{chStab1, chStab2}
 
 	// A soft, warm lead of a triangle with a little sine on top
-	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.9).Sine(recipe.Note(256, "C-5"), 0.2).Square(recipe.Note(256, "C-4"), 0.07).String()
+	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.9).Sine(recipe.Note(256, "C-5"), 0.2).Square(recipe.Note(256, "C-4"), 0.07)
 
 	// A round sine and saw bass, pitched to C-4 and played two octaves down
-	bassRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Sine(recipe.Note(256, "C-4"), 0.9).String()
+	bassRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Sine(recipe.Note(256, "C-4"), 0.9)
 
 	// A soft, wide pad of a triangle over a sine an octave below
-	padRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.45).Sine(recipe.Note(1024, "C-3"), 0.3).Triangle(recipe.Note(1024, "C-5"), 0.1).String()
+	padRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.45).Sine(recipe.Note(1024, "C-3"), 0.3).Triangle(recipe.Note(1024, "C-5"), 0.1)
 
 	// A bright, plucky stab of a square with a sine an octave up
-	stabRecipe = recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.24).Sine(recipe.Note(1024, "C-5"), 0.37).Triangle(recipe.Note(1024, "C-4"), 0.3).String()
+	stabRecipe = recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.24).Sine(recipe.Note(1024, "C-5"), 0.37).Triangle(recipe.Note(1024, "C-4"), 0.3)
 
 	// A punchy sub kick, one-shot, played at C-4 so its 60 Hz sine sounds at its own pitch
-	kickRecipe = recipe.New(3000).Sine(60, 0.95).Sine(120, 0.12).NoiseLevel(0.06).String()
+	kickRecipe = recipe.New(3000).Sine(60, 0.95).Sine(120, 0.12).NoiseLevel(0.06)
 
 	// A dry clap made of two noise bursts
-	clapRecipe = recipe.New(2400).NoiseLevel(0.9).Triangle(190, 0.22).String()
+	clapRecipe = recipe.New(2400).NoiseLevel(0.9).Triangle(190, 0.22)
 
 	// A short bright closed hat
-	hatRecipe = recipe.New(500).NoiseLevel(0.9).String()
+	hatRecipe = recipe.New(500).NoiseLevel(0.9)
 
 	// progression is the four-bar loop F - G - Am - G in C major
 	progression = []string{"F", "G", "Am", "G"}
@@ -222,7 +222,7 @@ func main() {
 	k := &kit{
 		lead: s.Instrument(song.Instrument{
 			Name: "lead",
-			Recipe: leadRecipe,
+			Builder: leadRecipe,
 			Loop: true,
 			Volume: 36,
 			Pan: 112,
@@ -230,7 +230,7 @@ func main() {
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "bass",
-			Recipe: bassRecipe,
+			Builder: bassRecipe,
 			Loop: true,
 			Volume: 48,
 			Pan: 128,
@@ -238,7 +238,7 @@ func main() {
 		}),
 		pad: s.Instrument(song.Instrument{
 			Name: "pad",
-			Recipe: padRecipe,
+			Builder: padRecipe,
 			Loop: true,
 			Volume: 24,
 			Pan: 128,
@@ -247,7 +247,7 @@ func main() {
 		}),
 		stab: s.Instrument(song.Instrument{
 			Name: "stab",
-			Recipe: stabRecipe,
+			Builder: stabRecipe,
 			Volume: 30,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 8, 20, 16, 0),
@@ -255,21 +255,21 @@ func main() {
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "kick",
-			Recipe: kickRecipe,
+			Builder: kickRecipe,
 			Volume: 56,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 30, 0),
 		}),
 		clap: s.Instrument(song.Instrument{
 			Name: "clap",
-			Recipe: clapRecipe,
+			Builder: clapRecipe,
 			Volume: 40,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
-			Recipe: hatRecipe,
+			Builder: hatRecipe,
 			Volume: 28,
 			Pan: 120,
 			Envelope: song.Points(0, 64, 4, 0),
