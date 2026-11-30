@@ -1,3 +1,6 @@
+// A slow, D-minor nocturnal groove with a four-chord cycle, a rising plucked
+// figure and a bell motif. The arrangement moves through an airy intro, two
+// builds, a stripped bridge, a final return and a short unresolved-feeling tail.
 package main
 
 import (
@@ -290,9 +293,11 @@ func main() {
 	bell := s.Instrument(song.Instrument{
 		Name: "tin bell",
 		Builder: recipe.New(recipe.Frames(0.72)).
-			Sine(440, 0.65).
-			Sine(880*1.41, 0.16),
+			Sine(261.625, 0.62).
+			Sine(698.3, 0.19).
+			Sine(1021.7, 0.08),
 		Volume: 42,
+		Envelope: song.Points(0, 64, 2, 46, 7, 0),
 		Fadeout: 9000,
 	})
 	pluck := s.Instrument(song.Instrument{
@@ -302,6 +307,7 @@ func main() {
 			Sine(523.25, 0.17).
 			Sine(784.875, 0.06),
 		Volume: 38,
+		Envelope: song.Points(0, 64, 2, 42, 5, 0),
 		Fadeout: 7000,
 	})
 	wash := s.Instrument(song.Instrument{
