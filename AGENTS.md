@@ -78,6 +78,7 @@ This builds each song folder in `tracks/` and writes `opus/name - creator.opus`.
 - A looping sample must hold a whole number of cycles of every layer, or it clicks at the loop point. Write pitched layers with `recipe.Note(frames, "C-4")`, which snaps to a whole number of cycles for that frame count, e.g. `recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.3)`. Don't copy the raw frequency between frame counts: 261.34375 is whole cycles for 256 frames but not for 1600.
 - Two copies of a wave with `Phase(0.5)` cancel all odd harmonics, the fundamental included: a saw pad made that way sounds an octave up and hollow. Use harmonic multiples for thickness instead, or a small phase offset when a little beating is wanted.
 - The kick is tuned by note: a 200 Hz sine played at `C-2` sounds at 50 Hz. Don't write the wanted frequency into the recipe if the note is transposed.
+- An instrument at full volume cannot be raised by the module: XM volume stops at 64, and the render applies a fixed mix level, so a lone sample peaks about 13 dB below the mix's peak. Make a drum louder in its own sample instead, by weighing the waveform toward its peak (a soft clip or a fuller wave, if the peak is already near full scale) and by how long it decays. Judge it by measured loudness over a section, not by peak level: `ffmpeg -ss 96 -t 32 -i song.opus -af ebur128=peak=true -f null -`.
 
 # Code style guidelines
 
