@@ -28,6 +28,8 @@ type (
 		strikeEvery bool
 		// oneShot is a drum: a rest does not send a note off, so the sound plays out on its own
 		oneShot bool
+		// alternatePan puts each new note on alternating sides, left and then right
+		alternatePan bool
 	}
 )
 
@@ -37,6 +39,10 @@ const (
 
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
 	otherLevel = 16
+
+	// leftPan and rightPan are the sides the secondary melody alternates between
+	leftPan = 48
+	rightPan = 208
 )
 
 var (
@@ -57,8 +63,8 @@ var (
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
 
-	// mellow triangle with a second harmonic for the secondary melody
-	fluteRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.5).Sine(recipe.Note(256, "C-5"), 0.2)
+	// a sharp square with a saw under it, for the secondary melody
+	melodyRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.25).Saw(recipe.Note(256, "C-4"), 0.25)
 
 	// soft saw pad
 	padRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.2)
@@ -862,7 +868,7 @@ const snareSheet = `
 	. . . . . . . . . . . . . . . .
 `
 
-// melodySheet is the secondary melody, one bar per line, from bar 33 to bar 64
+// melodySheet is the secondary melody, one bar per line, from bar 33 to bar 64: a note on each beat, held for two rows
 const melodySheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -896,38 +902,38 @@ const melodySheet = `
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
-	A#3 C#4 A#3 B3 A#3 C#4 A#3 C#4 D#4 A#3 C#4 A#3 B3 A#3 D#4 A#3
-	B3 A#3 B3 A#3 D#4 A#3 D#4 C#4 A#3 C#4 A#3 B3 A#3 C#4 A#3 C#4
-	A#3 C4 C#4 D#4 C#4 C4 D#4 C4 C#4 D#4 C#4 D#4 C#4 C4 C#4 D#4
-	C#4 C4 A#3 D#4 G#4 D#4 C#4 C4 C#4 C4 C#4 D#4 C#4 C4 C#4 C4
-	C#4 A#3 C4 C#4 C4 C#4 D4 A#3 C4 A#3 C4 A#3 C#4 A#3 C4 C#4
-	C4 A#3 C#4 A#3 C4 C#4 C4 A#3 C#4 A#3 C4 C#4 C4 A#3 C4 A#3
-	C#4 C4 C#4 D#4 C#4 C4 D#4 C4 C#4 D#4 C#4 C4 C#4 D#4 C#4 D#4
-	A#3 C4 A#3 C4 C#4 D#4 A#3 C4 C#4 C4 C#4 G#4 G4 C4 C#4 C4
-	A#3 B3 A#3 F4 A#3 B3 A#3 F4 D#4 F4 A#3 B3 A#3 D4 A#3 F4
-	D#4 F4 D#4 A#3 F4 A#3 B3 A#3 D4 F4 A#3 F4 D#4 F4 C#4 A#3
-	F4 A#3 F4 D#4 C#4 D#4 C#4 C4 C#4 D#4 C#4 C4 C#4 D#4 C#4 D#4
-	C#4 A#3 C4 A#3 C4 C#4 C4 A#3 C#4 F4 C#4 D#4 C#4 C4 C#4 C4
-	A#3 C#4 A#3 B3 A#3 B3 A#3 B3 A#3 C#4 A#3 B3 A#3 F4 A#3 B3
-	A#3 F4 A#3 F4 A#3 C#4 F4 A#3 C#4 A#3 F4 A#3 F4 A#3 C#4 A#3
-	F4 A#3 F4 D#4 C#4 C4 D#4 C4 C#4 D#4 C#4 C4 C#4 C4 C#4 D#4
-	F4 D#4 A#3 D#4 F4 D#4 C#4 A#3 C#4 F4 C#4 D#4 C#4 C4 C#4 C4
-	A#3 C#4 F4 D4 A#3 C#4 F4 D4 A#3 F4 D#4 F4 A#3 F4 D4 F4
-	A#3 F4 D4 C#4 A#3 F4 D#4 F4 A#3 F4 D#4 F4 A#3 C#4 F4 C#4
-	A#3 F4 D#4 F4 A#3 F4 D#4 F4 A#3 F4 D#4 F4 A#3 F4 D4 F4
-	A#3 F4 D#4 F4 A#3 F4 D#4 F4 A#3 F4 D#4 C#4 A#3 C#4 F4 D4
-	A#3 F4 D4 C#4 A#3 F4 C#4 D4 A#3 F4 D4 C#4 F4 C#4 F4 D4
-	A#3 F4 D4 C#4 A#3 C#4 F4 C#4 A#3 C#4 F4 D4 A#3 F4 A#3 D4
-	B3 A#3 F4 D4 A#3 B3 A#3 C4 A#3 B3 A#3 C4 B3 A#3 F4 C#4
-	F4 A#3 D4 A#3 C#4 F4 C#4 D4 A#3 C#4 A#3 C#4 A#3 C4 A#3 C4
-	A#3 C#4 A#3 F4 D4 D#4 F4 C#4 F4 D#4 F4 G#4 A#4 F4 D#4 F4
-	D#4 F4 A#3 C#4 F4 A#3 D#4 A#3 F4 D#4 C#4 F4 D#4 A#3 C#4 A#3
-	C#4 A#3 C#4 F4 C#4 D#4 F4 C4 C#4 D#4 C#4 G#4 F4 C4 C#4 D#4
-	C#4 C4 C#4 D#4 F4 D#4 F4 D#4 C4 D#4 C#4 D#4 F4 C4 D#4 G#4
-	F#4 A#4 C5 C#5 D#4 A#3 D#4 F4 D#4 C#4 D#4 G#4 C#4 A#3 C4 A#3
-	C4 A#3 B3 A#3 D#4 C#4 C4 A#3 C#4 D#4 F4 A#3 C#4 A#3 C#4 A#3
-	B3 A#3 B3 D#4 C#4 D#4 C#4 C4 D#4 A#3 C#4 G#4 F4 C4 C#4 D#4
-	C#4 D#4 C#4 D#4 F4 D#4 G#4 F4 C#4 C4 C#4 D#4 F4 C4 C#4 G#4
+	A#3 A#3 . . A#3 A#3 . . D#4 D#4 . . B3 B3 . .
+	B3 B3 . . D#4 D#4 . . A#3 A#3 . . A#3 A#3 . .
+	A#3 A#3 . . C#4 C#4 . . C#4 C#4 . . C#4 C#4 . .
+	C#4 C#4 . . G#4 G#4 . . C#4 C#4 . . C#4 C#4 . .
+	C#4 C#4 . . C4 C4 . . C4 C4 . . C#4 C#4 . .
+	C4 C4 . . C4 C4 . . C#4 C#4 . . C4 C4 . .
+	C#4 C#4 . . C#4 C#4 . . C#4 C#4 . . C#4 C#4 . .
+	A#3 A#3 . . C#4 C#4 . . C#4 C#4 . . G4 G4 . .
+	A#3 A#3 . . A#3 A#3 . . D#4 D#4 . . A#3 A#3 . .
+	D#4 D#4 . . F4 F4 . . D4 D4 . . D#4 D#4 . .
+	F4 F4 . . C#4 C#4 . . C#4 C#4 . . C#4 C#4 . .
+	C#4 C#4 . . C4 C4 . . C#4 C#4 . . C#4 C#4 . .
+	A#3 A#3 . . A#3 A#3 . . A#3 A#3 . . A#3 A#3 . .
+	A#3 A#3 . . A#3 A#3 . . C#4 C#4 . . F4 F4 . .
+	F4 F4 . . C#4 C#4 . . C#4 C#4 . . C#4 C#4 . .
+	F4 F4 . . F4 F4 . . C#4 C#4 . . C#4 C#4 . .
+	A#3 A#3 . . A#3 A#3 . . A#3 A#3 . . A#3 A#3 . .
+	A#3 A#3 . . A#3 A#3 . . A#3 A#3 . . A#3 A#3 . .
+	A#3 A#3 . . A#3 A#3 . . A#3 A#3 . . A#3 A#3 . .
+	A#3 A#3 . . A#3 A#3 . . A#3 A#3 . . A#3 A#3 . .
+	A#3 A#3 . . A#3 A#3 . . A#3 A#3 . . F4 F4 . .
+	A#3 A#3 . . A#3 A#3 . . A#3 A#3 . . A#3 A#3 . .
+	B3 B3 . . A#3 A#3 . . A#3 A#3 . . B3 B3 . .
+	F4 F4 . . C#4 C#4 . . A#3 A#3 . . A#3 A#3 . .
+	A#3 A#3 . . D4 D4 . . F4 F4 . . A#4 A#4 . .
+	D#4 D#4 . . F4 F4 . . F4 F4 . . D#4 D#4 . .
+	C#4 C#4 . . C#4 C#4 . . C#4 C#4 . . F4 F4 . .
+	C#4 C#4 . . F4 F4 . . C4 C4 . . F4 F4 . .
+	F#4 F#4 . . D#4 D#4 . . D#4 D#4 . . C#4 C#4 . .
+	C4 C4 . . D#4 D#4 . . C#4 C#4 . . C#4 C#4 . .
+	B3 B3 . . C#4 C#4 . . D#4 D#4 . . F4 F4 . .
+	C#4 C#4 . . F4 F4 . . C#4 C#4 . . F4 F4 . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
 	. . . . . . . . . . . . . . . .
@@ -1113,12 +1119,11 @@ func main() {
 	})
 
 	melody := s.Instrument(song.Instrument{
-		Name: "flute",
+		Name: "melody",
 		Volume: otherLevel,
-		Builder: fluteRecipe,
+		Builder: melodyRecipe,
 		Loop: true,
-		Pan: 110,
-		Envelope: song.Points(0, 64, 10, 48, 22, 0),
+		Envelope: song.Points(0, 64, 6, 48, 12, 0),
 	})
 
 	kick := s.Instrument(song.Instrument{
@@ -1148,14 +1153,14 @@ func main() {
 	})
 
 	channels := []channel{
-		{lead, 0, leadSheet, true, false},
-		{bass, 1, bassSheet, false, false},
-		{pad, 2, padSheet, false, false},
-		{synth, 3, synthSheet, false, false},
-		{melody, 4, melodySheet, true, false},
-		{kick, 5, kickSheet, true, true},
-		{hat, 6, hatSheet, true, true},
-		{snare, 7, snareSheet, true, true},
+		{lead, 0, leadSheet, true, false, false},
+		{bass, 1, bassSheet, false, false, false},
+		{pad, 2, padSheet, false, false, false},
+		{synth, 3, synthSheet, false, false, false},
+		{melody, 4, melodySheet, false, false, true},
+		{kick, 5, kickSheet, true, true, false},
+		{hat, 6, hatSheet, true, true, false},
+		{snare, 7, snareSheet, true, true, false},
 	}
 
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
@@ -1176,6 +1181,7 @@ func main() {
 
 		// unless strikeEvery is set, a note is only struck where the sheet changes, so a held note sounds on through its row
 		prev := "."
+		hits := 0
 		for i, tok := range rows {
 			if tok == prev && (tok == "." || !c.strikeEvery) {
 				continue
@@ -1185,7 +1191,18 @@ func main() {
 			p, prow := pats[bar/barsPerPattern], (bar%barsPerPattern)*song.RowsPerBar+row
 			switch {
 			case tok != ".":
-				p.Hit(prow, c.index, tok, c.ins, volume(bar)...)
+				opts := volume(bar)
+				if c.alternatePan {
+					pan := leftPan
+					if hits%2 == 1 {
+						pan = rightPan
+					}
+
+					opts = append(opts, song.Pan(pan))
+					hits++
+				}
+
+				p.Hit(prow, c.index, tok, c.ins, opts...)
 			case !c.oneShot:
 				p.Hit(prow, c.index, "###", c.ins)
 			}
