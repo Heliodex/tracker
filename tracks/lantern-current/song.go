@@ -1,6 +1,6 @@
-// A slow, D-minor nocturnal groove with a four-chord cycle, a rising plucked
-// figure and a bell motif. The arrangement moves through an airy intro, two
-// builds, a stripped bridge, a final return and a short unresolved-feeling tail.
+// Lantern Current is a slow, D-minor nocturnal groove with a four-chord cycle,
+// a rising plucked figure and a bell motif. It moves through an airy intro, two
+// builds, a stripped bridge, a final return and a long, warm fade.
 package main
 
 import (
@@ -261,7 +261,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("draft track", "GPT-6 Luna", numChannels)
+	s := song.New("lantern current", "GPT-6 Luna", numChannels)
 	s.Timing(speed, tempo)
 
 	pad := s.Instrument(song.Instrument{
