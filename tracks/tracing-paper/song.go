@@ -487,11 +487,11 @@ func padRows(bass []string) []string {
 }
 
 // volume fades the lead in over the first pattern, using the volume column.
-// The fade-in rises by the same number of decibels each bar, from -30 dB at the first bar to full at the eighth
+// The fade-in rises by the same number of decibels each bar, from -10 dB at the first bar to full at the eighth
 func volume(bar int) []song.Opt {
 	switch {
 	case bar < 8:
-		gain := math.Pow(10, (-30+30*float64(bar)/7)/20)
+		gain := math.Pow(10, (-10+10*float64(bar)/7)/20)
 
 		return []song.Opt{song.Vol(0x10 + int(leadLevel*gain))}
 	}
