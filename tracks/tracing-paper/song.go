@@ -50,6 +50,12 @@ const (
 	// leftPan and rightPan are the sides the secondary melody alternates between
 	leftPan = 48
 	rightPan = 208
+
+	// fourOnFloorStart and fourOnFloorEnd are the rows of pattern 6 before the six-note group, and fourOnFloorBeats is how many beats they hold
+
+	fourOnFloorStart = 768
+	fourOnFloorEnd = 880
+	fourOnFloorBeats = (fourOnFloorEnd - fourOnFloorStart) / 4
 )
 
 var (
@@ -117,6 +123,54 @@ var (
 `
 )
 
+// clapSample synthesises a clap: three quick bursts of noise, then a short tail
+func clapSample() []float64 {
+	const (
+		rate = 8363
+		frames = 2091 // a quarter of a second at the base rate
+	)
+
+	samples := make([]float64, frames)
+	seed := uint32(0x6a09e667)
+
+	for i := range samples {
+		t := float64(i) / rate
+
+		var bursts float64
+
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+
+		for _, at := range []float64{0, 0.012, 0.024} {
+			if t >= at {
+				bursts += math.Exp(-(t - at) / 0.004)
+			}
+		}
+
+		samples[i] = noise * (0.6*bursts + 0.4*math.Exp(-t/0.05))
+	}
+
+	// scale so the peak sits just under full scale
+	var peak float64
+
+	for _, v := range samples {
+		peak = max(peak, math.Abs(v))
+	}
+
+	for i := range samples {
+		samples[i] *= 0.95 / peak
+	}
+
+	return samples
+}
+
+// clearRows makes rows from start up to end rests
+func clearRows(rows []string, start, end int) {
+	for i := start; i < end; i++ {
+		rows[i] = "."
+	}
+}
+
 // emptyRows returns a row of rests for every row of the song
 func emptyRows() []string {
 	rows := make([]string, bars*song.RowsPerBar)
@@ -141,12 +195,16 @@ func bassRows() []string {
 	return rows
 }
 
-// fourOnFloorStart and fourOnFloorEnd are the rows of pattern 6 before the six-note group, and fourOnFloorBeats is how many beats they hold
-const (
-	fourOnFloorStart = 768
-	fourOnFloorEnd = 880
-	fourOnFloorBeats = (fourOnFloorEnd - fourOnFloorStart) / 4
-)
+// clapRows is the clap: on every other beat of the four-on-the-floor in pattern 6, on top of the kick
+func clapRows() []string {
+	rows := emptyRows()
+
+	for beat := 1; beat < fourOnFloorBeats; beat += 2 {
+		rows[fourOnFloorStart+4*beat] = "C-4"
+	}
+
+	return rows
+}
 
 // guitarRows is the plucked guitar: it doubles the melody at the same pitch on the notes that start its phrases,
 // plays A#3 on every beat of pattern 6 until row 0x70, and then plays the six-note group
@@ -183,45 +241,6 @@ func guitarRows(melody []string) []string {
 	}
 
 	return rows
-}
-
-// clapSample synthesises a clap: three quick bursts of noise, then a short tail
-func clapSample() []float64 {
-	const (
-		rate = 8363
-		frames = 2091 // a quarter of a second at the base rate
-	)
-
-	samples := make([]float64, frames)
-	seed := uint32(0x6a09e667)
-
-	for i := range samples {
-		t := float64(i) / rate
-
-		seed = seed*1664525 + 1013904223
-		noise := float64(int32(seed)) / (1 << 31)
-
-		bursts := 0.0
-		for _, at := range []float64{0, 0.012, 0.024} {
-			if t >= at {
-				bursts += math.Exp(-(t - at) / 0.004)
-			}
-		}
-
-		samples[i] = noise * (0.6*bursts + 0.4*math.Exp(-t/0.05))
-	}
-
-	// scale so the peak sits just under full scale
-	peak := 0.0
-	for _, v := range samples {
-		peak = max(peak, math.Abs(v))
-	}
-
-	for i := range samples {
-		samples[i] *= 0.95 / peak
-	}
-
-	return samples
 }
 
 // guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack.
@@ -291,39 +310,6 @@ func hatRows() []string {
 
 	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
 	clearRows(rows, fourOnFloorEnd, fourOnFloorEnd+song.RowsPerBar)
-	return rows
-}
-
-// clearRows makes rows from start up to end rests
-func clearRows(rows []string, start, end int) {
-	for i := start; i < end; i++ {
-		rows[i] = "."
-	}
-}
-
-// percussionLoop sets the drums of patterns 7 and 8 to a kick, hat, clap and hat loop, one drum every half beat of every bar
-func percussionLoop(kick, hat, clap, snare []string) {
-	const start, end = 7 * 8 * song.RowsPerBar, 9 * 8 * song.RowsPerBar
-	for _, notes := range [][]string{kick, hat, clap, snare} {
-		clearRows(notes, start, end)
-	}
-
-	// the loop runs twice per beat, so its hats fall on the half beats
-	for row := start; row < end; row += song.RowsPerBar {
-		kick[row], kick[row+4], kick[row+8], kick[row+12] = "C-4", "C-4", "C-4", "C-4"
-		clap[row+4], clap[row+12] = "C-4", "C-4"
-		for _, r := range []int{2, 6, 10, 14} {
-			hat[row+r] = "C-6"
-		}
-	}
-}
-
-// clapRows is the clap: on every other beat of the four-on-the-floor in pattern 6, on top of the kick
-func clapRows() []string {
-	rows := emptyRows()
-	for beat := 1; beat < fourOnFloorBeats; beat += 2 {
-		rows[fourOnFloorStart+4*beat] = "C-4"
-	}
 
 	return rows
 }
@@ -347,6 +333,7 @@ func kickRows() []string {
 	// through pattern 6 the kick gets busier: on every beat, then twice as often from row 0x40, twice as often again
 	// from row 0x60, and not at all from row 0x70 to the end of the pattern
 	clearRows(rows, fourOnFloorStart, fourOnFloorStart+song.RowsPerBar*8)
+
 	for r := 0x00; r < 0x40; r += 4 {
 		rows[fourOnFloorStart+r] = "C-4"
 	}
@@ -443,7 +430,6 @@ func melodyRows() []string {
 	rows := emptyRows()
 
 	for bar := 32; bar < 56; bar++ {
-
 		for k, slot := range slots {
 			end := song.RowsPerBar
 
@@ -460,6 +446,25 @@ func melodyRows() []string {
 	return rows
 }
 
+// percussionLoop sets the drums of patterns 7 and 8 to a kick, hat, clap and hat loop, one drum every half beat of every bar
+func percussionLoop(kick, hat, clap, snare []string) {
+	const start, end = 7 * 8 * song.RowsPerBar, 9 * 8 * song.RowsPerBar
+
+	for _, notes := range [][]string{kick, hat, clap, snare} {
+		clearRows(notes, start, end)
+	}
+
+	// the loop runs twice per beat, so its hats fall on the half beats
+	for row := start; row < end; row += song.RowsPerBar {
+		kick[row], kick[row+4], kick[row+8], kick[row+12] = "C-4", "C-4", "C-4", "C-4"
+		clap[row+4], clap[row+12] = "C-4", "C-4"
+
+		for _, r := range []int{2, 6, 10, 14} {
+			hat[row+r] = "C-6"
+		}
+	}
+}
+
 // snareRows is the snare: on the first row of every second bar from bar 25 to bar 56, and not in the four-on-the-floor of pattern 6
 func snareRows() []string {
 	rows := emptyRows()
@@ -470,6 +475,7 @@ func snareRows() []string {
 
 	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
 	clearRows(rows, fourOnFloorEnd, fourOnFloorEnd+song.RowsPerBar)
+
 	return rows
 }
 
@@ -532,6 +538,7 @@ func padRows(bass []string) []string {
 // It starts at volume 1 and reaches the lead's level on the last row of the pattern, so every volume in between is used
 func volume(row int) []song.Opt {
 	const fadeRows = 8 * song.RowsPerBar
+
 	if row >= fadeRows {
 		return nil
 	}
@@ -596,12 +603,10 @@ func main() {
 		Pan: 80,
 		Envelope: song.Points(0, 64, 6, 56, 40, 40, 80, 0),
 	})
-
 	clap := s.Instrument(song.Instrument{
 		Name: "clap",
 		WAV: toWAV(clapSample()),
 	})
-
 	guitar := s.Instrument(song.Instrument{
 		Name: "guitar",
 		// the loudest part of the track, at full volume
@@ -660,6 +665,7 @@ func main() {
 	// patterns 7 and 8, the chorus, start as copies of pattern 5, to be changed from there
 	for _, c := range channels {
 		pattern5 := c.rows[5*barsPerPattern*song.RowsPerBar : 6*barsPerPattern*song.RowsPerBar]
+
 		copy(c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar], pattern5)
 		copy(c.rows[8*barsPerPattern*song.RowsPerBar:], pattern5)
 	}

@@ -11,8 +11,7 @@ import (
 
 type (
 	chord struct {
-		root string
-		fifth string
+		root, fifth string
 		notes [3]string
 		lead [6]string
 		answer [4]string
@@ -38,9 +37,9 @@ const (
 )
 
 const (
+	bars = 4
 	beatsPerBar = 5
 	rowsPerBar = beatsPerBar * 4
-	bars = 4
 	rows = bars * rowsPerBar
 	speed = 6
 	tempo = 108
@@ -83,6 +82,28 @@ func at(bar, row int) int {
 
 func chordAt(bar int) chord {
 	return progression[bar%len(progression)]
+}
+
+func bassline(p *song.Pattern, k *kit, bar, section int) {
+	c := chordAt(bar)
+	volume := 0x3A
+
+	if section == 0 || section == 4 || section == 7 {
+		volume = 0x2E
+	}
+
+	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.Vol(volume))
+
+	if section != 0 && section != 4 && section != 7 {
+		p.Hit(at(bar, 7), chBass, c.fifth, k.bass, song.Vol(volume-7))
+		p.Hit(at(bar, 12), chBass, c.root, k.bass, song.Vol(volume-3))
+
+		if section >= 2 && bar%2 == 1 {
+			p.Hit(at(bar, 17), chBass, c.fifth, k.bass, song.Vol(volume-9))
+		}
+	}
+
+	p.Hit(at(bar, rowsPerBar-1), chBass, "###", nil)
 }
 
 func drums(p *song.Pattern, k *kit, bar, section int) {
@@ -130,26 +151,18 @@ func drums(p *song.Pattern, k *kit, bar, section int) {
 	}
 }
 
-func bassline(p *song.Pattern, k *kit, bar, section int) {
-	c := chordAt(bar)
-	volume := 0x3A
+func ending(s *song.Song, k *kit) *song.Pattern {
+	p := s.Pattern(rowsPerBar)
+	c := progression[0]
 
-	if section == 0 || section == 4 || section == 7 {
-		volume = 0x2E
-	}
+	p.Hit(0, chBass, c.root, k.bass, song.Vol(0x34))
+	p.Hit(0, chChordLow, c.notes[0], k.chord, song.Vol(0x2C))
+	p.Hit(0, chChordHigh, c.notes[1], k.chord, song.Vol(0x2C))
+	p.Hit(0, chLead, c.notes[2], k.mallet, song.Vol(0x36))
+	p.Hit(0, chMetal, "C#5", k.metal, song.Vol(0x24))
+	p.Hit(rowsPerBar-1, chBass, "###", nil)
 
-	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.Vol(volume))
-
-	if section != 0 && section != 4 && section != 7 {
-		p.Hit(at(bar, 7), chBass, c.fifth, k.bass, song.Vol(volume-7))
-		p.Hit(at(bar, 12), chBass, c.root, k.bass, song.Vol(volume-3))
-
-		if section >= 2 && bar%2 == 1 {
-			p.Hit(at(bar, 17), chBass, c.fifth, k.bass, song.Vol(volume-9))
-		}
-	}
-
-	p.Hit(at(bar, rowsPerBar-1), chBass, "###", nil)
+	return p
 }
 
 func melody(p *song.Pattern, k *kit, bar, section int) {
@@ -182,8 +195,8 @@ func melody(p *song.Pattern, k *kit, bar, section int) {
 
 	if section == 1 || section == 2 || section == 3 || section == 5 || section == 6 {
 		for i, note := range c.notes {
-			row := []int{4, 12, 18}[i]
 			channel := chChordLow
+			row := []int{4, 12, 18}[i]
 
 			if i == 2 {
 				channel = chChordHigh
@@ -218,50 +231,29 @@ func sectionPattern(s *song.Song, k *kit, section int) *song.Pattern {
 	return p
 }
 
-func ending(s *song.Song, k *kit) *song.Pattern {
-	p := s.Pattern(rowsPerBar)
-	c := progression[0]
-
-	p.Hit(0, chBass, c.root, k.bass, song.Vol(0x34))
-	p.Hit(0, chChordLow, c.notes[0], k.chord, song.Vol(0x2C))
-	p.Hit(0, chChordHigh, c.notes[1], k.chord, song.Vol(0x2C))
-	p.Hit(0, chLead, c.notes[2], k.mallet, song.Vol(0x36))
-	p.Hit(0, chMetal, "C#5", k.metal, song.Vol(0x24))
-	p.Hit(rowsPerBar-1, chBass, "###", nil)
-
-	return p
-}
-
 func main() {
 	const loopFrames = 512
 
 	s := song.New("borrowed weather", "OpenCode", channels)
+
 	s.Timing(speed, tempo)
 
 	k := &kit{
 		mallet: s.Instrument(song.Instrument{
 			Name: "cedar mallet",
-			Builder: recipe.New(4096).
-				Sine(recipe.Note(4096, "C-4"), 0.62).
-				Triangle(recipe.Note(4096, "C-5"), 0.18).
-				Sine(recipe.Note(4096, "G-5"), 0.08),
+			Builder: recipe.New(4096).Sine(recipe.Note(4096, "C-4"), 0.62).Triangle(recipe.Note(4096, "C-5"), 0.18).Sine(recipe.Note(4096, "G-5"), 0.08),
 			Volume: 42,
 			Envelope: song.Points(0, 64, 3, 48, 18, 0),
 		}),
 		answer: s.Instrument(song.Instrument{
 			Name: "tin reply",
-			Builder: recipe.New(3072).
-				Sine(recipe.Note(3072, "C-4"), 0.44).
-				Sine(recipe.Note(3072, "G-6"), 0.13).
-				Triangle(recipe.Note(3072, "C-5"), 0.11),
+			Builder: recipe.New(3072).Sine(recipe.Note(3072, "C-4"), 0.44).Sine(recipe.Note(3072, "G-6"), 0.13).Triangle(recipe.Note(3072, "C-5"), 0.11),
 			Volume: 34,
 			Envelope: song.Points(0, 64, 2, 42, 14, 0),
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "rubber bass",
-			Builder: recipe.New(loopFrames).
-				Sine(recipe.Note(loopFrames, "C-4"), 0.60).
-				Triangle(recipe.Note(loopFrames, "C-3"), 0.20),
+			Builder: recipe.New(loopFrames).Sine(recipe.Note(loopFrames, "C-4"), 0.60).Triangle(recipe.Note(loopFrames, "C-3"), 0.20),
 			Loop: true,
 			Volume: 54,
 			Envelope: song.Points(0, 0, 2, 64),
@@ -269,18 +261,12 @@ func main() {
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "soft thump",
-			Builder: recipe.New(recipe.Frames(0.38)).
-				Sine(52, 0.88).
-				Sine(104, 0.16).
-				Sweep(38, 0.04),
+			Builder: recipe.New(recipe.Frames(0.38)).Sine(52, 0.88).Sine(104, 0.16).Sweep(38, 0.04),
 			Volume: 52,
 		}),
 		rim: s.Instrument(song.Instrument{
 			Name: "frame rim",
-			Builder: recipe.New(recipe.Frames(0.20)).
-				NoiseLevel(0.22).
-				Sine(210, 0.34).
-				Sweep(145, 0.055),
+			Builder: recipe.New(recipe.Frames(0.20)).NoiseLevel(0.22).Sine(210, 0.34).Sweep(145, 0.055),
 			Volume: 46,
 			Envelope: song.Points(0, 64, 12, 0),
 		}),
@@ -292,33 +278,24 @@ func main() {
 		}),
 		metal: s.Instrument(song.Instrument{
 			Name: "bottle glass",
-			Builder: recipe.New(2048).
-				Sine(recipe.Note(2048, "C-4"), 0.46).
-				Sine(recipe.Note(2048, "G#5"), 0.17).
-				Triangle(recipe.Note(2048, "D#6"), 0.09),
+			Builder: recipe.New(2048).Sine(recipe.Note(2048, "C-4"), 0.46).Sine(recipe.Note(2048, "G#5"), 0.17).Triangle(recipe.Note(2048, "D#6"), 0.09),
 			Loop: true,
 			Volume: 38,
 			Envelope: song.Points(0, 0, 2, 64, 10, 0),
 		}),
 		chord: s.Instrument(song.Instrument{
 			Name: "muted chord",
-			Builder: recipe.New(1024).
-				Triangle(recipe.Note(1024, "C-4"), 0.40).
-				Sine(recipe.Note(1024, "C-5"), 0.18),
+			Builder: recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.40).Sine(recipe.Note(1024, "C-5"), 0.18),
 			Loop: true,
 			Volume: 36,
 			Envelope: song.Points(0, 0, 2, 64, 8, 0),
 		}),
 		tom: s.Instrument(song.Instrument{
 			Name: "clay tom",
-			Builder: recipe.New(recipe.Frames(0.28)).
-				Sine(120, 0.48).
-				Sweep(72, 0.09).
-				NoiseLevel(0.08),
+			Builder: recipe.New(recipe.Frames(0.28)).Sine(120, 0.48).Sweep(72, 0.09).NoiseLevel(0.08),
 			Volume: 44,
 		}),
 	}
-
 	patterns := make([]*song.Pattern, 0, 9)
 
 	for _, section := range []int{0, 1, 2, 3, 4, 5, 6, 7} {
@@ -326,6 +303,7 @@ func main() {
 	}
 
 	patterns = append(patterns, ending(s, k))
+
 	s.Play(patterns...)
 
 	if err := s.WriteBeside(); err != nil {

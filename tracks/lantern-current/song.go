@@ -10,16 +10,18 @@ import (
 	"github.com/Heliodex/tracker/song"
 )
 
-type chord struct {
-	pad [3]string
-	bass string
-	arp [8]string
-	lead [4]string
-}
+type (
+	chord struct {
+		pad [3]string
+		bass string
+		arp [8]string
+		lead [4]string
+	}
 
-type kit struct {
-	pad, bass, kick, snare, hat, bell, pluck, wash *song.Instrument
-}
+	kit struct {
+		pad, bass, kick, snare, hat, bell, pluck, wash *song.Instrument
+	}
+)
 
 const (
 	chPadL = iota
@@ -79,19 +81,31 @@ func chordAt(bar int) chord {
 	return progression[bar%len(progression)]
 }
 
-func pads(p *song.Pattern, k *kit, bar, volume int) {
-	pans := [3]int{0x18, 0x80, 0xE8}
-	c := chordAt(bar)
+func arpeggio(p *song.Pattern, k *kit, bar, volume int, dense bool) {
+	for i, note := range chordAt(bar).arp {
+		ch, pan := chArpL, 0x28
 
-	for i, note := range c.pad {
-		ch := chPadL + i
-		p.Hit(at(bar, 0), ch, note, k.pad, song.VolOpts(volume, song.Pan(pans[i]))...)
-		p.Hit(at(bar, 15), ch, "###", nil)
+		if i%2 == 1 {
+			ch, pan = chArpR, 0xD8
+		}
+
+		p.Hit(at(bar, i*2), ch, note, k.pluck, song.VolOpts(volume, song.Pan(pan))...)
+
+		if dense {
+			other := chArpR
+
+			if ch == chArpR {
+				other = chArpL
+			}
+
+			p.Hit(at(bar, i*2+1), other, chordAt(bar).arp[(i+1)%8], k.pluck, song.VolOpts(volume-8)...)
+		}
 	}
 }
 
 func bassline(p *song.Pattern, k *kit, bar, volume int, moving bool) {
 	c := chordAt(bar)
+
 	p.Hit(at(bar, 0), chBass, c.bass, k.bass, song.VolOpts(volume)...)
 
 	if moving {
@@ -108,14 +122,18 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	}
 
 	kickRows := []int{0, 10}
+
 	if energy >= 2 && bar%2 == 1 {
 		kickRows = append(kickRows, 14)
 	}
+
 	for i, row := range kickRows {
 		volume := 0x34
+
 		if i == 2 {
 			volume = 0x1C
 		}
+
 		p.Hit(at(bar, row), chKick, "C-4", k.kick, song.VolOpts(volume)...)
 	}
 
@@ -126,13 +144,17 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 
 	for i, row := range []int{2, 6, 10, 14} {
 		volume := 0x14
+
 		if i == 1 || i == 3 {
 			volume = 0x0F
 		}
+
 		pan := 0x48
+
 		if i%2 == 1 {
 			pan = 0xB8
 		}
+
 		p.Hit(at(bar, row), chHat, "C-4", k.hat, song.VolOpts(volume, song.Pan(pan))...)
 	}
 
@@ -142,39 +164,57 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	}
 }
 
-func arpeggio(p *song.Pattern, k *kit, bar, volume int, dense bool) {
-	for i, note := range chordAt(bar).arp {
-		ch, pan := chArpL, 0x28
-		if i%2 == 1 {
-			ch, pan = chArpR, 0xD8
-		}
-		p.Hit(at(bar, i*2), ch, note, k.pluck, song.VolOpts(volume, song.Pan(pan))...)
-		if dense {
-			other := chArpR
-			if ch == chArpR {
-				other = chArpL
-			}
-			p.Hit(at(bar, i*2+1), other, chordAt(bar).arp[(i+1)%8], k.pluck, song.VolOpts(volume-8)...)
-		}
+func ending(s *song.Song, k *kit) *song.Pattern {
+	p := s.Pattern(2 * song.RowsPerBar)
+	c := chordAt(0)
+	pans := [3]int{0x18, 0x80, 0xE8}
+
+	for i, note := range c.pad {
+		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x0C, song.Pan(pans[i]))...)
+		p.Hit(20, chPadL+i, "###", nil)
 	}
+
+	p.Hit(0, chBass, "D-2", k.bass, song.VolOpts(0x14)...)
+	p.Hit(0, chLead, "D-5", k.bell, song.VolOpts(0x14, song.Pan(0x90))...)
+	p.Hit(20, chBass, "###", nil)
+	p.Hit(20, chLead, "###", nil)
+
+	return p
 }
 
 func melody(p *song.Pattern, k *kit, bar, volume int, variation bool) {
 	c := chordAt(bar)
 	positions := [4]int{0, 5, 8, 13}
+
 	for i, note := range c.lead {
 		if variation && i == 1 {
 			continue
 		}
+
 		p.Hit(at(bar, positions[i]), chLead, note, k.bell, song.VolOpts(volume+i%2, song.Pan(0x68+i*0x10))...)
 	}
+
 	p.Hit(at(bar, 15), chLead, "###", nil)
+}
+
+func pads(p *song.Pattern, k *kit, bar, volume int) {
+	pans := [3]int{0x18, 0x80, 0xE8}
+	c := chordAt(bar)
+
+	for i, note := range c.pad {
+		ch := chPadL + i
+
+		p.Hit(at(bar, 0), ch, note, k.pad, song.VolOpts(volume, song.Pan(pans[i]))...)
+		p.Hit(at(bar, 15), ch, "###", nil)
+	}
 }
 
 func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 	p := s.Pattern(rows)
+
 	for bar := range bars {
-		energy := 0
+		var energy int
+
 		switch section {
 		case 0:
 			if bar >= 4 {
@@ -197,27 +237,35 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 		}
 
 		padVolume := 0x13
+
 		if energy >= 2 {
 			padVolume = 0x18
 		}
+
 		if energy >= 3 {
 			padVolume = 0x1D
 		}
+
 		if section == 7 {
 			padVolume = max(0x08, 0x16-bar*2)
 		}
+
 		pads(p, k, bar, padVolume)
 
 		if energy > 0 {
 			bassVolume := 0x2A
+
 			if energy >= 3 {
 				bassVolume = 0x34
 			}
+
 			if section == 7 {
 				bassVolume = max(0x08, 0x24-bar*3)
 			}
+
 			bassline(p, k, bar, bassVolume, energy >= 2 && bar%2 == 1)
 		}
+
 		drums(p, k, bar, energy)
 
 		if section == 2 || section == 3 || section == 5 || section == 6 {
@@ -225,6 +273,7 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 				arpeggio(p, k, bar, 0x18+energy, energy >= 3)
 			}
 		}
+
 		if section >= 3 && section <= 6 {
 			if section != 3 || bar >= 2 {
 				melody(p, k, bar, 0x24+energy, (bar+section)%3 == 1)
@@ -234,9 +283,11 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 		if bar == 0 && section > 0 && section < 7 {
 			p.Hit(at(bar, 0), chFX, "C-4", k.wash, song.VolOpts(0x24)...)
 		}
+
 		if bar == 7 && (section == 0 || section == 4 || section == 5) {
 			p.Hit(at(bar, 12), chFX, "C-4", k.wash, song.VolOpts(0x19)...)
 		}
+
 		if section == 5 && bar >= 4 {
 			p.Hit(at(bar, 12), chSnare, "C-4", k.snare, song.VolOpts(0x16+(bar-4)*4)...)
 		}
@@ -245,31 +296,14 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 	return p
 }
 
-func ending(s *song.Song, k *kit) *song.Pattern {
-	p := s.Pattern(2 * song.RowsPerBar)
-	c := chordAt(0)
-	pans := [3]int{0x18, 0x80, 0xE8}
-	for i, note := range c.pad {
-		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x0C, song.Pan(pans[i]))...)
-		p.Hit(20, chPadL+i, "###", nil)
-	}
-	p.Hit(0, chBass, "D-2", k.bass, song.VolOpts(0x14)...)
-	p.Hit(0, chLead, "D-5", k.bell, song.VolOpts(0x14, song.Pan(0x90))...)
-	p.Hit(20, chBass, "###", nil)
-	p.Hit(20, chLead, "###", nil)
-	return p
-}
-
 func main() {
 	s := song.New("lantern current", "GPT-6 Luna", numChannels)
+
 	s.Timing(speed, tempo)
 
 	pad := s.Instrument(song.Instrument{
 		Name: "blue hour pad",
-		Builder: recipe.New(512).
-			Sine(recipe.Note(512, "C-4"), 0.42).
-			Triangle(recipe.Note(512, "C-5"), 0.18).
-			Sine(recipe.Note(512, "G-5"), 0.07),
+		Builder: recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.42).Triangle(recipe.Note(512, "C-5"), 0.18).Sine(recipe.Note(512, "G-5"), 0.07),
 		Loop: true,
 		Volume: 25,
 		Envelope: song.Points(0, 0, 18, 64, 160, 50),
@@ -277,9 +311,7 @@ func main() {
 	})
 	bass := s.Instrument(song.Instrument{
 		Name: "felt bass",
-		Builder: recipe.New(512).
-			Sine(recipe.Note(512, "C-4"), 0.7).
-			Triangle(recipe.Note(512, "C-3"), 0.2),
+		Builder: recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.7).Triangle(recipe.Note(512, "C-3"), 0.2),
 		Loop: true,
 		Volume: 50,
 		Envelope: song.Points(0, 0, 3, 64, 120, 52),
@@ -287,17 +319,12 @@ func main() {
 	})
 	kick := s.Instrument(song.Instrument{
 		Name: "low thump",
-		Builder: recipe.New(recipe.Frames(0.42)).
-			Sine(100, 0.85).
-			Sweep(43, 0.045),
+		Builder: recipe.New(recipe.Frames(0.42)).Sine(100, 0.85).Sweep(43, 0.045),
 		Volume: 54,
 	})
 	snare := s.Instrument(song.Instrument{
 		Name: "brush snare",
-		Builder: recipe.New(recipe.Frames(0.32)).
-			NoiseLevel(0.42).
-			Sine(185, 0.32).
-			Sweep(130, 0.08),
+		Builder: recipe.New(recipe.Frames(0.32)).NoiseLevel(0.42).Sine(185, 0.32).Sweep(130, 0.08),
 		Volume: 46,
 	})
 	hat := s.Instrument(song.Instrument{
@@ -307,20 +334,14 @@ func main() {
 	})
 	bell := s.Instrument(song.Instrument{
 		Name: "tin bell",
-		Builder: recipe.New(recipe.Frames(0.72)).
-			Sine(261.625, 0.62).
-			Sine(698.3, 0.19).
-			Sine(1021.7, 0.08),
+		Builder: recipe.New(recipe.Frames(0.72)).Sine(261.625, 0.62).Sine(698.3, 0.19).Sine(1021.7, 0.08),
 		Volume: 42,
 		Envelope: song.Points(0, 64, 2, 46, 7, 0),
 		Fadeout: 9000,
 	})
 	pluck := s.Instrument(song.Instrument{
 		Name: "felt pluck",
-		Builder: recipe.New(recipe.Frames(0.48)).
-			Sine(261.625, 0.66).
-			Sine(523.25, 0.17).
-			Sine(784.875, 0.06),
+		Builder: recipe.New(recipe.Frames(0.48)).Sine(261.625, 0.66).Sine(523.25, 0.17).Sine(784.875, 0.06),
 		Volume: 38,
 		Envelope: song.Points(0, 64, 2, 42, 5, 0),
 		Fadeout: 7000,
@@ -330,13 +351,24 @@ func main() {
 		Builder: recipe.New(recipe.Frames(1.6)).NoiseLevel(0.36),
 		Volume: 30,
 	})
-	k := &kit{pad: pad, bass: bass, kick: kick, snare: snare, hat: hat, bell: bell, pluck: pluck, wash: wash}
-
+	k := &kit{
+		pad: pad,
+		bass: bass,
+		kick: kick,
+		snare: snare,
+		hat: hat,
+		bell: bell,
+		pluck: pluck,
+		wash: wash,
+	}
 	patterns := make([]*song.Pattern, 0, 9)
+
 	for section := range 8 {
 		patterns = append(patterns, makePattern(s, k, section))
 	}
+
 	patterns = append(patterns, ending(s, k))
+
 	s.Play(patterns...)
 
 	if err := s.WriteBeside(); err != nil {
