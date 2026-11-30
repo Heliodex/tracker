@@ -91,24 +91,24 @@ var (
 	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
 `
 
-	// chorusMelody is the second voice of the chorus, bars 57 to 72, one bar per line. Its notes sit on the even rows, with a rest between each, and it is still to be corrected
+	// chorusMelody is the second voice of the chorus, one bar per line: pattern 7 (bars 57 to 64) as recorded in songtest2, and pattern 8 (bars 65 to 72) an octave higher
 	chorusMelody = `
-	A3 . C#4 . A#3 . A3 . A#3 . A#3 . A3 . A#3 .
-	A#3 . C#4 . A#3 . F4 . F4 . A#3 . F4 . F4 .
-	F4 . F4 . D#4 . F4 . D#4 . G#4 . F4 . D#4 .
-	G#3 . D#4 . F4 . D#4 . C4 . D#4 . F4 . C#4 .
-	A#3 . C#4 . D#4 . D#4 . D#4 . G#3 . C#4 . F4 .
-	A#3 . C#4 . D#4 . F4 . D#4 . C#4 . A#3 . C#4 .
-	A#3 . C4 . D#4 . F4 . D#4 . G#3 . C#4 . D#4 .
-	G#3 . D#4 . F4 . D#4 . C4 . D#4 . F4 . C#4 .
-	A3 . C#4 . A#3 . F4 . A#3 . A#3 . A3 . A#3 .
-	A#3 . C#4 . A#3 . F4 . D#4 . C#4 . A#3 . C#4 .
-	A#3 . G#3 . D#4 . F4 . D#4 . G#4 . F4 . D#4 .
-	D#4 . D#4 . F4 . D#4 . C4 . D#4 . F4 . C#4 .
-	A#3 . C#4 . D#4 . A#3 . D#4 . G#4 . A#4 . F4 .
-	A#3 . C#4 . D#4 . F4 . D#4 . C#4 . A#3 . C#4 .
-	A#3 . G#3 . D#4 . F4 . D#4 . G#4 . F4 . D#4 .
-	D#4 . D#4 . F4 . D#4 . C4 . A#3 . G#3 . F4 .
+	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 G4 G4 F4 F4 F4 F4
+	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 C4 C4 A#3 A#3 C4 C4
+	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 G4 G4 F4 F4 D4 D4
+	C#4 C#4 D4 D4 F4 F4 D4 D4 C4 C4 D4 D4 F4 F4 D4 D4
+	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 G4 G4 F4 F4 F4 F4
+	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 C4 C4 A#3 A#3 C4 C4
+	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 G4 G4 F4 F4 D4 D4
+	C#4 C#4 D4 D4 F4 F4 D4 D4 C4 C4 D4 D4 F4 F4 G4 G4
+	A#4 A#4 C#5 C#5 D5 D5 F5 F5 D5 D5 G5 G5 F5 F5 F5 F5
+	A#4 A#4 C#5 C#5 D5 D5 F5 F5 D5 D5 C5 C5 A#4 A#4 C5 C5
+	A#4 A#4 C#5 C#5 D5 D5 F5 F5 D5 D5 G5 G5 F5 F5 D5 D5
+	C#5 C#5 D5 D5 F5 F5 D5 D5 C5 C5 D5 D5 F5 F5 D5 D5
+	A#4 A#4 C#5 C#5 D5 D5 F5 F5 D5 D5 G5 G5 F5 F5 F5 F5
+	A#4 A#4 C#5 C#5 D5 D5 F5 F5 D5 D5 C5 C5 A#4 A#4 C5 C5
+	A#4 A#4 C#5 C#5 D5 D5 F5 F5 D5 D5 G5 G5 F5 F5 D5 D5
+	C#5 C#5 D5 D5 F5 F5 D5 D5 C5 C5 D5 D5 F5 F5 G5 G5
 `
 
 	// bassRoots is the chord root of each two-bar block from bar 9 to bar 56, which the sub holds for the whole block
