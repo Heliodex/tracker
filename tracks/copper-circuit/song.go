@@ -258,21 +258,21 @@ func main() {
 	k := &kit{
 		bell: s.Instrument(song.Instrument{
 			Name: "digital gong",
-			Recipe: recipe.New(bellFrames).Sine(recipe.Note(bellFrames, "C-4"), 0.48).Sine(recipe.Note(bellFrames, "G-5"), 0.20).Square(recipe.Note(bellFrames, "C-6"), 0.08).Duty(0.125).String(),
+			Builder: recipe.New(bellFrames).Sine(recipe.Note(bellFrames, "C-4"), 0.48).Sine(recipe.Note(bellFrames, "G-5"), 0.20).Square(recipe.Note(bellFrames, "C-6"), 0.08).Duty(0.125),
 			Loop: true,
 			Volume: 42,
 			Envelope: song.Points(0, 0, 2, 64, 8, 36, 24, 0),
 		}),
 		pluck: s.Instrument(song.Instrument{
 			Name: "glass pluck",
-			Recipe: recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.30).Square(recipe.Note(256, "C-5"), 0.12).Duty(0.25).Sine(recipe.Note(256, "G-5"), 0.08).String(),
+			Builder: recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.30).Square(recipe.Note(256, "C-5"), 0.12).Duty(0.25).Sine(recipe.Note(256, "G-5"), 0.08),
 			Loop: true,
 			Volume: 36,
 			Envelope: song.Points(0, 0, 1, 64, 5, 42, 16, 0),
 		}),
 		lead: s.Instrument(song.Instrument{
 			Name: "pulse lead",
-			Recipe: recipe.New(256).Square(recipe.Note(256, "C-4"), 0.20).Duty(0.25).Saw(recipe.Note(256, "C-5"), 0.07).String(),
+			Builder: recipe.New(256).Square(recipe.Note(256, "C-4"), 0.20).Duty(0.25).Saw(recipe.Note(256, "C-5"), 0.07),
 			Loop: true,
 			Volume: 34,
 			Pan: 116,
@@ -280,14 +280,14 @@ func main() {
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "sub oscillator",
-			Recipe: recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.28).Sine(recipe.Note(256, "C-3"), 0.18).String(),
+			Builder: recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.28).Sine(recipe.Note(256, "C-3"), 0.18),
 			Loop: true,
 			Volume: 46,
 			Envelope: song.Points(0, 0, 1, 64, 7, 42, 20, 0),
 		}),
 		pad: s.Instrument(song.Instrument{
 			Name: "slow voltage",
-			Recipe: recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.10).Triangle(recipe.Note(256, "C-3"), 0.10).String(),
+			Builder: recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.10).Triangle(recipe.Note(256, "C-3"), 0.10),
 			Loop: true,
 			Volume: 30,
 			Pan: 140,
@@ -296,22 +296,22 @@ func main() {
 		}),
 		kick: s.Instrument(song.Instrument{
 			Name: "sub kick",
-			Recipe: recipe.New(2200).Sine(55, 0.48).Sine(110, 0.14).NoiseLevel(0.035).String(),
+			Builder: recipe.New(2200).Sine(55, 0.48).Sine(110, 0.14).NoiseLevel(0.035),
 			Volume: 48,
 		}),
 		snare: s.Instrument(song.Instrument{
 			Name: "noise snare",
-			Recipe: recipe.New(2400).NoiseLevel(0.27).Triangle(185, 0.11).String(),
+			Builder: recipe.New(2400).NoiseLevel(0.27).Triangle(185, 0.11),
 			Volume: 38,
 		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "bitcrush hat",
-			Recipe: recipe.New(900).NoiseLevel(0.30).Square(3100, 0.035).String(),
+			Builder: recipe.New(900).NoiseLevel(0.30).Square(3100, 0.035),
 			Volume: 30,
 		}),
 		openHat: s.Instrument(song.Instrument{
 			Name: "open circuit",
-			Recipe: recipe.New(2200).NoiseLevel(0.25).Saw(2700, 0.045).String(),
+			Builder: recipe.New(2200).NoiseLevel(0.25).Saw(2700, 0.045),
 			Volume: 28,
 		}),
 	}
