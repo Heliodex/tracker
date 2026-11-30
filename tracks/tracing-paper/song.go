@@ -1,6 +1,6 @@
 // Command tracing-paper writes "tracing paper", a track that traces the note structure of copy.opus, as an XM module, song.xm, in this folder.
 //
-// The note sheets below are transcribed from the rendered copy.opus: a 16th-note lead, a bass that holds
+// The note sheets are transcribed from the rendered copy.opus: a 16th-note lead, a bass that holds
 // a root for two bars, and a fifth above it. The samples are the song's own, and the lead, bass and pad
 // are played with the same note structure. A "." is a rest.
 //
