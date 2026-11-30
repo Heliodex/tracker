@@ -21,6 +21,8 @@ type (
 		ins *song.Instrument
 		index int
 		sheet string
+		// strikeEvery strikes the note on every row it has, rather than only where the note changes
+		strikeEvery bool
 	}
 )
 
@@ -435,9 +437,9 @@ func main() {
 	})
 
 	channels := []channel{
-		{lead, 0, leadSheet},
-		{bass, 1, bassSheet},
-		{pad, 2, padSheet},
+		{lead, 0, leadSheet, true},
+		{bass, 1, bassSheet, false},
+		{pad, 2, padSheet, false},
 	}
 
 	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
@@ -456,10 +458,10 @@ func main() {
 			log.Fatalf("channel %d has %d rows, want %d", c.index, len(rows), bars*song.RowsPerBar)
 		}
 
-		// a note is only struck where the sheet changes, so a held note sounds on through its row
+		// unless strikeEvery is set, a note is only struck where the sheet changes, so a held note sounds on through its row
 		prev := "."
 		for i, tok := range rows {
-			if tok == prev {
+			if tok == prev && (tok == "." || !c.strikeEvery) {
 				continue
 			}
 
