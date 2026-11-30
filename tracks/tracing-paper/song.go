@@ -76,7 +76,7 @@ var (
 	padRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.2)
 )
 
-// leadSheet is the lead, one bar per line
+// leadSheet is the lead, one bar per line. Pattern 6 repeats A#4, C#5, D#5, F5 on every row
 const leadSheet = `
 	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5
 	D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5
@@ -126,14 +126,14 @@ const leadSheet = `
 	C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4
 	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
 	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
-	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5
-	D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5
-	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
-	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
-	F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5
-	C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4 C5 C#5 C5 A#4 F#4 A#4
-	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
-	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
+	A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5 A#4 C#5 D#5 F5
 	. A#3 C#4 C#4 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3 A#3
 	A#3 A#3 F4 A#3 A#3 F4 F4 F4 A#3 A#3 F4 C#4 F4 F4 F4 F4
 	F4 F4 F4 C#4 . . . F4 . . . . . F4 D#4 .
