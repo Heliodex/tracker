@@ -91,6 +91,11 @@ var (
 	}
 )
 
+// louder keeps volume-column values in the volume range and suits the softly voiced samples.
+func louder(volume int) int {
+	return min(volume+0x10, 0x50)
+}
+
 func at(bar, row int) int {
 	return bar*song.RowsPerBar + row
 }
@@ -169,15 +174,15 @@ func padBar(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 	pans := [3]int{0x30, 0x80, 0xD0}
 	for i, pitch := range c.pad {
 		ch := chPadL + i
-		p.Hit(at(bar, 0), ch, pitch, k.pad, song.VolOpts(volume, song.Pan(pans[i]))...)
+		p.Hit(at(bar, 0), ch, pitch, k.pad, song.VolOpts(louder(volume), song.Pan(pans[i]))...)
 		p.Hit(at(bar, 15), ch, "###", nil)
 	}
 }
 
 func bassBar(p *song.Pattern, k *kit, bar int, c chord, volume int, move bool) {
-	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.VolOpts(volume)...)
+	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.VolOpts(louder(volume))...)
 	if move {
-		p.Hit(at(bar, 8), chBass, c.fifth, k.bass, song.VolOpts(volume-7)...)
+		p.Hit(at(bar, 8), chBass, c.fifth, k.bass, song.VolOpts(louder(volume-7))...)
 	}
 	p.Hit(at(bar, 15), chBass, "###", nil)
 }
@@ -186,7 +191,7 @@ func keysBar(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 	pans := [3]int{0x40, 0x80, 0xC0}
 	for i, pitch := range c.pad {
 		ch := chKeys + i
-		p.Hit(at(bar, 0), ch, pitch, k.keys, song.VolOpts(volume, song.Pan(pans[i]))...)
+		p.Hit(at(bar, 0), ch, pitch, k.keys, song.VolOpts(louder(volume), song.Pan(pans[i]))...)
 		p.Hit(at(bar, 12), ch, "###", nil)
 	}
 }
@@ -197,7 +202,7 @@ func melody(p *song.Pattern, k *kit, bar int, phrase []note, volume, channel int
 		ins = k.bell
 	}
 	for _, n := range phrase {
-		p.Hit(at(bar, n.row), channel, n.pitch, ins, song.VolOpts(volume)...)
+		p.Hit(at(bar, n.row), channel, n.pitch, ins, song.VolOpts(louder(volume))...)
 	}
 	p.Hit(at(bar, 15), channel, "###", nil)
 }
@@ -208,7 +213,7 @@ func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 		if i%2 == 1 {
 			channel, pan = chArpR, 0xC8
 		}
-		p.Hit(at(bar, i*2), channel, pitch, k.pluck, song.VolOpts(volume, song.Pan(pan))...)
+		p.Hit(at(bar, i*2), channel, pitch, k.pluck, song.VolOpts(louder(volume), song.Pan(pan))...)
 	}
 }
 
@@ -216,12 +221,12 @@ func drums(p *song.Pattern, k *kit, bar, level int) {
 	if level == 0 {
 		return
 	}
-	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.VolOpts(0x35)...)
+	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.VolOpts(louder(0x35))...)
 	if level >= 2 {
-		p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(0x24)...)
+		p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(louder(0x24))...)
 	}
 	for i, row := range []int{4, 12} {
-		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.VolOpts(0x22+i*3, song.Pan(0x68+i*0x30))...)
+		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.VolOpts(louder(0x22+i*3), song.Pan(0x68+i*0x30))...)
 	}
 	for i, row := range []int{2, 6, 10, 14} {
 		vol := 0x0D
@@ -232,7 +237,7 @@ func drums(p *song.Pattern, k *kit, bar, level int) {
 		if i%2 == 1 {
 			pan = 0xB0
 		}
-		p.Hit(at(bar, row), chShaker, "C-4", k.shaker, song.VolOpts(vol, song.Pan(pan))...)
+		p.Hit(at(bar, row), chShaker, "C-4", k.shaker, song.VolOpts(louder(vol), song.Pan(pan))...)
 	}
 }
 
@@ -287,7 +292,7 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 			arpeggio(p, k, bar, c, arpVolume)
 		}
 		if section == 3 && bar == 7 {
-			p.Hit(at(bar, 12), chFX, "C-4", k.brush, song.VolOpts(0x20)...)
+			p.Hit(at(bar, 12), chFX, "C-4", k.brush, song.VolOpts(louder(0x20))...)
 		}
 	}
 	return p
@@ -296,12 +301,12 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 func ending(s *song.Song, k *kit) *song.Pattern {
 	p := s.Pattern(2 * song.RowsPerBar)
 	c := verse[0]
-	p.Hit(0, chPadL, c.pad[0], k.pad, song.VolOpts(0x10, song.Pan(0x30))...)
-	p.Hit(0, chPadC, c.pad[1], k.pad, song.VolOpts(0x10, song.Pan(0x80))...)
-	p.Hit(0, chPadR, c.pad[2], k.pad, song.VolOpts(0x10, song.Pan(0xD0))...)
-	p.Hit(0, chBell, "E-5", k.bell, song.VolOpts(0x18)...)
-	p.Hit(12, chBell, "B-4", k.bell, song.VolOpts(0x12)...)
-	p.Hit(24, chLead, "E-4", k.keys, song.VolOpts(0x0C)...)
+	p.Hit(0, chPadL, c.pad[0], k.pad, song.VolOpts(louder(0x10), song.Pan(0x30))...)
+	p.Hit(0, chPadC, c.pad[1], k.pad, song.VolOpts(louder(0x10), song.Pan(0x80))...)
+	p.Hit(0, chPadR, c.pad[2], k.pad, song.VolOpts(louder(0x10), song.Pan(0xD0))...)
+	p.Hit(0, chBell, "E-5", k.bell, song.VolOpts(louder(0x18))...)
+	p.Hit(12, chBell, "B-4", k.bell, song.VolOpts(louder(0x12))...)
+	p.Hit(24, chLead, "E-4", k.keys, song.VolOpts(louder(0x0C))...)
 	for ch := range numChannels {
 		p.Hit(28, ch, "###", nil)
 	}
