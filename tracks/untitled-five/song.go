@@ -89,10 +89,10 @@ func drums(p *song.Pattern, k *kit, bar, section int) {
 		return
 	}
 
-	kickVol, rimVol := 0x2E, 0x28
+	kickVol, rimVol := 0x34, 0x2E
 
 	if section >= 2 && section <= 3 || section == 6 {
-		kickVol, rimVol = 0x38, 0x34
+		kickVol, rimVol = 0x3C, 0x3A
 	}
 
 	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.Vol(kickVol))
@@ -107,10 +107,10 @@ func drums(p *song.Pattern, k *kit, bar, section int) {
 	}
 
 	for _, row := range []int{2, 6, 10, 14, 18} {
-		volume := 0x18
+		volume := 0x1C
 
 		if row == 2 || row == 10 {
-			volume = 0x22
+			volume = 0x26
 		}
 
 		if section == 4 {
@@ -121,20 +121,20 @@ func drums(p *song.Pattern, k *kit, bar, section int) {
 	}
 
 	if section >= 3 && section <= 4 || section == 6 {
-		p.Hit(at(bar, 16), chTom, "D-4", k.tom, song.Vol(0x28))
+		p.Hit(at(bar, 16), chTom, "D-4", k.tom, song.Vol(0x2C))
 	}
 
 	if section == 3 || section == 6 {
-		p.Hit(at(bar, 0), chMetal, "C-5", k.metal, song.Vol(0x24))
+		p.Hit(at(bar, 0), chMetal, "C-5", k.metal, song.Vol(0x28))
 	}
 }
 
 func bassline(p *song.Pattern, k *kit, bar, section int) {
 	c := chordAt(bar)
-	volume := 0x34
+	volume := 0x3A
 
 	if section == 0 || section == 4 || section == 7 {
-		volume = 0x28
+		volume = 0x2E
 	}
 
 	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.Vol(volume))
@@ -160,10 +160,10 @@ func melody(p *song.Pattern, k *kit, bar, section int) {
 			continue
 		}
 
-		volume := 0x30
+		volume := 0x36
 
 		if section >= 2 && section <= 3 || section == 6 {
-			volume = 0x38
+			volume = 0x3E
 		}
 
 		p.Hit(at(bar, positions[i]), chLead, note, k.mallet, song.Vol(volume))
@@ -175,7 +175,7 @@ func melody(p *song.Pattern, k *kit, bar, section int) {
 				continue
 			}
 
-			p.Hit(at(bar, row), chAnswer, c.answer[i], k.answer, song.Vol(0x22+i*3))
+			p.Hit(at(bar, row), chAnswer, c.answer[i], k.answer, song.Vol(0x28+i*3))
 		}
 	}
 
@@ -188,10 +188,10 @@ func melody(p *song.Pattern, k *kit, bar, section int) {
 				channel = chChordHigh
 			}
 
-			volume := 0x1C
+			volume := 0x22
 
 			if section == 3 || section == 6 {
-				volume = 0x24
+				volume = 0x2A
 			}
 
 			p.Hit(at(bar, row), channel, note, k.chord, song.Vol(volume))
@@ -213,6 +213,20 @@ func sectionPattern(s *song.Song, k *kit, section int) *song.Pattern {
 			}
 		}
 	}
+
+	return p
+}
+
+func ending(s *song.Song, k *kit) *song.Pattern {
+	p := s.Pattern(rowsPerBar)
+	c := progression[0]
+
+	p.Hit(0, chBass, c.root, k.bass, song.Vol(0x34))
+	p.Hit(0, chChordLow, c.notes[0], k.chord, song.Vol(0x2C))
+	p.Hit(0, chChordHigh, c.notes[1], k.chord, song.Vol(0x2C))
+	p.Hit(0, chLead, c.notes[2], k.mallet, song.Vol(0x36))
+	p.Hit(0, chMetal, "C#5", k.metal, song.Vol(0x24))
+	p.Hit(rowsPerBar-1, chBass, "###", nil)
 
 	return p
 }
@@ -304,12 +318,13 @@ func main() {
 		}),
 	}
 
-	patterns := make([]*song.Pattern, 0, 8)
+	patterns := make([]*song.Pattern, 0, 9)
 
 	for _, section := range []int{0, 1, 2, 3, 4, 5, 6, 7} {
 		patterns = append(patterns, sectionPattern(s, k, section))
 	}
 
+	patterns = append(patterns, ending(s, k))
 	s.Play(patterns...)
 
 	if err := s.WriteBeside(); err != nil {
