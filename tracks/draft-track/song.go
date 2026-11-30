@@ -102,11 +102,15 @@ func chordAt(bar, offset int) chord {
 	return progression[(bar+offset)%len(progression)]
 }
 
+func lifted(volume int) int {
+	return min(volume+0x0C, 0x50)
+}
+
 func pads(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 	pans := [3]int{0x48, 0x80, 0xB8}
 
 	for voice, note := range c.pad {
-		p.Hit(at(bar, 0), chPadLow+voice, note, k.pad, song.VolOpts(volume, song.Pan(pans[voice]))...)
+		p.Hit(at(bar, 0), chPadLow+voice, note, k.pad, song.VolOpts(lifted(volume), song.Pan(pans[voice]))...)
 	}
 }
 
@@ -116,10 +120,10 @@ func pulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 	}
 
 	bassVolume := 0x2C + energy*4
-	p.Hit(at(bar, 0), chBass, c.bass, k.bass, song.VolOpts(bassVolume)...)
+	p.Hit(at(bar, 0), chBass, c.bass, k.bass, song.VolOpts(lifted(bassVolume))...)
 
 	if energy >= 2 {
-		p.Hit(at(bar, 8), chBass, progression[(bar+1)%len(progression)].bass, k.bass, song.VolOpts(bassVolume-9)...)
+		p.Hit(at(bar, 8), chBass, progression[(bar+1)%len(progression)].bass, k.bass, song.VolOpts(lifted(bassVolume-9))...)
 	}
 
 	kickRows := []int{0}
@@ -137,23 +141,24 @@ func pulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 		if i > 0 {
 			volume -= 8
 		}
-		p.Hit(at(bar, row), chKick, "C-4", k.kick, song.VolOpts(volume)...)
+		p.Hit(at(bar, row), chKick, "C-4", k.kick, song.VolOpts(lifted(volume))...)
 	}
 
-	for i, row := range []int{4, 10} {
+	// Place the wood accents at the two internal 3+2+2 group boundaries.
+	for i, row := range []int{6, 10} {
 		volume := 0x26 + energy*3
 		if i == 1 {
 			volume -= 4
 		}
-		p.Hit(at(bar, row), chRim, "C-4", k.rim, song.VolOpts(volume, song.Pan(0x70+i*0x20))...)
+		p.Hit(at(bar, row), chRim, "C-4", k.rim, song.VolOpts(lifted(volume), song.Pan(0x70+i*0x20))...)
 	}
 
-	for i, row := range []int{2, 6, 8, 12} {
+	for i, row := range []int{2, 4, 8, 12} {
 		volume := 0x14 + energy*2
 		if row == 6 || row == 12 {
 			volume += 4
 		}
-		p.Hit(at(bar, row), chHat, "C-5", k.hat, song.VolOpts(volume, song.Pan(0x60+i%2*0x40))...)
+		p.Hit(at(bar, row), chHat, "C-5", k.hat, song.VolOpts(lifted(volume), song.Pan(0x60+i%2*0x40))...)
 	}
 }
 
@@ -172,7 +177,7 @@ func melody(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
 		if i == 4 {
 			volume += 4
 		}
-		p.Hit(at(bar, positions[i]), chLead, note, k.lead, song.VolOpts(volume)...)
+		p.Hit(at(bar, positions[i]), chLead, note, k.lead, song.VolOpts(lifted(volume))...)
 	}
 }
 
@@ -185,7 +190,7 @@ func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 		if step%2 == 1 {
 			pan = 0xA8
 		}
-		p.Hit(at(bar, step*2), chPluck, note, k.pluck, song.VolOpts(volume, song.Pan(pan))...)
+		p.Hit(at(bar, step*2), chPluck, note, k.pluck, song.VolOpts(lifted(volume), song.Pan(pan))...)
 	}
 }
 
@@ -204,7 +209,7 @@ func section(s *song.Song, k *kit, offset, energy, variation int, melodyOn, arpO
 			arpeggio(p, k, bar, c, 0x18+energy*2)
 		}
 		if energy >= 2 && bar%2 == 1 {
-			p.Hit(at(bar, 12), chBell, c.pad[2], k.bell, song.VolOpts(0x20+energy, song.Pan(0xA8))...)
+			p.Hit(at(bar, 12), chBell, c.pad[2], k.bell, song.VolOpts(lifted(0x20+energy), song.Pan(0xA8))...)
 		}
 	}
 
@@ -215,9 +220,9 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 	p := s.Pattern(2 * rowsPerBar)
 	c := progression[0]
 	pads(p, k, 0, c, 0x18)
-	p.Hit(0, chBass, c.bass, k.bass, song.Vol(0x24))
-	p.Hit(0, chLead, "D-5", k.lead, song.Vol(0x28))
-	p.Hit(rowsPerBar, chBell, "A-5", k.bell, song.Vol(0x20))
+	p.Hit(0, chBass, c.bass, k.bass, song.Vol(lifted(0x24)))
+	p.Hit(0, chLead, "D-5", k.lead, song.Vol(lifted(0x28)))
+	p.Hit(rowsPerBar, chBell, "A-5", k.bell, song.Vol(lifted(0x20)))
 
 	for ch := range channels {
 		p.Hit(2*rowsPerBar-1, ch, "###", nil)
