@@ -592,6 +592,9 @@ func main() {
 
 	s.Timing(6, 120)
 
+	// the mix has headroom, but the original is much louder, so the render is raised by 6 dB
+	s.Gain(6)
+
 	lead := s.Instrument(song.Instrument{
 		Name: "pluck",
 		Volume: leadLevel,
