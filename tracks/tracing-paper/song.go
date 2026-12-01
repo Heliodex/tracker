@@ -692,6 +692,8 @@ func main() {
 	guitarNotes := guitarRows(melodyNotes)
 	chorusNotes := emptyRows()
 	origSub, origPad, origSynth := emptyRows(), emptyRows(), emptyRows()
+	// origVolume is the volume of the original sub, pad and synth under the loud ones, about 6 dB under their normal levels
+	origVolume := map[int]int{11: 8, 12: 5, 13: 14}
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
@@ -787,8 +789,8 @@ func main() {
 		}
 	}
 
-	// from row 0x20 of the final pattern, the original sub, pad and synth play an octave down under the loud ones, until they fade out at 0x40
-	for i := finalPattern + 0x20; i < finalPattern+0x40; i++ {
+	// from row 0x20 of the final pattern, the original sub, pad and synth play an octave down under the loud ones, until they fade out at 0x30
+	for i := finalPattern + 0x20; i < finalPattern+0x30; i++ {
 		origSub[i], origPad[i], origSynth[i] = "A#2", "F3", "A#2"
 	}
 
@@ -833,6 +835,10 @@ func main() {
 			switch p, prow := pats[bar/barsPerPattern], bar%barsPerPattern*song.RowsPerBar+row; {
 			case tok != ".":
 				opts := volume(i)
+
+				if level, ok := origVolume[c.index]; ok {
+					opts = append(opts, song.Vol(0x10+level))
+				}
 
 				if c.alternatePan {
 					pan := leftPan
