@@ -572,7 +572,7 @@ func main() {
 		chorusGlide = 72
 	)
 
-	s := song.New("tracing paper", "Claude Haiku 5.5", 11)
+	s := song.New("tracing paper", "Claude Haiku 5.5", 14)
 
 	s.Timing(6, 120)
 
@@ -691,6 +691,7 @@ func main() {
 	kickNotes, hatNotes, snareNotes, clapNotes := kickRows(), hatRows(), snareRows(), clapRows()
 	guitarNotes := guitarRows(melodyNotes)
 	chorusNotes := emptyRows()
+	origSub, origPad, origSynth := emptyRows(), emptyRows(), emptyRows()
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
@@ -703,6 +704,9 @@ func main() {
 		{guitar, 8, guitarNotes, false, true, false},
 		{clap, 9, clapNotes, true, true, false},
 		{chorus, 10, chorusNotes, false, false, false},
+		{bass, 11, origSub, false, false, false},
+		{pad, 12, origPad, false, false, false},
+		{synth, 13, origSynth, false, false, false},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
 
@@ -783,11 +787,9 @@ func main() {
 		}
 	}
 
-	// from row 0x20 of the final pattern, the original sub, pad and synth come back an octave down, until they fade out at 0x40
-	for ch, note := range map[int]string{1: "A#2", 2: "F3", 3: "A#2"} {
-		for i := finalPattern + 0x20; i < finalPattern+0x40; i++ {
-			channels[ch].rows[i] = note
-		}
+	// from row 0x20 of the final pattern, the original sub, pad and synth play an octave down under the loud ones, until they fade out at 0x40
+	for i := finalPattern + 0x20; i < finalPattern+0x40; i++ {
+		origSub[i], origPad[i], origSynth[i] = "A#2", "F3", "A#2"
 	}
 
 	// from row 0x20 of the final pattern, the main pluck plays only A#4
@@ -797,7 +799,7 @@ func main() {
 
 	// the pluck stops at row 0x40 of the final pattern, and the sub, pad and synth fade out from there, so they keep their notes until then
 	for _, c := range channels {
-		if c.index == 8 {
+		if c.index == 8 || c.index >= 11 {
 			continue
 		}
 
@@ -849,7 +851,7 @@ func main() {
 
 				ins := c.ins
 
-				if l, ok := loud[c.index]; ok && i >= heldFrom && !(i >= finalPattern+0x20 && i < finalPattern+0x40) {
+				if l, ok := loud[c.index]; ok && i >= heldFrom {
 					ins = l
 				}
 
