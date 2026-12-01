@@ -100,7 +100,7 @@ var (
 	// chorusMelody is the second voice of the chorus, one bar per line: pattern 7 (bars 57 to 64) as recorded in songtest2, and pattern 8 (bars 65 to 72) an octave higher
 	chorusMelody = `
 	A#3 A#3 C#4 C#4 D#4 D#4 F4 F4 D#4 D#4 G#4 G#4 F4 F4 F4 F4
-	A#3 A#3 C#4 C#4 D#4 D#4 F4 F4 D#4 D#4 C#4 C#4 A#3 A#3 C4 C4
+	A#3 A#3 C#4 C#4 D#4 D#4 F4 F4 D#4 D#4 C#4 C#4 A#3 A#3 C#4 C#4
 	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 G4 G4 F4 F4 D4 D4
 	C#4 C#4 D4 D4 F4 F4 C#4 C#4 C4 C4 D4 D4 F4 F4 C#4 C#4
 	A#3 A#3 C#4 C#4 D#4 D#4 F4 F4 D#4 D#4 G#4 G#4 F4 F4 F4 F4
@@ -108,7 +108,7 @@ var (
 	A#3 A#3 C#4 C#4 D4 D4 F4 F4 D4 D4 G4 G4 F4 F4 D4 D4
 	C#4 C#4 D4 D4 F4 F4 C#4 C#4 C4 C4 D4 D4 F4 F4 G4 G4
 	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 G#5 G#5 F5 F5 F5 F5
-	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 C#5 C#5 A#4 A#4 C5 C5
+	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 C#5 C#5 A#4 A#4 C#5 C#5
 	A#4 A#4 C#5 C#5 D5 D5 F5 F5 D5 D5 G5 G5 F5 F5 D5 D5
 	C#5 C#5 D5 D5 F5 F5 C#5 C#5 C5 C5 D5 D5 F5 F5 C#5 C#5
 	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 G#5 G#5 F5 F5 F5 F5
