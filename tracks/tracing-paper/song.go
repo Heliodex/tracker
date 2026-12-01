@@ -318,11 +318,12 @@ func hatRows() []string {
 func kickRows() []string {
 	rows := emptyRows()
 
+	// the groove repeats every two bars: the first bar has a kick on row 0 and row 10, the second a snare on those rows
 	for bar := 24; bar < 56; bar++ {
-		hits := []int{6, 10, 13}
+		hits := []int{6, 13}
 
 		if bar%2 == 0 {
-			hits = append(hits, 0)
+			hits = append(hits, 0, 10)
 		}
 
 		for _, r := range hits {
@@ -471,6 +472,11 @@ func snareRows() []string {
 
 	for bar := 25; bar < 56; bar += 2 {
 		rows[bar*song.RowsPerBar] = "C-4"
+	}
+
+	// in each repeat of the groove, from bar 26 to bar 48, the snare also takes row 10 from the kick
+	for bar := 25; bar < 48; bar += 2 {
+		rows[bar*song.RowsPerBar+10] = "C-4"
 	}
 
 	clearRows(rows, fourOnFloorStart, fourOnFloorEnd)
