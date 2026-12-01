@@ -747,6 +747,9 @@ func main() {
 	}
 	clearRows(chorusNotes, 11*barsPerPattern*song.RowsPerBar, len(chorusNotes))
 
+	// pattern 11 opens the chorus with an A#5, held for two rows like the other chorus notes, and then rests
+	copy(chorusNotes[11*barsPerPattern*song.RowsPerBar:], []string{"A#5", "A#5"})
+
 	// patterns 11 and 12 end with the same guitar group as patterns 5, 6 and 9, from row 0x70 to the end of the pattern
 	for _, p := range []int{11, 12} {
 		copy(guitarNotes[p*barsPerPattern*song.RowsPerBar+0x70:(p+1)*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
