@@ -603,7 +603,7 @@ func main() {
 	// the chorus melody sits between the pluck and the guitar
 	chorus := s.Instrument(song.Instrument{
 		Name: "chorus",
-		Volume: 32,
+		Volume: 64,
 		Builder: chorusRecipe,
 		Loop: true,
 		Pan: 80,
