@@ -558,6 +558,21 @@ func volume(row int) []song.Opt {
 	return []song.Opt{song.Vol(0x10 + 1 + (leadLevel-1)*row/(fadeRows-1))}
 }
 
+// leap returns the distance between two notes in semitones
+func leap(a, b string) int {
+	na, err := types.ParseNote(a)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	nb, err := types.ParseNote(b)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return max(int(na)-int(nb), int(nb)-int(na))
+}
+
 func main() {
 	const (
 		// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
@@ -858,8 +873,8 @@ func main() {
 					opts = append(opts, song.Pan(pan))
 				}
 
-				// the chorus slides from each note into the next, so it glides only where a note follows another note, not after a rest
-				if c.index == 10 && prev != "." {
+				// the chorus slides from each note into the next, so it glides only where a note follows another note, and only for leaps of a major third or less
+				if c.index == 10 && prev != "." && leap(prev, tok) <= 4 {
 					opts = append(opts, song.Portamento(chorusGlide))
 				}
 
