@@ -713,6 +713,8 @@ func main() {
 	// from pattern 7, when the chorus starts, the hat and snare rise to volume 40 and stay there
 	const chorusFrom = 7 * barsPerPattern * song.RowsPerBar
 	chorusVolume := map[int]int{6: 40, 7: 40}
+	// the clap is at full volume in the buildup, pattern 6, and quieter everywhere else
+	const buildupFrom = 6 * barsPerPattern * song.RowsPerBar
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
@@ -861,6 +863,10 @@ func main() {
 
 				if level, ok := chorusVolume[c.index]; ok && i >= chorusFrom {
 					opts = append(opts, song.Vol(0x10+level))
+				}
+
+				if c.index == 9 && (i < buildupFrom || i >= chorusFrom) {
+					opts = append(opts, song.Vol(0x10+24))
 				}
 
 				if c.alternatePan {
