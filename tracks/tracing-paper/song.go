@@ -85,6 +85,11 @@ var (
 	// soft saw pad
 	padRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.2)
 
+	// airy versions of the sub, pad and synth from pattern 6 row 0x60: pure sines with soft upper partials and no noise, so the loop stays clean
+	airySubRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.6).Sine(recipe.Note(256, "C-5"), 0.15)
+	airyPadRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.25).Sine(recipe.Note(256, "G-5"), 0.1)
+	airySynthRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.5).Sine(recipe.Note(256, "C-5"), 0.25)
+
 	// leadPhrase is the lead for bars 1 to 8, one bar per line. Bars 9 to 48 repeat it
 	leadPhrase = `
 	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5
@@ -644,27 +649,30 @@ func main() {
 		Pan: 80,
 		Envelope: song.Points(0, 0, 8, 44, 30, 52),
 	})
-	// from pattern 6 row 0x60 on, the sub, pad and synth are these louder copies, without envelopes
+	// from pattern 6 row 0x60 on, the sub, pad and synth are these airy copies, which fade in once and then stay level
 	subLoud := s.Instrument(song.Instrument{
 		Name: "sub loud",
-		Volume: 48,
-		Builder: bassRecipe,
+		Volume: 32,
+		Builder: airySubRecipe,
 		Loop: true,
 		Pan: 128,
+		Envelope: song.Points(0, 0, 48, 64),
 	})
 	padLoud := s.Instrument(song.Instrument{
 		Name: "pad loud",
-		Volume: 40,
-		Builder: padRecipe,
+		Volume: 24,
+		Builder: airyPadRecipe,
 		Loop: true,
 		Pan: 80,
+		Envelope: song.Points(0, 0, 48, 64),
 	})
 	synthLoud := s.Instrument(song.Instrument{
 		Name: "synth loud",
-		Volume: 56,
-		Builder: synthRecipe,
+		Volume: 32,
+		Builder: airySynthRecipe,
 		Loop: true,
 		Pan: 128,
+		Envelope: song.Points(0, 0, 48, 64),
 	})
 	loud := map[int]*song.Instrument{1: subLoud, 2: padLoud, 3: synthLoud}
 	bassNotes := bassRows()
@@ -741,9 +749,9 @@ func main() {
 		copy(guitarNotes[p*barsPerPattern*song.RowsPerBar+0x70:(p+1)*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
 	}
 
-	// from pattern 6 row 0x60 to the end of the song, the sub, pad and synth hold A#3, F4 and A#3, an octave up and constant
+	// from pattern 6 row 0x60 to the end of the song, the sub, pad and synth hold A#4, F5 and A#4, another octave up and constant
 	const heldFrom = 6*barsPerPattern*song.RowsPerBar + 0x60
-	held := map[int]string{1: "A#3", 2: "F4", 3: "A#3"}
+	held := map[int]string{1: "A#4", 2: "F5", 3: "A#4"}
 
 	for _, c := range channels {
 		note, ok := held[c.index]
