@@ -10,6 +10,11 @@ import (
 )
 
 type (
+	arrangement struct {
+		energy int
+		lead, arpeggio, bell, lift, resolve bool
+	}
+
 	chord struct {
 		pad [3]string
 		bass string
@@ -19,11 +24,6 @@ type (
 
 	kit struct {
 		mallet, arp, bass, pad, kick, rim, shaker, bell *song.Instrument
-	}
-
-	arrangement struct {
-		energy int
-		lead, arpeggio, bell, lift, resolve bool
 	}
 )
 
@@ -58,7 +58,6 @@ var (
 	rimRecipe = recipe.New(900).NoiseLevel(0.48).Triangle(310, 0.20)
 	shakerRecipe = recipe.New(700).NoiseLevel(0.68)
 	bellRecipe = recipe.New(4096).Sine(recipe.Note(4096, "C-4"), 0.30).Sine(recipe.Note(4096, "C-5"), 0.15).Sine(recipe.Note(4096, "G-5"), 0.06)
-
 	progression = []chord{
 		{
 			pad: [3]string{"C-3", "E-3", "B-3"},
@@ -101,6 +100,7 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 
 	for bar := range bars {
 		c := barChord(bar)
+
 		if config.resolve && bar == bars-1 {
 			c = progression[0]
 		}
@@ -129,25 +129,31 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 
 			for i, row := range kickRows {
 				volume := 0x30 + config.energy*3
+
 				if i > 1 {
 					volume -= 12
 				}
+
 				p.Hit(at(bar, row), chKick, "C-3", k.kick, song.VolOpts(volume)...)
 			}
 
 			for i, row := range []int{6, 14} {
 				volume := 0x28 + config.energy*3
+
 				if i == 1 {
 					volume -= 4
 				}
+
 				p.Hit(at(bar, row), chRim, "C-4", k.rim, song.VolOpts(volume, song.Pan(0x68+i*0x30))...)
 			}
 
 			for i, row := range []int{2, 6, 10, 14, 18} {
 				volume := 0x16 + config.energy*2
+
 				if row == 10 {
 					volume += 5
 				}
+
 				p.Hit(at(bar, row), chShaker, "C-5", k.shaker, song.VolOpts(volume, song.Pan(0x50+i*0x28))...)
 			}
 		}
@@ -155,26 +161,33 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 		if config.arpeggio {
 			for step, note := range c.arp {
 				volume := 0x20 + config.energy*2
+
 				if step%5 == 0 {
 					volume += 4
 				}
+
 				p.Hit(at(bar, step*2), chArp, note, k.arp, song.VolOpts(volume, song.Pan(0x58+step%2*0x50))...)
 			}
 		}
 
 		if config.lead {
 			positions := [5]int{0, 6, 9, 12, 18}
+
 			for i, note := range c.lead {
-				if config.energy == 1 && (i == 1 || (bar%2 == 1 && i == 3)) {
+				if config.energy == 1 && (i == 1 || bar%2 == 1 && i == 3) {
 					continue
 				}
+
 				volume := 0x32 + config.energy*3
+
 				if config.energy == 0 {
 					volume = 0x26
 				}
+
 				if i == 4 {
 					volume += 4
 				}
+
 				p.Hit(at(bar, positions[i]), chLead, note, k.mallet, song.VolOpts(volume)...)
 			}
 		}
@@ -195,6 +208,7 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 
 func main() {
 	s := song.New("small hours atlas", "GPT-6 Luna", channels)
+
 	s.Timing(speed, tempo)
 
 	k := &kit{
@@ -258,14 +272,43 @@ func main() {
 			Envelope: song.Points(0, 64, 24, 0),
 		}),
 	}
-
-	intro := makeSection(s, k, arrangement{energy: 0, lead: true, bell: true})
-	theme := makeSection(s, k, arrangement{energy: 1, lead: true, bell: true})
-	interlock := makeSection(s, k, arrangement{energy: 2, lead: true, arpeggio: true})
-	breakdown := makeSection(s, k, arrangement{energy: 0, lead: true, bell: true})
-	build := makeSection(s, k, arrangement{energy: 2, arpeggio: true, lift: true})
-	finale := makeSection(s, k, arrangement{energy: 3, lead: true, arpeggio: true, bell: true, lift: true})
-	outro := makeSection(s, k, arrangement{energy: 0, lead: true, resolve: true})
+	intro := makeSection(s, k, arrangement{
+		energy: 0,
+		lead: true,
+		bell: true,
+	})
+	theme := makeSection(s, k, arrangement{
+		energy: 1,
+		lead: true,
+		bell: true,
+	})
+	interlock := makeSection(s, k, arrangement{
+		energy: 2,
+		lead: true,
+		arpeggio: true,
+	})
+	breakdown := makeSection(s, k, arrangement{
+		energy: 0,
+		lead: true,
+		bell: true,
+	})
+	build := makeSection(s, k, arrangement{
+		energy: 2,
+		arpeggio: true,
+		lift: true,
+	})
+	finale := makeSection(s, k, arrangement{
+		energy: 3,
+		lead: true,
+		arpeggio: true,
+		bell: true,
+		lift: true,
+	})
+	outro := makeSection(s, k, arrangement{
+		energy: 0,
+		lead: true,
+		resolve: true,
+	})
 
 	s.Play(intro, theme, interlock, breakdown, build, finale, interlock, outro)
 

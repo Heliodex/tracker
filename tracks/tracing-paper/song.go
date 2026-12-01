@@ -558,8 +558,19 @@ func volume(row int) []song.Opt {
 }
 
 func main() {
-	// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
-	const barsPerPattern = 8
+	const (
+		// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
+		barsPerPattern = 8
+
+		// from pattern 6 row 0x60 to the end of the song, the sub, pad and synth hold A#4, F5 and A#4, another octave up and constant
+		heldFrom = 6*barsPerPattern*song.RowsPerBar + 0x60
+
+		// the final pattern, 12, carries the main pluck, the sub, pad and synth, and the guitar's first note, so every other channel is cleared there
+		finalPattern = 12 * barsPerPattern * song.RowsPerBar
+
+		// chorusGlide is the speed of the portamento between chorus notes
+		chorusGlide = 72
+	)
 
 	s := song.New("tracing paper", "Claude Haiku 5.5", 11)
 
@@ -738,6 +749,7 @@ func main() {
 	for _, c := range channels {
 		copy(c.rows[10*barsPerPattern*song.RowsPerBar:], c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar])
 	}
+
 	clearRows(guitarNotes, 10*barsPerPattern*song.RowsPerBar, 10*barsPerPattern*song.RowsPerBar+1)
 
 	// patterns 11 and 12 follow the chorus as copies of pattern 7, without the chorus melody
@@ -745,6 +757,7 @@ func main() {
 		copy(c.rows[11*barsPerPattern*song.RowsPerBar:], c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar])
 		copy(c.rows[12*barsPerPattern*song.RowsPerBar:], c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar])
 	}
+
 	clearRows(chorusNotes, 11*barsPerPattern*song.RowsPerBar, len(chorusNotes))
 
 	// pattern 11 opens the chorus with an A#4, which is never released, so the envelope fades it out on its own
@@ -757,8 +770,6 @@ func main() {
 		copy(guitarNotes[p*barsPerPattern*song.RowsPerBar+0x70:(p+1)*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
 	}
 
-	// from pattern 6 row 0x60 to the end of the song, the sub, pad and synth hold A#4, F5 and A#4, another octave up and constant
-	const heldFrom = 6*barsPerPattern*song.RowsPerBar + 0x60
 	held := map[int]string{1: "A#4", 2: "F5", 3: "A#4"}
 
 	for _, c := range channels {
@@ -771,9 +782,6 @@ func main() {
 			c.rows[i] = note
 		}
 	}
-
-	// the final pattern, 12, carries the main pluck, the sub, pad and synth, and the guitar's first note, so every other channel is cleared there
-	const finalPattern = 12 * barsPerPattern * song.RowsPerBar
 
 	// from row 0x20 of the final pattern, the original sub, pad and synth come back an octave down, until they fade out at 0x40
 	for ch, note := range map[int]string{1: "A#2", 2: "F3", 3: "A#2"} {
@@ -803,9 +811,6 @@ func main() {
 	}
 
 	clearRows(guitarNotes, finalPattern+1, len(guitarNotes))
-
-	// chorusGlide is the speed of the portamento between chorus notes
-	const chorusGlide = 72
 
 	for _, c := range channels {
 		rows := c.rows

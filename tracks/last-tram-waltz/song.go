@@ -43,26 +43,63 @@ const (
 )
 
 var progression = []chord{
-	{root: "A-2", fifth: "E-3", triad: [3]string{"A-4", "C-5", "E-5"}, lead: [6]string{"E-5", "G-5", "A-5", "G-5", "E-5", "C-5"}},
-	{root: "C-3", fifth: "G-3", triad: [3]string{"C-4", "E-4", "G-4"}, lead: [6]string{"G-4", "C-5", "E-5", "G-5", "E-5", "D-5"}},
-	{root: "D-2", fifth: "A-2", triad: [3]string{"D-4", "F-4", "A-4"}, lead: [6]string{"A-4", "D-5", "F-5", "E-5", "D-5", "A-4"}},
-	{root: "E-2", fifth: "B-2", triad: [3]string{"E-4", "G#4", "B-4"}, lead: [6]string{"G#4", "B-4", "D-5", "B-4", "G#4", "E-5"}},
-	{root: "F-2", fifth: "C-3", triad: [3]string{"F-4", "A-4", "C-5"}, lead: [6]string{"C-5", "A-5", "G-5", "F-5", "E-5", "C-5"}},
-	{root: "G-2", fifth: "D-3", triad: [3]string{"G-4", "B-4", "D-5"}, lead: [6]string{"D-5", "B-4", "A-4", "G-4", "F#4", "D-5"}},
-	{root: "D-2", fifth: "A-2", triad: [3]string{"D-4", "F-4", "A-4"}, lead: [6]string{"F-4", "A-4", "D-5", "C-5", "A-4", "F-4"}},
-	{root: "E-2", fifth: "B-2", triad: [3]string{"E-4", "G#4", "B-4"}, lead: [6]string{"B-4", "D-5", "E-5", "D-5", "B-4", "G#4"}},
+	{
+		root: "A-2",
+		fifth: "E-3",
+		triad: [3]string{"A-4", "C-5", "E-5"},
+		lead: [6]string{"E-5", "G-5", "A-5", "G-5", "E-5", "C-5"},
+	},
+	{
+		root: "C-3",
+		fifth: "G-3",
+		triad: [3]string{"C-4", "E-4", "G-4"},
+		lead: [6]string{"G-4", "C-5", "E-5", "G-5", "E-5", "D-5"},
+	},
+	{
+		root: "D-2",
+		fifth: "A-2",
+		triad: [3]string{"D-4", "F-4", "A-4"},
+		lead: [6]string{"A-4", "D-5", "F-5", "E-5", "D-5", "A-4"},
+	},
+	{
+		root: "E-2",
+		fifth: "B-2",
+		triad: [3]string{"E-4", "G#4", "B-4"},
+		lead: [6]string{"G#4", "B-4", "D-5", "B-4", "G#4", "E-5"},
+	},
+	{
+		root: "F-2",
+		fifth: "C-3",
+		triad: [3]string{"F-4", "A-4", "C-5"},
+		lead: [6]string{"C-5", "A-5", "G-5", "F-5", "E-5", "C-5"},
+	},
+	{
+		root: "G-2",
+		fifth: "D-3",
+		triad: [3]string{"G-4", "B-4", "D-5"},
+		lead: [6]string{"D-5", "B-4", "A-4", "G-4", "F#4", "D-5"},
+	},
+	{
+		root: "D-2",
+		fifth: "A-2",
+		triad: [3]string{"D-4", "F-4", "A-4"},
+		lead: [6]string{"F-4", "A-4", "D-5", "C-5", "A-4", "F-4"},
+	},
+	{
+		root: "E-2",
+		fifth: "B-2",
+		triad: [3]string{"E-4", "G#4", "B-4"},
+		lead: [6]string{"B-4", "D-5", "E-5", "D-5", "B-4", "G#4"},
+	},
 }
 
 func at(bar, row int) int {
 	return bar*rowsPerBar + row
 }
 
-func progressionAt(bar, offset int) chord {
-	return progression[(bar+offset)%len(progression)]
-}
-
 func bassAndPulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 	volume := 0x32 + energy*3
+
 	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.Vol(volume))
 	p.Hit(at(bar, 0), chKick, "C-3", k.kick, song.Vol(0x30+energy*3))
 
@@ -76,60 +113,6 @@ func bassAndPulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 	for i, row := range []int{2, 6, 10} {
 		p.Hit(at(bar, row), chHat, "C-5", k.hat, song.Vol(0x16+energy+i%2*3))
 	}
-}
-
-func melody(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
-	positions := [6]int{0, 2, 4, 7, 9, 11}
-
-	for i, note := range c.lead {
-		if variation == 0 && (i == 1 || i == 4) {
-			continue
-		}
-
-		if variation == 1 && i == 5 && bar%2 == 0 {
-			continue
-		}
-
-		volume := 0x34 + energy*3
-		if i == 2 || i == 5 {
-			volume += 4
-		}
-		p.Hit(at(bar, positions[i]), chLead, note, k.reed, song.Vol(volume))
-	}
-
-	if variation == 1 && bar%2 == 1 {
-		p.Hit(at(bar, 10), chBell, c.fifth, k.bell, song.Vol(0x28+energy*2))
-	}
-}
-
-func section(s *song.Song, k *kit, offset, energy, variation int) *song.Pattern {
-	p := s.Pattern(rows)
-
-	for bar := range bars {
-		c := progressionAt(bar, offset)
-		bassAndPulse(p, k, bar, c, energy)
-
-		if energy > 0 || bar >= 2 {
-			melody(p, k, bar, c, energy, variation)
-		}
-	}
-
-	return p
-}
-
-func bridge(s *song.Song, k *kit) *song.Pattern {
-	p := s.Pattern(rows)
-
-	for bar := range bars {
-		c := progressionAt(bar, 4)
-		bassAndPulse(p, k, bar, c, 0)
-
-		if bar == 1 || bar == 3 {
-			melody(p, k, bar, c, 0, 0)
-		}
-	}
-
-	return p
 }
 
 func ending(s *song.Song, k *kit) *song.Pattern {
@@ -148,8 +131,71 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 	return p
 }
 
+func melody(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
+	positions := [6]int{0, 2, 4, 7, 9, 11}
+
+	for i, note := range c.lead {
+		if variation == 0 && (i == 1 || i == 4) {
+			continue
+		}
+
+		if variation == 1 && i == 5 && bar%2 == 0 {
+			continue
+		}
+
+		volume := 0x34 + energy*3
+
+		if i == 2 || i == 5 {
+			volume += 4
+		}
+
+		p.Hit(at(bar, positions[i]), chLead, note, k.reed, song.Vol(volume))
+	}
+
+	if variation == 1 && bar%2 == 1 {
+		p.Hit(at(bar, 10), chBell, c.fifth, k.bell, song.Vol(0x28+energy*2))
+	}
+}
+
+func progressionAt(bar, offset int) chord {
+	return progression[(bar+offset)%len(progression)]
+}
+
+func bridge(s *song.Song, k *kit) *song.Pattern {
+	p := s.Pattern(rows)
+
+	for bar := range bars {
+		c := progressionAt(bar, 4)
+
+		bassAndPulse(p, k, bar, c, 0)
+
+		if bar == 1 || bar == 3 {
+			melody(p, k, bar, c, 0, 0)
+		}
+	}
+
+	return p
+}
+
+func section(s *song.Song, k *kit, offset, energy, variation int) *song.Pattern {
+	p := s.Pattern(rows)
+
+	for bar := range bars {
+		c := progressionAt(bar, offset)
+
+		bassAndPulse(p, k, bar, c, energy)
+
+		if energy > 0 || bar >= 2 {
+			melody(p, k, bar, c, energy, variation)
+		}
+	}
+
+	return p
+}
+
 func main() {
 	s := song.New("last tram waltz", "GPT-6 Luna", channels)
+
 	s.Timing(speed, tempo)
 
 	k := &kit{
@@ -200,7 +246,6 @@ func main() {
 			Envelope: song.Points(0, 64, 3, 34, 20, 0),
 		}),
 	}
-
 	intro := section(s, k, 0, 0, 0)
 	theme := section(s, k, 0, 2, 1)
 	refrain := section(s, k, 4, 3, 1)

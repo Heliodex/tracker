@@ -122,20 +122,6 @@ func (p *Pattern) Line(ch, start, step int, notes []string, ins *Instrument, opt
 	}
 }
 
-// Vibrato sets vibrato with the 4xy effect, with a speed and depth from 0 to 15
-func Vibrato(speed, depth int) Opt {
-	return func(c *loadtext.ChannelData) error {
-		if speed < 0 || speed > 15 || depth < 0 || depth > 15 {
-			return fmt.Errorf("vibrato speed and depth must be between 0 and 15, got %d and %d", speed, depth)
-		}
-
-		c.Effect = 0x04
-		c.EffectParameter = uint8(speed<<4 | depth)
-
-		return nil
-	}
-}
-
 // Portamento slides the pitch from the previous note to this one with the 3xy effect, at a speed from 1 to 255
 func Portamento(speed int) Opt {
 	return func(c *loadtext.ChannelData) error {
@@ -145,6 +131,20 @@ func Portamento(speed int) Opt {
 
 		c.Effect = 0x03
 		c.EffectParameter = uint8(speed)
+
+		return nil
+	}
+}
+
+// Vibrato sets vibrato with the 4xy effect, with a speed and depth from 0 to 15
+func Vibrato(speed, depth int) Opt {
+	return func(c *loadtext.ChannelData) error {
+		if speed < 0 || speed > 15 || depth < 0 || depth > 15 {
+			return fmt.Errorf("vibrato speed and depth must be between 0 and 15, got %d and %d", speed, depth)
+		}
+
+		c.Effect = 0x04
+		c.EffectParameter = uint8(speed<<4 | depth)
 
 		return nil
 	}
