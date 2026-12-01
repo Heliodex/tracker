@@ -632,7 +632,7 @@ func main() {
 	})
 	guitar := s.Instrument(song.Instrument{
 		Name: "guitar",
-		// a little under full volume, with each note fading in over about 0.04 seconds and then holding full level for as long as possible, then fading out to silence over the last two seconds of the sample
+		// a little under full volume, holding full level for as long as possible, then fading out to silence over the last two seconds of the sample
 		WAV: toWAV(guitarSample()),
 		Volume: 52,
 		Pan: 128,
