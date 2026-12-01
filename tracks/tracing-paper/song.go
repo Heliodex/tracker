@@ -257,7 +257,7 @@ func guitarSample() []float64 {
 		freq = 261.63
 
 		// soft clip the wave, which makes it fuller and so louder over its length
-		drive = 2.5
+		drive = 5.0
 	)
 
 	// the harmonics of the string, with the time constant in seconds of each one's decay
@@ -284,7 +284,8 @@ func guitarSample() []float64 {
 
 		seed = seed*1664525 + 1013904223
 		noise := float64(int32(seed)) / (1 << 31)
-		samples[i] = v + noise*0.2*math.Exp(-t/0.008)
+		// grit: a loud noise click on the pick, and a quieter noise bed that rings through the decay
+		samples[i] = v + noise*0.45*math.Exp(-t/0.008) + noise*0.12*math.Exp(-t/0.6)
 	}
 
 	for i, v := range samples {
