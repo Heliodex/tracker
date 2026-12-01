@@ -798,7 +798,7 @@ func main() {
 	clearRows(guitarNotes, finalPattern+1, len(guitarNotes))
 
 	// chorusGlide is the speed of the portamento between chorus notes
-	const chorusGlide = 96
+	const chorusGlide = 72
 
 	for _, c := range channels {
 		rows := c.rows
