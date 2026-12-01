@@ -644,6 +644,31 @@ func main() {
 		Pan: 80,
 		Envelope: song.Points(0, 0, 8, 44, 30, 52),
 	})
+	// from pattern 7 on, the sub, pad and synth are these louder copies, with the same sounds and envelopes
+	subLoud := s.Instrument(song.Instrument{
+		Name: "sub loud",
+		Volume: 48,
+		Builder: bassRecipe,
+		Loop: true,
+		Pan: 128,
+	})
+	padLoud := s.Instrument(song.Instrument{
+		Name: "pad loud",
+		Volume: 40,
+		Builder: padRecipe,
+		Loop: true,
+		Pan: 80,
+		Envelope: song.Points(0, 0, 8, 44, 30, 52),
+	})
+	synthLoud := s.Instrument(song.Instrument{
+		Name: "synth loud",
+		Volume: 56,
+		Builder: synthRecipe,
+		Loop: true,
+		Pan: 128,
+		Envelope: song.Points(0, 0, 24, 64, 120, 60, 180, 0),
+	})
+	loud := map[int]*song.Instrument{1: subLoud, 2: padLoud, 3: synthLoud}
 	bassNotes := bassRows()
 	melodyNotes := melodyRows()
 	kickNotes, hatNotes, snareNotes, clapNotes := kickRows(), hatRows(), snareRows(), clapRows()
@@ -718,6 +743,21 @@ func main() {
 		copy(guitarNotes[p*barsPerPattern*song.RowsPerBar+0x70:(p+1)*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
 	}
 
+	// from pattern 7 on, the sub, pad and synth sit an octave up, so they are moved after every pattern is copied
+	const loudFrom = 7 * barsPerPattern * song.RowsPerBar
+
+	for _, c := range channels {
+		if _, ok := loud[c.index]; !ok {
+			continue
+		}
+
+		for i := loudFrom; i < len(c.rows); i++ {
+			if c.rows[i] != "." {
+				c.rows[i] = transpose(c.rows[i], 12)
+			}
+		}
+	}
+
 	for _, c := range channels {
 		rows := c.rows
 		if len(rows) != bars*song.RowsPerBar {
@@ -748,7 +788,13 @@ func main() {
 					opts = append(opts, song.Pan(pan))
 				}
 
-				p.Hit(prow, c.index, tok, c.ins, opts...)
+				ins := c.ins
+
+				if l, ok := loud[c.index]; ok && i >= loudFrom {
+					ins = l
+				}
+
+				p.Hit(prow, c.index, tok, ins, opts...)
 			case !c.oneShot:
 				p.Hit(prow, c.index, "###", c.ins)
 			}
