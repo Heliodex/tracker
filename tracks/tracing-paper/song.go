@@ -697,6 +697,9 @@ func main() {
 		copy(c.rows[9*barsPerPattern*song.RowsPerBar:10*barsPerPattern*song.RowsPerBar], c.rows[8*barsPerPattern*song.RowsPerBar:9*barsPerPattern*song.RowsPerBar])
 	}
 
+	// pattern 9 ends with the same guitar group as patterns 5 and 6, from row 0x70 to the end of the pattern
+	copy(guitarNotes[9*barsPerPattern*song.RowsPerBar+0x70:10*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
+
 	// pattern 10 is the second pass of pattern 7, a copy of it on every channel without the guitar's first note
 	for _, c := range channels {
 		copy(c.rows[10*barsPerPattern*song.RowsPerBar:], c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar])
