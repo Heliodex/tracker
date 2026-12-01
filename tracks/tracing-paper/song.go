@@ -772,7 +772,7 @@ func main() {
 		}
 	}
 
-	// the final pattern, 12, carries only the main pluck and the guitar's first note, so every other channel is cleared there
+	// the final pattern, 12, carries the main pluck, the sub, pad and synth, and the guitar's first note, so every other channel is cleared there
 	const finalPattern = 12 * barsPerPattern * song.RowsPerBar
 
 	// from row 0x20 of the final pattern, the main pluck plays only A#4
@@ -780,12 +780,19 @@ func main() {
 		channels[0].rows[i] = "A#4"
 	}
 
+	// the pluck stops at row 0x40 of the final pattern, and the sub, pad and synth fade out from there, so they keep their notes until then
 	for _, c := range channels {
-		if c.index == 0 || c.index == 8 {
+		if c.index == 8 {
 			continue
 		}
 
-		clearRows(c.rows, finalPattern, len(c.rows))
+		from := finalPattern
+
+		if c.index <= 3 {
+			from = finalPattern + 0x40
+		}
+
+		clearRows(c.rows, from, len(c.rows))
 	}
 
 	clearRows(guitarNotes, finalPattern+1, len(guitarNotes))
