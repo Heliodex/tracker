@@ -634,7 +634,7 @@ func main() {
 		Name: "guitar",
 		// a little under full volume, holding full level for as long as possible, then fading out to silence over the last two seconds of the sample
 		WAV: toWAV(guitarSample()),
-		Volume: 46,
+		Volume: 40,
 		Pan: 128,
 		Envelope: song.Points(0, 64, 96, 64, 192, 0),
 	})
@@ -664,7 +664,7 @@ func main() {
 	// from pattern 6 row 0x60 on, the sub, pad and synth are these airy copies, which fade in once and then stay level
 	subLoud := s.Instrument(song.Instrument{
 		Name: "sub loud",
-		Volume: 12,
+		Volume: 8,
 		Builder: airySubRecipe,
 		Loop: true,
 		Pan: 128,
@@ -672,7 +672,7 @@ func main() {
 	})
 	padLoud := s.Instrument(song.Instrument{
 		Name: "pad loud",
-		Volume: 8,
+		Volume: 5,
 		Builder: airyPadRecipe,
 		Loop: true,
 		Pan: 80,
@@ -680,7 +680,7 @@ func main() {
 	})
 	synthLoud := s.Instrument(song.Instrument{
 		Name: "synth loud",
-		Volume: 12,
+		Volume: 8,
 		Builder: airySynthRecipe,
 		Loop: true,
 		Pan: 128,
