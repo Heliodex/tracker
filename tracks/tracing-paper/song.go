@@ -797,6 +797,9 @@ func main() {
 
 	clearRows(guitarNotes, finalPattern+1, len(guitarNotes))
 
+	// chorusGlide is the speed of the portamento between chorus notes
+	const chorusGlide = 24
+
 	for _, c := range channels {
 		rows := c.rows
 		if len(rows) != bars*song.RowsPerBar {
@@ -825,6 +828,11 @@ func main() {
 					}
 
 					opts = append(opts, song.Pan(pan))
+				}
+
+				// the chorus slides from each note into the next, so it glides only where a note follows another note, not after a rest
+				if c.index == 10 && prev != "." {
+					opts = append(opts, song.Portamento(chorusGlide))
 				}
 
 				ins := c.ins
