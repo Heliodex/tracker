@@ -713,6 +713,11 @@ func main() {
 	}
 	clearRows(chorusNotes, 11*barsPerPattern*song.RowsPerBar, len(chorusNotes))
 
+	// patterns 11 and 12 end with the same guitar group as patterns 5, 6 and 9, from row 0x70 to the end of the pattern
+	for _, p := range []int{11, 12} {
+		copy(guitarNotes[p*barsPerPattern*song.RowsPerBar+0x70:(p+1)*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
+	}
+
 	for _, c := range channels {
 		rows := c.rows
 		if len(rows) != bars*song.RowsPerBar {
