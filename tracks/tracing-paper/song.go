@@ -39,13 +39,13 @@ const (
 	bars = 102
 
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
-	otherLevel = 16
+	otherLevel = 8
 
 	// leadLevel is the volume of the main melody, a little under the other instruments
-	leadLevel = 13
+	leadLevel = 7
 
 	// synthLevel is the volume of the low synth, a little above the other instruments, so it sits on top
-	synthLevel = 28
+	synthLevel = 14
 
 	// leftPan and rightPan are the sides the secondary melody alternates between
 	leftPan = 48
@@ -638,7 +638,7 @@ func main() {
 	// the chorus melody sits between the pluck and the guitar
 	chorus := s.Instrument(song.Instrument{
 		Name: "chorus",
-		Volume: 64,
+		Volume: 32,
 		Builder: chorusRecipe,
 		Loop: true,
 		Pan: 80,
@@ -652,7 +652,7 @@ func main() {
 		Name: "guitar",
 		// a little under full volume, holding full level for as long as possible, then fading out to silence over the last two seconds of the sample
 		WAV: toWAV(guitarSample()),
-		Volume: 34,
+		Volume: 17,
 		Pan: 128,
 		Envelope: song.Points(0, 64, 96, 64, 192, 0),
 	})
@@ -682,7 +682,7 @@ func main() {
 	// from pattern 6 row 0x60 on, the sub, pad and synth are these airy copies, which fade in once and then stay level
 	subLoud := s.Instrument(song.Instrument{
 		Name: "sub loud",
-		Volume: 8,
+		Volume: 4,
 		Builder: airySubRecipe,
 		Loop: true,
 		Pan: 128,
@@ -690,7 +690,7 @@ func main() {
 	})
 	padLoud := s.Instrument(song.Instrument{
 		Name: "pad loud",
-		Volume: 5,
+		Volume: 3,
 		Builder: airyPadRecipe,
 		Loop: true,
 		Pan: 80,
@@ -698,7 +698,7 @@ func main() {
 	})
 	synthLoud := s.Instrument(song.Instrument{
 		Name: "synth loud",
-		Volume: 8,
+		Volume: 4,
 		Builder: airySynthRecipe,
 		Loop: true,
 		Pan: 128,
@@ -712,10 +712,10 @@ func main() {
 	chorusNotes := emptyRows()
 	origSub, origPad, origSynth := emptyRows(), emptyRows(), emptyRows()
 	// origVolume is the volume of the original sub, pad and synth under the loud ones, about 6 dB under their normal levels
-	origVolume := map[int]int{11: 8, 12: 5, 13: 14}
+	origVolume := map[int]int{11: 4, 12: 3, 13: 7}
 	// from pattern 7, when the chorus starts, the hat and snare rise to volume 40 and stay there
 	const chorusFrom = 7 * barsPerPattern * song.RowsPerBar
-	chorusVolume := map[int]int{6: 40, 7: 40}
+	chorusVolume := map[int]int{6: 20, 7: 20}
 	// the clap is at full volume in the buildup, pattern 6, and quieter everywhere else
 	const buildupFrom = 6 * barsPerPattern * song.RowsPerBar
 	channels := []channel{
