@@ -636,7 +636,7 @@ func main() {
 		WAV: toWAV(guitarSample()),
 		Volume: 52,
 		Pan: 128,
-		Envelope: song.Points(0, 0, 2, 64, 96, 64, 192, 0),
+		Envelope: song.Points(0, 64, 96, 64, 192, 0),
 	})
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
