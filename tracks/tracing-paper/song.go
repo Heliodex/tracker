@@ -615,9 +615,11 @@ func main() {
 	})
 	guitar := s.Instrument(song.Instrument{
 		Name: "guitar",
-		// the loudest part of the track, at full volume
+		// a little under full volume, with each note fading in over about a sixth of a second
 		WAV: toWAV(guitarSample()),
+		Volume: 52,
 		Pan: 128,
+		Envelope: song.Points(0, 0, 8, 64),
 	})
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
