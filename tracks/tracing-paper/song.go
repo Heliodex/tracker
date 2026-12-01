@@ -571,7 +571,7 @@ func main() {
 		Builder: pluckRecipe,
 		Loop: true,
 		Pan: 176,
-		Envelope: song.Points(0, 64, 18, 44, 24, 0),
+		Envelope: song.Points(0, 64, 4, 40, 10, 0),
 	})
 	bass := s.Instrument(song.Instrument{
 		Name: "sub",
