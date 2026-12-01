@@ -747,8 +747,10 @@ func main() {
 	}
 	clearRows(chorusNotes, 11*barsPerPattern*song.RowsPerBar, len(chorusNotes))
 
-	// pattern 11 opens the chorus with an A#5, held for two rows like the other chorus notes, and then rests
-	copy(chorusNotes[11*barsPerPattern*song.RowsPerBar:], []string{"A#5", "A#5"})
+	// pattern 11 opens the chorus with an A#4, which is never released, so the envelope fades it out on its own
+	for i := 11 * barsPerPattern * song.RowsPerBar; i < len(chorusNotes); i++ {
+		chorusNotes[i] = "A#4"
+	}
 
 	// patterns 11 and 12 end with the same guitar group as patterns 5, 6 and 9, from row 0x70 to the end of the pattern
 	for _, p := range []int{11, 12} {
