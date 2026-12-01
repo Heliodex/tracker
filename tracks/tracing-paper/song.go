@@ -634,7 +634,7 @@ func main() {
 		Name: "guitar",
 		// a little under full volume, holding full level for as long as possible, then fading out to silence over the last two seconds of the sample
 		WAV: toWAV(guitarSample()),
-		Volume: 40,
+		Volume: 34,
 		Pan: 128,
 		Envelope: song.Points(0, 64, 96, 64, 192, 0),
 	})
