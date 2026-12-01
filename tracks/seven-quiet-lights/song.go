@@ -233,7 +233,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("seven quiet lights", "OpenCode", channels)
+	s := song.New("seven quiet lights", "GPT-6 Luna", channels)
 	s.Timing(speed, tempo)
 
 	k := &kit{

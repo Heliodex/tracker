@@ -234,7 +234,7 @@ func sectionPattern(s *song.Song, k *kit, section int) *song.Pattern {
 func main() {
 	const loopFrames = 512
 
-	s := song.New("borrowed weather", "OpenCode", channels)
+	s := song.New("borrowed weather", "GPT-6 Luna", channels)
 
 	s.Timing(speed, tempo)
 

@@ -251,7 +251,7 @@ func sectionPattern(s *song.Song, k *kit, sec section) *song.Pattern {
 func main() {
 	const bellFrames int = 256
 
-	s := song.New("copper circuit", "OpenCode", channels)
+	s := song.New("copper circuit", "GPT-6 Luna", channels)
 
 	s.Timing(speed, 120)
 
