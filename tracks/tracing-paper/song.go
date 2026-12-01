@@ -36,7 +36,7 @@ type (
 
 const (
 	// bars is the length of the song in bars, each of song.RowsPerBar rows
-	bars = 104
+	bars = 102
 
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
 	otherLevel = 16
@@ -752,8 +752,8 @@ func main() {
 		chorusNotes[i] = "A#4"
 	}
 
-	// patterns 11 and 12 end with the same guitar group as patterns 5, 6 and 9, from row 0x70 to the end of the pattern
-	for _, p := range []int{11, 12} {
+	// pattern 11 ends with the same guitar group as patterns 5, 6 and 9, from row 0x70 to the end of the pattern
+	for _, p := range []int{11} {
 		copy(guitarNotes[p*barsPerPattern*song.RowsPerBar+0x70:(p+1)*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
 	}
 
