@@ -36,7 +36,7 @@ type (
 
 const (
 	// bars is the length of the song in bars, each of song.RowsPerBar rows
-	bars = 72
+	bars = 80
 
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
 	otherLevel = 16
@@ -668,14 +668,16 @@ func main() {
 		pats[p] = s.Pattern(min(barsPerPattern, bars-p*barsPerPattern) * song.RowsPerBar)
 	}
 
-	s.Play(pats...)
+	// the chorus runs as patterns 7, 8, 7, 9, so the second pass of pattern 8 becomes pattern 9
+	s.Play(pats[:7]...)
+	s.Play(pats[7], pats[8], pats[7], pats[9])
 
 	// patterns 7 and 8, the chorus, start as copies of pattern 5, to be changed from there
 	for _, c := range channels {
 		pattern5 := c.rows[5*barsPerPattern*song.RowsPerBar : 6*barsPerPattern*song.RowsPerBar]
 
 		copy(c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar], pattern5)
-		copy(c.rows[8*barsPerPattern*song.RowsPerBar:], pattern5)
+		copy(c.rows[8*barsPerPattern*song.RowsPerBar:9*barsPerPattern*song.RowsPerBar], pattern5)
 	}
 
 	// patterns 7 and 8 repeat a kick, hat, clap and hat loop, one drum every half beat, in every bar
@@ -689,6 +691,11 @@ func main() {
 
 	// the melody only sounds in pattern 4 and on the first note of pattern 5, so the rest of its rows are cleared
 	clearRows(melodyNotes, 5*barsPerPattern*song.RowsPerBar+4, len(melodyNotes))
+
+	// pattern 9 starts as a copy of pattern 8, on every channel, to be changed from there
+	for _, c := range channels {
+		copy(c.rows[9*barsPerPattern*song.RowsPerBar:], c.rows[8*barsPerPattern*song.RowsPerBar:9*barsPerPattern*song.RowsPerBar])
+	}
 
 	for _, c := range channels {
 		rows := c.rows
