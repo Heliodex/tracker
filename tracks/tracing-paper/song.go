@@ -284,8 +284,8 @@ func guitarSample() []float64 {
 
 		seed = seed*1664525 + 1013904223
 		noise := float64(int32(seed)) / (1 << 31)
-		// a light click on the pick, and a faint noise bed through the decay, kept low so the notes stay clear
-		samples[i] = v + noise*0.25*math.Exp(-t/0.008) + noise*0.03*math.Exp(-t/0.6)
+		// grit: a loud noise click on the pick, and a noise bed that rings through the decay, with the clipping kept light
+		samples[i] = v + noise*0.45*math.Exp(-t/0.008) + noise*0.12*math.Exp(-t/0.6)
 	}
 
 	for i, v := range samples {
