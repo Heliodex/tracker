@@ -695,6 +695,9 @@ func main() {
 	origSub, origPad, origSynth := emptyRows(), emptyRows(), emptyRows()
 	// origVolume is the volume of the original sub, pad and synth under the loud ones, about 6 dB under their normal levels
 	origVolume := map[int]int{11: 8, 12: 5, 13: 14}
+	// from pattern 7, when the chorus starts, the hat and snare rise to volume 40 and stay there
+	const chorusFrom = 7 * barsPerPattern * song.RowsPerBar
+	chorusVolume := map[int]int{6: 40, 7: 40}
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},
@@ -838,6 +841,10 @@ func main() {
 				opts := volume(i)
 
 				if level, ok := origVolume[c.index]; ok {
+					opts = append(opts, song.Vol(0x10+level))
+				}
+
+				if level, ok := chorusVolume[c.index]; ok && i >= chorusFrom {
 					opts = append(opts, song.Vol(0x10+level))
 				}
 
