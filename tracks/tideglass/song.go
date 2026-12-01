@@ -1,4 +1,4 @@
-// Command untitled writes a slow, swaying instrumental in 6/8 as an XM module.
+// Command tideglass writes a slow, swaying instrumental in 6/8 as an XM module.
 // A soft kalimba circles warm chords, with bell answers and a brushed, tide-like pulse.
 package main
 
@@ -217,7 +217,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 }
 
 func main() {
-	s := song.New("working study", "GPT-6 Luna", channels)
+	s := song.New("tideglass", "GPT-6 Luna", channels)
 	s.Timing(speed, tempo)
 
 	k := &kit{
