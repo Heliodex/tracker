@@ -615,11 +615,11 @@ func main() {
 	})
 	guitar := s.Instrument(song.Instrument{
 		Name: "guitar",
-		// a little under full volume, with each note fading in over about an eighth of a second
+		// a little under full volume, with each note fading in over about 0.04 seconds
 		WAV: toWAV(guitarSample()),
 		Volume: 52,
 		Pan: 128,
-		Envelope: song.Points(0, 0, 6, 64),
+		Envelope: song.Points(0, 0, 2, 64),
 	})
 	kick := s.Instrument(song.Instrument{
 		Name: "kick",
