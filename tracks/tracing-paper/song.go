@@ -664,7 +664,7 @@ func main() {
 	// from pattern 6 row 0x60 on, the sub, pad and synth are these airy copies, which fade in once and then stay level
 	subLoud := s.Instrument(song.Instrument{
 		Name: "sub loud",
-		Volume: 16,
+		Volume: 12,
 		Builder: airySubRecipe,
 		Loop: true,
 		Pan: 128,
@@ -672,7 +672,7 @@ func main() {
 	})
 	padLoud := s.Instrument(song.Instrument{
 		Name: "pad loud",
-		Volume: 10,
+		Volume: 8,
 		Builder: airyPadRecipe,
 		Loop: true,
 		Pan: 80,
@@ -680,7 +680,7 @@ func main() {
 	})
 	synthLoud := s.Instrument(song.Instrument{
 		Name: "synth loud",
-		Volume: 16,
+		Volume: 12,
 		Builder: airySynthRecipe,
 		Loop: true,
 		Pan: 128,
