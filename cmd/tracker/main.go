@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/Heliodex/tracker/load"
@@ -139,9 +140,28 @@ func refuseExisting(path string) error {
 	return nil
 }
 
-// renderOpus renders an XM module to a 48 kHz stereo Opus file. openmpt123 writes raw audio into a pipe that ffmpeg
-// encodes, so no WAV file is written. The Opus file is removed if either program fails.
-func renderOpus(xm, opus string, force bool, stderr io.Writer) error {
+// songGain returns the output gain in decibels that a song folder asks for in its song.gain file, or 0 when it has none
+func songGain(dir string) (float64, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "song.gain"))
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+
+	if err != nil {
+		return 0, err
+	}
+
+	gain, err := strconv.ParseFloat(strings.TrimSpace(string(data)), 64)
+	if err != nil {
+		return 0, fmt.Errorf("%s: %w", filepath.Join(dir, "song.gain"), err)
+	}
+
+	return gain, nil
+}
+
+// renderOpus renders an XM module to a 48 kHz stereo Opus file, with the output gain in decibels. openmpt123 writes raw
+// audio into a pipe that ffmpeg encodes, so no WAV file is written. The Opus file is removed if either program fails.
+func renderOpus(xm, opus string, gain float64, force bool, stderr io.Writer) error {
 	if !force {
 		if err := refuseExisting(opus); err != nil {
 			return err
@@ -155,7 +175,7 @@ func renderOpus(xm, opus string, force bool, stderr io.Writer) error {
 
 	defer r.Close()
 
-	player := exec.Command("openmpt123", "--batch", "--stdout", "--quiet", "--no-float", "--samplerate", "48000", "--channels", "2", "--", xm)
+	player := exec.Command("openmpt123", "--batch", "--stdout", "--quiet", "--no-float", "--samplerate", "48000", "--channels", "2", "--gain", strconv.FormatFloat(gain, 'g', -1, 64), "--", xm)
 	player.Stdout = w
 	player.Stderr = stderr
 	encoder := exec.Command("ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", "pipe:0", "-c:a", "libopus", opus)
@@ -275,7 +295,12 @@ func build(args []string, stdout, stderr io.Writer) error {
 	}
 
 	// the program has just written song.xm, so its Opus file replaces any older one
-	return renderOpus(filepath.Join(dir, "song.xm"), filepath.Join(dir, "song.opus"), true, stderr)
+	gain, err := songGain(dir)
+	if err != nil {
+		return err
+	}
+
+	return renderOpus(filepath.Join(dir, "song.xm"), filepath.Join(dir, "song.opus"), gain, true, stderr)
 }
 
 // songOpusName returns the Opus file name for a song, as "name - creator.opus"
@@ -327,7 +352,12 @@ func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (s
 
 	path := filepath.Join(outDir, fileName)
 
-	if err := renderOpus(xm, path, force, stderr); err != nil {
+	gain, err := songGain(dir)
+	if err != nil {
+		return "", err
+	}
+
+	if err := renderOpus(xm, path, gain, force, stderr); err != nil {
 		return "", err
 	}
 

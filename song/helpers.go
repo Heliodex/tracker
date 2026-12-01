@@ -2,8 +2,10 @@ package song
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 )
 
 // At returns the row of row r in bar b, counting rows from the start of the pattern
@@ -38,7 +40,13 @@ func (s *Song) WriteBeside() error {
 		return fmt.Errorf("song: cannot find the calling file")
 	}
 
-	return s.Write(filepath.Join(filepath.Dir(src), "song.xm"))
+	dir := filepath.Dir(src)
+
+	if err := s.Write(filepath.Join(dir, "song.xm")); err != nil {
+		return err
+	}
+
+	return os.WriteFile(filepath.Join(dir, "song.gain"), []byte(strconv.FormatFloat(s.gain, 'g', -1, 64)+"\n"), 0o644)
 }
 
 // Steps returns the rows from up to, but not including, to, stepping by step

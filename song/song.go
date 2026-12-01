@@ -84,6 +84,7 @@ type (
 		name, creator string
 		channels, speed, tempo int
 		linear bool
+		gain float64
 		instruments []*Instrument
 		patterns, order []*Pattern
 		errs []error
@@ -398,6 +399,17 @@ func (s *Song) Play(patterns ...*Pattern) {
 
 		s.order = append(s.order, p)
 	}
+}
+
+// Gain sets the output gain of the song's Opus render, in decibels, from -24 to 24. It is not part of the module:
+// WriteBeside keeps it in a song.gain file beside the module, which the tracker command applies when it renders
+func (s *Song) Gain(db float64) {
+	if db < -24 || db > 24 {
+		s.fail("gain must be between -24 and 24 dB, got %g", db)
+		return
+	}
+
+	s.gain = db
 }
 
 // Timing sets the speed (ticks per row) and tempo (beats per minute)
