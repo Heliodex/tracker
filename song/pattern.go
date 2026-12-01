@@ -136,6 +136,20 @@ func Vibrato(speed, depth int) Opt {
 	}
 }
 
+// Portamento slides the pitch from the previous note to this one with the 3xy effect, at a speed from 1 to 255
+func Portamento(speed int) Opt {
+	return func(c *loadtext.ChannelData) error {
+		if speed < 1 || speed > 255 {
+			return fmt.Errorf("portamento speed must be between 1 and 255, got %d", speed)
+		}
+
+		c.Effect = 0x03
+		c.EffectParameter = uint8(speed)
+
+		return nil
+	}
+}
+
 // Vol sets the volume column, from 0 to 255. The volume column takes raw values, where 0x10 to 0x50 is volume 0 to 64
 func Vol(v int) Opt {
 	return func(c *loadtext.ChannelData) error {
