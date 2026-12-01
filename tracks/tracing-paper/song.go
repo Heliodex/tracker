@@ -772,6 +772,19 @@ func main() {
 		}
 	}
 
+	// the final pattern, 12, carries only the main pluck and the guitar's first note, so every other channel is cleared there
+	const finalPattern = 12 * barsPerPattern * song.RowsPerBar
+
+	for _, c := range channels {
+		if c.index == 0 || c.index == 8 {
+			continue
+		}
+
+		clearRows(c.rows, finalPattern, len(c.rows))
+	}
+
+	clearRows(guitarNotes, finalPattern+1, len(guitarNotes))
+
 	for _, c := range channels {
 		rows := c.rows
 		if len(rows) != bars*song.RowsPerBar {
