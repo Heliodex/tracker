@@ -114,7 +114,7 @@ var (
 	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 G#5 G#5 F5 F5 F5 F5
 	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 C#5 C#5 A#4 A#4 C#5 C#5
 	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 G#5 G#5 F5 F5 D#5 D#5
-	C#5 C#5 D#5 D#5 F5 F5 C#5 C#5 G#5 G#5 F5 F5 D#5 D#5 C#5 C#5
+	C#5 C#5 D#5 D#5 F5 F5 C#5 C#5 C5 C5 A#4 A#4 G#4 G#4 F4 F4
 `
 
 	// bassRoots is the chord root of each two-bar block from bar 9 to bar 56, which the sub holds for the whole block
