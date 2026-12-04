@@ -1,6 +1,6 @@
-// Command night-ferry writes "night ferry", a slow track in A minor, as an XM module, song.xm, in this folder.
+// Command last-crossing writes "last crossing", a slow track in A minor, as an XM module, song.xm, in this folder.
 //
-// Build it from anywhere inside the repository with go run ./tracks/night-ferry, or with tracker build.
+// Build it from anywhere inside the repository with go run ./tracks/last-crossing, or with tracker build.
 package main
 
 import (
@@ -227,7 +227,7 @@ func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
 }
 
 func main() {
-	s := song.New("night ferry", "Claude Haiku 5.5", numChannels)
+	s := song.New("last crossing", "Claude Haiku 5.5", numChannels)
 
 	s.Timing(speed, tempo)
 	s.Gain(4)
