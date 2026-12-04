@@ -80,6 +80,14 @@ var (
 		{{0, "B-5"}, {4, "G#-5"}, {8, "E-5"}, {12, "B-4"}},
 	}
 
+	// verse2 answers the first verse with stepwise motion and a turn back to the tonic
+	verse2 = [][]hit{
+		{{0, "A-5"}, {3, "B-5"}, {6, "C-6"}, {8, "B-5"}, {12, "A-5"}},
+		{{0, "G-5"}, {4, "D-5"}, {6, "B-4"}, {8, "D-5"}, {12, "G-5"}, {14, "B-5"}},
+		{{0, "A-5"}, {4, "F-5"}, {8, "C-5"}, {12, "A-4"}},
+		{{0, "E-5"}, {2, "G#-5"}, {4, "B-5"}, {8, "E-6"}, {12, "C#-6"}},
+	}
+
 	// chorus is the answer: it starts high and falls through the chord tones
 	chorus = [][]hit{
 		{{0, "C-6"}, {3, "B-5"}, {6, "A-5"}, {8, "C-6"}, {12, "E-6"}},
@@ -222,6 +230,7 @@ func main() {
 	s := song.New("night ferry", "Claude Haiku 5.5", numChannels)
 
 	s.Timing(speed, tempo)
+	s.Gain(4)
 
 	k := &kit{
 		pad: s.Instrument(song.Instrument{
@@ -277,8 +286,8 @@ func main() {
 	}
 
 	intro := add(section{
-		padVol: 0x20,
-		bellVol: 0x26,
+		padVol: 0x34,
+		bellVol: 0x30,
 	})
 	verseP := add(section{
 		padVol: 0x24,
@@ -296,6 +305,14 @@ func main() {
 		bellVol: 0x20,
 		phrase: chorus,
 	})
+	verse2P := add(section{
+		padVol: 0x28,
+		bassVol: 0x3A,
+		drumStyle: 1,
+		leadVol: 0x34,
+		bellVol: 0x1C,
+		phrase: verse2,
+	})
 	bridgeP := add(section{
 		padVol: 0x28,
 		bassVol: 0x3A,
@@ -312,7 +329,7 @@ func main() {
 		release: true,
 	})
 
-	s.Play(intro, verseP, chorusP, bridgeP, chorusP, outro)
+	s.Play(intro, verseP, chorusP, verse2P, bridgeP, chorusP, outro)
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)
