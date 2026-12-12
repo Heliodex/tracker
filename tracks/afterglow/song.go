@@ -724,7 +724,7 @@ func build(s *song.Song, k *kit, final bool) *song.Pattern {
 }
 
 func main() {
-	s := song.New("afterglow", "HungerG", 14)
+	s := song.New("afterglow", "Step 5", 14)
 
 	s.Timing(speed, tempo)
 

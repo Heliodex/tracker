@@ -5,7 +5,7 @@ rating | comments | track | title | creator
 4 | this is the junk food of all of these tracks. brilliant, though generic enough to get boring after a few listens | 4 | pixel rush | MiMo V2.6 Flash
 5 | this one really grew on me once we got rid of the vinyl crackle | 5 | midnight coffee | Muse Spark 1.3
 4 | classic & sweet | 6 | blue hour | Hy4 Flash
-4 | similar to the above though builds on the base really well | 7 | afterglow | HungerG
+4 | similar to the above though builds on the base really well | 7 | afterglow | Step 5
 5 | unique & simple. love it! | 9 | glass harbour | Claude Haiku 5.5
 4 | uses noice decently well. pretty good | 10 | low tide | DeepSeek V4.1 Flash
 4 | unique sounds (breathiness weird tho) and very nice | 15 | marmelade rain | DeepSeek V4.1 Flash
@@ -18,7 +18,7 @@ GEN 2
 
 rating | comments | title | creator
 :- | :- | :- | :-
-~ | | afterglow | HungerG
+~ | | afterglow | Step 5
 ~ | | blue hour | Hy4 Flash
 ~ | | borrowed weather | GPT-6 Luna
 ~ | | bronze garden | DeepSeek V4.1 Flash
