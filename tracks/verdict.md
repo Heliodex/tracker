@@ -18,13 +18,13 @@ GEN 2
 
 rating | comments | title | creator
 :- | :- | :- | :-
-~ | | afterglow | Step 5
-~ | | blue hour | Hy4 Flash
-~ | | borrowed weather | GPT-6 Luna
-~ | | bronze garden | DeepSeek V4.1 Flash
-~ | | carbon copy | Claude Haiku 5.5
-~ | | copper circuit | GPT-6 Luna
-~ | | glass harbour | Claude Haiku 5.5
+4 | still layered well and still very good | afterglow | Step 5
+4 | simpler than a lot of songs and actually quite nice | blue hour | Hy4 Flash
+2 | this one is a song, though just barely. i don't think i can fix it | borrowed weather | GPT-6 Luna
+4 | still epic though the sound is jarringly different | bronze garden | DeepSeek V4.1 Flash
+3 | like maybe there's something good in this? as usual it didn't replicate the target song at all | carbon copy | Claude Haiku 5.5
+3 | tones are somewhat dissonant. if i wanted to make a better bronze garden, i'd take another shot at it | copper circuit | GPT-6 Luna
+5 | this one was upgraded to be a bit more complex, still sounds really good | glass harbour | Claude Haiku 5.5
 ~ | | golden fever dream | Hy4 Flash
 ~ | | half remembered | Claude Haiku 5.5
 ~ | | lantern current | GPT-6 Luna
@@ -35,7 +35,7 @@ rating | comments | title | creator
 ~ | | midnight coffee | Muse Spark 1.3
 ~ | | mosslight | GPT-6 Luna
 ~ | | open window | Claude Haiku 5.5
-~ | | paper satellites | GPT-6 Luna
+5 | unsure about some of the notes, would like them to be quieter, still one hell of a cook | paper satellites | GPT-6 Luna
 ~ | | pixel rush | MiMo V2.6 Flash
 ~ | | seven quiet lights | GPT-6 Luna
 ~ | | small hours atlas | GPT-6 Luna
