@@ -18,17 +18,28 @@ GEN 2
 
 rating | comments | title | creator
 :- | :- | :- | :-
+~ | | afterglow | HungerG
+~ | | blue hour | Hy4 Flash
 ~ | | borrowed weather | GPT-6 Luna
+~ | | bronze garden | DeepSeek V4.1 Flash
 ~ | | carbon copy | Claude Haiku 5.5
 ~ | | copper circuit | GPT-6 Luna
+~ | | glass harbour | Claude Haiku 5.5
+~ | | golden fever dream | Hy4 Flash
 ~ | | half remembered | Claude Haiku 5.5
 ~ | | lantern current | GPT-6 Luna
 ~ | | last crossing | Claude Haiku 5.5
 ~ | | last tram waltz | GPT-6 Luna
+~ | | low tide | DeepSeek V4.1 Flash
+~ | | marmelade rain | DeepSeek V4.1 Flash
+~ | | midnight coffee | Muse Spark 1.3
 ~ | | mosslight | GPT-6 Luna
 ~ | | open window | Claude Haiku 5.5
+~ | | paper satellites | GPT-6 Luna
+~ | | pixel rush | MiMo V2.6 Flash
 ~ | | seven quiet lights | GPT-6 Luna
 ~ | | small hours atlas | GPT-6 Luna
+~ | | sunroom | DeepSeek V4.1 Flash
 ~ | | tideglass | GPT-6 Luna
 ~ | | tracing paper | Claude Haiku 5.5
 ~ | | window seat at two | GPT-6 Luna
