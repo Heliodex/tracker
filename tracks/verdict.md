@@ -17,18 +17,18 @@ rating | comments | track | title | creator
 GEN 2
 
 rating | comments | title | creator
-:- | :- | :- | :- | :-
- |  | borrowed weather | GPT-6 Luna
- |  | carbon copy | Claude Haiku 5.5
- |  | copper circuit | GPT-6 Luna
- |  | half remembered | Claude Haiku 5.5
- |  | lantern current | GPT-6 Luna
- |  | last crossing | Claude Haiku 5.5
- |  | last tram waltz | GPT-6 Luna
- |  | mosslight | GPT-6 Luna
- |  | open window | Claude Haiku 5.5
- |  | seven quiet lights | GPT-6 Luna
- |  | small hours atlas | GPT-6 Luna
- |  | tideglass | GPT-6 Luna
- |  | tracing paper | Claude Haiku 5.5
- |  | window seat at two | GPT-6 Luna
+:- | :- | :- | :-
+~ | | borrowed weather | GPT-6 Luna
+~ | | carbon copy | Claude Haiku 5.5
+~ | | copper circuit | GPT-6 Luna
+~ | | half remembered | Claude Haiku 5.5
+~ | | lantern current | GPT-6 Luna
+~ | | last crossing | Claude Haiku 5.5
+~ | | last tram waltz | GPT-6 Luna
+~ | | mosslight | GPT-6 Luna
+~ | | open window | Claude Haiku 5.5
+~ | | seven quiet lights | GPT-6 Luna
+~ | | small hours atlas | GPT-6 Luna
+~ | | tideglass | GPT-6 Luna
+~ | | tracing paper | Claude Haiku 5.5
+~ | | window seat at two | GPT-6 Luna
