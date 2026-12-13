@@ -140,25 +140,6 @@ func refuseExisting(path string) error {
 	return nil
 }
 
-// songGain returns the output gain in decibels that a song folder asks for in its song.gain file, or 0 when it has none
-func songGain(dir string) (float64, error) {
-	data, err := os.ReadFile(filepath.Join(dir, "song.gain"))
-	if errors.Is(err, os.ErrNotExist) {
-		return 0, nil
-	}
-
-	if err != nil {
-		return 0, err
-	}
-
-	gain, err := strconv.ParseFloat(strings.TrimSpace(string(data)), 64)
-	if err != nil {
-		return 0, fmt.Errorf("%s: %w", filepath.Join(dir, "song.gain"), err)
-	}
-
-	return gain, nil
-}
-
 // renderOpus renders an XM module to a 48 kHz stereo Opus file, with the output gain in decibels. openmpt123 writes raw
 // audio into a pipe that ffmpeg encodes, so no WAV file is written. The Opus file is removed if either program fails.
 func renderOpus(xm, opus string, gain float64, force bool, stderr io.Writer) error {
@@ -225,6 +206,25 @@ func runSongGo(dir string, stdout, stderr io.Writer) error {
 	}
 
 	return nil
+}
+
+// songGain returns the output gain in decibels that a song folder asks for in its song.gain file, or 0 when it has none
+func songGain(dir string) (float64, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "song.gain"))
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+
+	if err != nil {
+		return 0, err
+	}
+
+	gain, err := strconv.ParseFloat(strings.TrimSpace(string(data)), 64)
+	if err != nil {
+		return 0, fmt.Errorf("%s: %w", filepath.Join(dir, "song.gain"), err)
+	}
+
+	return gain, nil
 }
 
 // songGoDir returns the folder holding a song.go, when in is that folder or the song.go itself

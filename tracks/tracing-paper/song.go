@@ -430,6 +430,21 @@ func leadRows() []string {
 	return rows
 }
 
+// leap returns the distance between two notes in semitones
+func leap(a, b string) int {
+	na, err := types.ParseNote(a)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	nb, err := types.ParseNote(b)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return max(int(na)-int(nb), int(nb)-int(na))
+}
+
 // melodyRows is the secondary melody: five notes in each bar from bar 33 to bar 56, each held until the next starts
 func melodyRows() []string {
 	notes := []string{"A#3", "C#4", "A#3", "C#4", "C-4"}
@@ -558,21 +573,6 @@ func volume(row int) []song.Opt {
 	return []song.Opt{song.Vol(0x10 + 1 + (leadLevel-1)*row/(fadeRows-1))}
 }
 
-// leap returns the distance between two notes in semitones
-func leap(a, b string) int {
-	na, err := types.ParseNote(a)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	nb, err := types.ParseNote(b)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	return max(int(na)-int(nb), int(nb)-int(na))
-}
-
 func main() {
 	const (
 		// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
@@ -586,6 +586,11 @@ func main() {
 
 		// chorusGlide is the speed of the portamento between chorus notes
 		chorusGlide = 72
+
+		// from pattern 7, when the chorus starts, the hat and snare rise to volume 40 and stay there
+		chorusFrom = 7 * barsPerPattern * song.RowsPerBar
+		// the clap is at full volume in the buildup, pattern 6, and quieter everywhere else
+		buildupFrom = 6 * barsPerPattern * song.RowsPerBar
 	)
 
 	s := song.New("tracing paper", "Claude Haiku 5.5", 14)
@@ -711,13 +716,9 @@ func main() {
 	guitarNotes := guitarRows(melodyNotes)
 	chorusNotes := emptyRows()
 	origSub, origPad, origSynth := emptyRows(), emptyRows(), emptyRows()
+	chorusVolume := map[int]int{6: 20, 7: 20}
 	// origVolume is the volume of the original sub, pad and synth under the loud ones, about 6 dB under their normal levels
 	origVolume := map[int]int{11: 4, 12: 3, 13: 7}
-	// from pattern 7, when the chorus starts, the hat and snare rise to volume 40 and stay there
-	const chorusFrom = 7 * barsPerPattern * song.RowsPerBar
-	chorusVolume := map[int]int{6: 20, 7: 20}
-	// the clap is at full volume in the buildup, pattern 6, and quieter everywhere else
-	const buildupFrom = 6 * barsPerPattern * song.RowsPerBar
 	channels := []channel{
 		{lead, 0, leadRows(), true, false, false},
 		{bass, 1, bassNotes, false, false, false},

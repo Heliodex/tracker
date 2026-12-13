@@ -105,19 +105,6 @@ var (
 	}
 )
 
-// pads holds the chord of bar b on the three pad voices, spread across the stereo field
-func (w pattern) pads(b int, chord string, vol int) {
-	if vol == 0 {
-		return
-	}
-
-	pans := [3]int{0x30, 0x80, 0xD0}
-
-	for i, note := range song.Triad(chord, 3) {
-		w.p.Hit(song.At(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
-	}
-}
-
 // bass walks the root and fifth of the chord in the low octave
 func (w pattern) bass(b int, chord string, vol int) {
 	if vol == 0 {
@@ -189,6 +176,19 @@ func (w pattern) line(b, ch int, ins *song.Instrument, phrase []hit, vol int, ex
 		if off > h.row {
 			w.p.Hit(song.At(b, off), ch, "###", nil)
 		}
+	}
+}
+
+// pads holds the chord of bar b on the three pad voices, spread across the stereo field
+func (w pattern) pads(b int, chord string, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	pans := [3]int{0x30, 0x80, 0xD0}
+
+	for i, note := range song.Triad(chord, 3) {
+		w.p.Hit(song.At(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
 	}
 }
 
@@ -280,11 +280,9 @@ func main() {
 			Envelope: song.Points(0, 64, 6, 0),
 		}),
 	}
-
 	add := func(sec section) *song.Pattern {
 		return newSection(s, k, sec)
 	}
-
 	intro := add(section{
 		padVol: 0x34,
 		bellVol: 0x30,
