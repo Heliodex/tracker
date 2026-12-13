@@ -27,19 +27,19 @@ rating | comments | title | creator
 5 | this one was upgraded to be a bit more complex, still sounds really good | glass harbour | Claude Haiku 5.5
 ~ | | golden fever dream | Hy4 Flash
 ~ | | half remembered | Claude Haiku 5.5
-~ | | lantern current | GPT-6 Luna
-~ | | last crossing | Claude Haiku 5.5
-~ | | last tram waltz | GPT-6 Luna
+3 | percussion sucks. melody isn't too bad though could be more interesting | lantern current | GPT-6 Luna
+3 | fine i guess. i suppose i just don't like the melody that much | last crossing. perhaps worth extending | Claude Haiku 5.5
+3 | mildly intriguing? just doesn't really appeal to me and probably not worth extending | last tram waltz | GPT-6 Luna
 ~ | | low tide | DeepSeek V4.1 Flash
-~ | | marmelade rain | DeepSeek V4.1 Flash
+3 | breathiness a little weird. it's fairly complex and layered, though the melody is just kind of uninteresting. there's some space to extend this one too | marmelade rain | DeepSeek V4.1 Flash
 4 | still awesome. some notes are strange and it could do with being extended | midnight coffee | Muse Spark 1.3
 3 | percussion is strange. the notes are kinda nice, this could be something good if we kept layering | mosslight | GPT-6 Luna
-~ | | open window | Claude Haiku 5.5
+5 | really solid. with a little playing with the BPM or tweaking the main melody instrument, this could be even better | open window | Claude Haiku 5.5
 5 | unsure about some of the notes, would like them to be quieter, still the best song by quality-to-effort ratio | paper satellites | GPT-6 Luna
-~ | | pixel rush | MiMo V2.6 Flash
+5 | the extension did this one good. it just really leans into its name hard enough to not be cringe lol | pixel rush | MiMo V2.6 Flash
 4 | i'd like to see the ending and some parts of this improved, though it's funky and really solid | seven quiet lights | GPT-6 Luna
 3 | meh, doesn't have much to it and could be better | small hours atlas | GPT-6 Luna
-~ | | sunroom | DeepSeek V4.1 Flash
+5 | after replacing the flute this got a whole lot better. could be extended though this one doesn't need anything more to remain epic honestly | sunroom | DeepSeek V4.1 Flash
 3 | somewhat cute? it could be the start of something better if it were extended and made more complex, at the moment it's too short and rather uninteresting | tideglass | GPT-6 Luna
 5 | of all the songs in this repo, this one was the highest effort and it really paid off. the chorus melody should hit harder than it does though, not intense enough there | tracing paper | Claude Haiku 5.5
 ~ | | window seat at two | GPT-6 Luna
