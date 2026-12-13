@@ -19,7 +19,7 @@ type (
 
 	// kit holds the instruments, numbered as they are added to the song
 	kit struct {
-		pad, bass, lead, bell, kick, hat *song.Instrument
+		pad, bass, lead, bell, kick, snare, hat *song.Instrument
 	}
 
 	// pattern wraps a song pattern with the instruments to play it with
@@ -43,10 +43,11 @@ const (
 	chPad = iota // three pad voices, chPad to chPad+2
 	chBass = 3
 	chKick = 4
-	chHat = 5
-	chLead = 6
-	chBell = 7
-	numChannels = 8
+	chSnare = 5
+	chHat = 6
+	chLead = 7
+	chBell = 8
+	numChannels = 9
 )
 
 const (
@@ -56,12 +57,13 @@ const (
 )
 
 var (
-	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.14).Sine(recipe.Note(512, "C-5"), 0.05)
-	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.24).Sine(recipe.Note(256, "C-4"), 0.1)
+	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.26).Sine(recipe.Note(512, "C-5"), 0.09).Sine(recipe.Note(512, "C-3"), 0.08)
+	bassRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.5).Triangle(recipe.Note(256, "C-4"), 0.18).Saw(recipe.Note(256, "C-4"), 0.1)
 	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.55).Sine(recipe.Note(256, "C-5"), 0.18).Square(recipe.Note(256, "C-4"), 0.07).Duty(0.25)
 	bellRecipe = recipe.New(2400).Sine(recipe.Note(2400, "C-4"), 0.22).Sine(recipe.Note(2400, "G-4"), 0.07)
-	kickRecipe = recipe.New(2000).Sine(120, 0.9).Sine(240, 0.15).NoiseLevel(0.02)
-	hatRecipe = recipe.New(400).NoiseLevel(0.3)
+	kickRecipe = recipe.New(2000).Sine(150, 0.9).Sweep(45, 0.035).Sine(55, 0.45).NoiseLevel(0.04)
+	snareRecipe = recipe.New(2400).NoiseLevel(0.8).Sine(190, 0.35).Sweep(120, 0.02)
+	hatRecipe = recipe.New(400).NoiseLevel(0.65)
 
 	// progression is i - VII - VI - V in A minor, ending on the major dominant E
 	progression = []string{"Am", "G", "F", "E"}
@@ -118,21 +120,27 @@ var (
 	}
 )
 
-// bass walks the root and fifth of the chord in the low octave
+// bass walks root and fifth in the low octave, and on alternate bars climbs to the octave as a pickup into the next chord
 func (w pattern) bass(b int, chord string, vol int) {
 	if vol == 0 {
 		return
 	}
 
 	tones := song.Triad(chord, 2)
-	notes := []string{tones[0], tones[0], tones[2], tones[0]}
+	last := tones[2]
+
+	if b%2 == 1 {
+		last = song.Triad(chord, 3)[0]
+	}
+
+	notes := []string{tones[0], tones[2], tones[0], last}
 
 	for i, r := range []int{0, 6, 8, 14} {
 		w.p.Hit(song.At(b, r), chBass, notes[i], w.k.bass, song.VolOpts(vol)...)
 	}
 }
 
-// bell answers the chord on the off-beats with two of its tones, sparse enough to leave room for the lead
+// bell sparkles the chord on the off-beats in the lead-free sections, so it never fights the melody for the same octave
 func (w pattern) bell(b int, chord string, vol int) {
 	if vol == 0 {
 		return
@@ -144,7 +152,7 @@ func (w pattern) bell(b int, chord string, vol int) {
 	w.p.Hit(song.At(b, 10), chBell, tones[1], w.k.bell, song.VolOpts(vol, song.Pan(0x60))...)
 }
 
-// drums plays a kick and closed hats. Style 0 is silent, 1 is a sparse groove and 2 is a full one
+// drums plays a kick, closed hats, and in the full style a snare backbeat on two and four. Style 0 is silent, 1 is a sparse groove and 2 is a full one
 func (w pattern) drums(b, style int) {
 	if style == 0 {
 		return
@@ -154,6 +162,10 @@ func (w pattern) drums(b, style int) {
 
 	if style == 2 {
 		kicks = []int{0, 6, 10, 14}
+
+		for _, r := range []int{4, 12} {
+			w.p.Hit(song.At(b, r), chSnare, "C-4", w.k.snare, song.VolOpts(0x38, song.Pan(0x70))...)
+		}
 	}
 
 	for _, r := range kicks {
@@ -279,6 +291,13 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
+		snare: s.Instrument(song.Instrument{
+			Name: "snare",
+			Builder: snareRecipe,
+			Volume: 44,
+			Pan: 112,
+			Envelope: song.Points(0, 64, 16, 0),
+		}),
 		hat: s.Instrument(song.Instrument{
 			Name: "hat",
 			Builder: hatRecipe,
@@ -299,42 +318,56 @@ func main() {
 		bassVol: 0x30,
 		drumStyle: 1,
 		leadVol: 0x30,
-		bellVol: 0x1E,
 		phrase: verse,
 	})
 	chorusP := add(section{
 		padVol: 0x2A,
 		bassVol: 0x40,
 		drumStyle: 2,
-		leadVol: 0x38,
-		bellVol: 0x20,
+		leadVol: 0x40,
 		phrase: chorus,
 	})
 	verse2P := add(section{
 		padVol: 0x28,
 		bassVol: 0x3A,
 		drumStyle: 1,
-		leadVol: 0x34,
-		bellVol: 0x1C,
+		leadVol: 0x38,
 		phrase: verse2,
 	})
 	bridgeP := add(section{
 		padVol: 0x28,
 		bassVol: 0x3A,
 		drumStyle: 1,
-		leadVol: 0x34,
+		leadVol: 0x38,
 		chords: bridgeChords,
 		phrase: bridge,
 	})
+	// the question again, softer, so the hook can land a third time at full strength
+	repriseP := add(section{
+		padVol: 0x26,
+		bassVol: 0x32,
+		drumStyle: 1,
+		leadVol: 0x30,
+		phrase: verse,
+	})
+	// the hook note for note, played louder and fuller than any chorus before it
+	finalChorusP := add(section{
+		padVol: 0x30,
+		bassVol: 0x44,
+		drumStyle: 2,
+		leadVol: 0x46,
+		phrase: chorus,
+	})
 	outro := add(section{
 		padVol: 0x22,
-		bassVol: 0x2E,
-		bellVol: 0x1C,
+		bassVol: 0x26,
+		leadVol: 0x30,
 		chords: endChords,
+		phrase: outroPhrase,
 		release: true,
 	})
 
-	s.Play(intro, verseP, chorusP, verse2P, bridgeP, chorusP, outro)
+	s.Play(intro, verseP, chorusP, verse2P, bridgeP, chorusP, repriseP, finalChorusP, outro)
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)
