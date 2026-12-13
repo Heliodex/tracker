@@ -72,36 +72,49 @@ var (
 	// endChords resolves the last chorus back to the tonic
 	endChords = []string{"Am", "G", "F", "Am"}
 
-	// verse is the question: it climbs from the tonic and settles on the leading tone
+	// verse is the question. One singable motif on the quarter-note pulse: climb the tonic
+	// triad, fall by step through the G bar, peak on F, then end open on the dominant fifth
 	verse = [][]hit{
-		{{0, "E-5"}, {6, "A-5"}, {8, "C-6"}, {12, "B-5"}},
-		{{0, "D-5"}, {4, "G-5"}, {8, "B-5"}, {14, "G-5"}},
-		{{0, "A-5"}, {4, "F-5"}, {6, "C-5"}, {8, "A-5"}, {12, "F-5"}},
-		{{0, "B-5"}, {4, "G#-5"}, {8, "E-5"}, {12, "B-4"}},
+		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}, {12, "D-5"}},
+		{{0, "C-5"}, {4, "B-4"}, {8, "G-4"}, {12, "A-4"}},
+		{{0, "C-5"}, {4, "F-5"}, {8, "E-5"}, {12, "D-5"}},
+		{{0, "E-5"}, {4, "B-4"}, {8, "G#-4"}, {12, "B-4"}},
 	}
 
-	// verse2 answers the first verse with stepwise motion and a turn back to the tonic
+	// verse2 answers the verse: the same climb with eighth-note passing tones, landing on the
+	// root of the dominant chord instead of hanging open
 	verse2 = [][]hit{
-		{{0, "A-5"}, {3, "B-5"}, {6, "C-6"}, {8, "B-5"}, {12, "A-5"}},
-		{{0, "G-5"}, {4, "D-5"}, {6, "B-4"}, {8, "D-5"}, {12, "G-5"}, {14, "B-5"}},
-		{{0, "A-5"}, {4, "F-5"}, {8, "C-5"}, {12, "A-4"}},
-		{{0, "E-5"}, {2, "G#-5"}, {4, "B-5"}, {8, "E-6"}, {12, "C#-6"}},
+		{{0, "A-4"}, {4, "C-5"}, {6, "D-5"}, {8, "E-5"}, {12, "C-5"}},
+		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
+		{{0, "C-5"}, {4, "A-4"}, {6, "B-4"}, {8, "C-5"}, {12, "F-5"}},
+		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "E-5"}},
 	}
 
-	// chorus is the answer: it starts high and falls through the chord tones
+	// chorus is the hook, repeated note for note when it returns: climb to A two times, then
+	// fall by step and settle on E
 	chorus = [][]hit{
-		{{0, "C-6"}, {3, "B-5"}, {6, "A-5"}, {8, "C-6"}, {12, "E-6"}},
-		{{0, "D-6"}, {4, "B-5"}, {8, "G-5"}, {12, "D-5"}},
-		{{0, "C-6"}, {4, "A-5"}, {6, "F-5"}, {8, "A-5"}, {12, "C-6"}, {14, "A-5"}},
-		{{0, "G#-5"}, {4, "B-5"}, {8, "E-6"}, {14, "C#-6"}},
+		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}, {12, "A-5"}},
+		{{0, "G-5"}, {4, "F-5"}, {8, "E-5"}, {12, "D-5"}},
+		{{0, "C-5"}, {4, "F-5"}, {8, "A-5"}, {12, "G-5"}},
+		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "E-5"}},
 	}
 
-	// bridge climbs over bridgeChords, one step at a time
+	// bridge lifts into C major by reusing the verse shape, peaks on A over Am, and ends on the
+	// leading tone so it steps straight into the final chorus downbeat
 	bridge = [][]hit{
-		{{0, "C-6"}, {6, "G-5"}, {8, "E-5"}, {12, "G-5"}},
-		{{0, "B-5"}, {4, "D-5"}, {8, "G-5"}, {12, "B-5"}},
-		{{0, "A-5"}, {4, "C-6"}, {8, "E-5"}, {12, "A-5"}},
-		{{0, "G#-5"}, {4, "B-5"}, {8, "E-6"}, {12, "B-5"}},
+		{{0, "E-5"}, {4, "G-5"}, {8, "E-5"}, {12, "C-5"}},
+		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
+		{{0, "C-5"}, {4, "E-5"}, {8, "A-5"}, {12, "G-5"}},
+		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "G#-4"}},
+	}
+
+	// outro walks the melody home over endChords and falls by step to the tonic, the resolution
+	// the looping progression never gets on its own
+	outroPhrase = [][]hit{
+		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}},
+		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
+		{{0, "C-5"}, {4, "F-5"}, {8, "E-5"}, {12, "C-5"}},
+		{{0, "D-5"}, {4, "C-5"}, {8, "B-4"}, {12, "A-4"}},
 	}
 )
 
