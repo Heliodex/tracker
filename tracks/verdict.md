@@ -20,9 +20,7 @@ rating | comments | title | creator
 :- | :- | :- | :-
 4 | layered well and very good | afterglow | Step 5
 4 | simpler than a lot of songs and actually quite nice | blue hour | Hy4 Flash
-2 | this one is a song, though just barely. i don't think i can fix it | borrowed weather | GPT-6 Luna
 4 | epic though the sound is jarringly different | bronze garden | DeepSeek V4.1 Flash
-3 | like maybe there's something good in this? as usual it didn't replicate the target song at all | carbon copy | Claude Haiku 5.5
 3 | tones are somewhat dissonant. i wanted to make a better bronze garden, and while the instruments are good, this isn't quite it | copper circuit | GPT-6 Luna
 5 | this one was upgraded to be a bit more complex, still sounds really good | glass harbour | Claude Haiku 5.5
 4 | i really like the way this one develops. it could do with taking more inspiration from the original | golden fever dream | Hy4 Flash
