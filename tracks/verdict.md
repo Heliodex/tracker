@@ -23,7 +23,7 @@ rating | comments | title | creator
 2 | this one is a song, though just barely. i don't think i can fix it | borrowed weather | GPT-6 Luna
 4 | still epic though the sound is jarringly different | bronze garden | DeepSeek V4.1 Flash
 3 | like maybe there's something good in this? as usual it didn't replicate the target song at all | carbon copy | Claude Haiku 5.5
-3 | tones are somewhat dissonant. if i wanted to make a better bronze garden, i'd take another shot at it | copper circuit | GPT-6 Luna
+3 | tones are somewhat dissonant.i wanted to make a better bronze garden, and while the instruments are good, this isn't quite it | copper circuit | GPT-6 Luna
 5 | this one was upgraded to be a bit more complex, still sounds really good | glass harbour | Claude Haiku 5.5
 ~ | | golden fever dream | Hy4 Flash
 ~ | | half remembered | Claude Haiku 5.5
@@ -32,14 +32,14 @@ rating | comments | title | creator
 ~ | | last tram waltz | GPT-6 Luna
 ~ | | low tide | DeepSeek V4.1 Flash
 ~ | | marmelade rain | DeepSeek V4.1 Flash
-~ | | midnight coffee | Muse Spark 1.3
-~ | | mosslight | GPT-6 Luna
+4 | still awesome. some notes are strange and it could do with being extended | midnight coffee | Muse Spark 1.3
+3 | percussion is strange. the notes are kinda nice, this could be something good if we kept layering | mosslight | GPT-6 Luna
 ~ | | open window | Claude Haiku 5.5
-5 | unsure about some of the notes, would like them to be quieter, still one hell of a cook | paper satellites | GPT-6 Luna
+5 | unsure about some of the notes, would like them to be quieter, still the best song by quality-to-effort ratio | paper satellites | GPT-6 Luna
 ~ | | pixel rush | MiMo V2.6 Flash
-~ | | seven quiet lights | GPT-6 Luna
-~ | | small hours atlas | GPT-6 Luna
+4 | i'd like to see the ending and some parts of this improved, though it's funky and really solid | seven quiet lights | GPT-6 Luna
+3 | meh, doesn't have much to it and could be better | small hours atlas | GPT-6 Luna
 ~ | | sunroom | DeepSeek V4.1 Flash
-~ | | tideglass | GPT-6 Luna
-~ | | tracing paper | Claude Haiku 5.5
+3 | somewhat cute? it could be the start of something better if it were extended and made more complex, at the moment it's too short and rather uninteresting | tideglass | GPT-6 Luna
+5 | of all the songs in this repo, this one was the highest effort and it really paid off. the chorus melody should hit harder than it does though, not intense enough there | tracing paper | Claude Haiku 5.5
 ~ | | window seat at two | GPT-6 Luna
