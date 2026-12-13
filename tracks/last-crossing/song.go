@@ -58,7 +58,7 @@ const (
 var (
 	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.14).Sine(recipe.Note(512, "C-5"), 0.05)
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.24).Sine(recipe.Note(256, "C-4"), 0.1)
-	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.2).Sine(recipe.Note(256, "C-5"), 0.07).Sine(recipe.Note(256, "C-6"), 0.02)
+	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.55).Sine(recipe.Note(256, "C-5"), 0.18).Square(recipe.Note(256, "C-4"), 0.07).Duty(0.25)
 	bellRecipe = recipe.New(2400).Sine(recipe.Note(2400, "C-4"), 0.22).Sine(recipe.Note(2400, "G-4"), 0.07)
 	kickRecipe = recipe.New(2000).Sine(120, 0.9).Sine(240, 0.15).NoiseLevel(0.02)
 	hatRecipe = recipe.New(400).NoiseLevel(0.3)
@@ -158,25 +158,18 @@ func (w pattern) drums(b, style int) {
 	}
 }
 
-// line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options
+// line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options.
+// Notes ring into each other legato style: only the last note of the bar is cut, at its final row
 func (w pattern) line(b, ch int, ins *song.Instrument, phrase []hit, vol int, extra ...song.Opt) {
 	if vol == 0 {
 		return
 	}
 
-	for i, h := range phrase {
+	for _, h := range phrase {
 		w.p.Hit(song.At(b, h.row), ch, h.note, ins, song.VolOpts(vol, extra...)...)
-
-		off := song.RowsPerBar - 1
-
-		if i+1 < len(phrase) {
-			off = phrase[i+1].row - 1
-		}
-
-		if off > h.row {
-			w.p.Hit(song.At(b, off), ch, "###", nil)
-		}
 	}
+
+	w.p.Hit(song.At(b, song.RowsPerBar-1), ch, "###", nil)
 }
 
 // pads holds the chord of bar b on the three pad voices, spread across the stereo field
@@ -206,7 +199,8 @@ func (w pattern) arrange(sec section) {
 		w.bell(b, chord, sec.bellVol)
 
 		if sec.phrase != nil {
-			w.line(b, chLead, w.k.lead, sec.phrase[b], sec.leadVol, song.Vibrato(4, 2), song.Pan(0x60))
+			// a cell holds one effect, so the pan lives on the instrument and the vibrato here survives
+			w.line(b, chLead, w.k.lead, sec.phrase[b], sec.leadVol, song.Vibrato(4, 2))
 		}
 	}
 
@@ -255,7 +249,7 @@ func main() {
 			Loop: true,
 			Volume: 34,
 			Pan: 96,
-			Envelope: song.Points(0, 0, 6, 64),
+			Envelope: song.Points(0, 0, 2, 64),
 			Fadeout: 512,
 		}),
 		bell: s.Instrument(song.Instrument{
