@@ -28,8 +28,7 @@ type (
 		k *kit
 	}
 
-	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression.
-	// release fades the pads out at the end of the last bar
+	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression. release fades the pads out at the end of the last bar
 	section struct {
 		padVol, bassVol, drumStyle, leadVol, bellVol int
 		chords []string
@@ -74,8 +73,7 @@ var (
 	// endChords resolves the last chorus back to the tonic
 	endChords = []string{"Am", "G", "F", "Am"}
 
-	// verse is the question. One singable motif on the quarter-note pulse: climb the tonic
-	// triad, fall by step through the G bar, peak on F, then end open on the dominant fifth
+	// verse is the question. One singable motif on the quarter-note pulse: climb the tonic triad, fall by step through the G bar, peak on F, then end open on the dominant fifth
 	verse = [][]hit{
 		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}, {12, "D-5"}},
 		{{0, "C-5"}, {4, "B-4"}, {8, "G-4"}, {12, "A-4"}},
@@ -83,8 +81,7 @@ var (
 		{{0, "E-5"}, {4, "B-4"}, {8, "G#-4"}, {12, "B-4"}},
 	}
 
-	// verse2 answers the verse: the same climb with eighth-note passing tones, landing on the
-	// root of the dominant chord instead of hanging open
+	// verse2 answers the verse: the same climb with eighth-note passing tones, landing on the root of the dominant chord instead of hanging open
 	verse2 = [][]hit{
 		{{0, "A-4"}, {4, "C-5"}, {6, "D-5"}, {8, "E-5"}, {12, "C-5"}},
 		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
@@ -92,8 +89,7 @@ var (
 		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "E-5"}},
 	}
 
-	// chorus is the hook, repeated note for note when it returns: climb to A two times, then
-	// fall by step and settle on E
+	// chorus is the hook, repeated note for note when it returns: climb to A two times, then fall by step and settle on E
 	chorus = [][]hit{
 		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}, {12, "A-5"}},
 		{{0, "G-5"}, {4, "F-5"}, {8, "E-5"}, {12, "D-5"}},
@@ -101,8 +97,7 @@ var (
 		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "E-5"}},
 	}
 
-	// bridge lifts into C major by reusing the verse shape, peaks on A over Am, and ends on the
-	// leading tone so it steps straight into the final chorus downbeat
+	// bridge lifts into C major by reusing the verse shape, peaks on A over Am, and ends on the leading tone so it steps straight into the final chorus downbeat
 	bridge = [][]hit{
 		{{0, "E-5"}, {4, "G-5"}, {8, "E-5"}, {12, "C-5"}},
 		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
@@ -110,8 +105,7 @@ var (
 		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "G#-4"}},
 	}
 
-	// outro walks the melody home over endChords and falls by step to the tonic, the resolution
-	// the looping progression never gets on its own
+	// outro walks the melody home over endChords and falls by step to the tonic, the resolution the looping progression never gets on its own
 	outroPhrase = [][]hit{
 		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}},
 		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
@@ -183,8 +177,7 @@ func (w pattern) drums(b, style int) {
 	}
 }
 
-// line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options.
-// Notes ring into each other legato style: only the last note of the bar is cut, at its final row
+// line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options. Notes ring into each other legato style: only the last note of the bar is cut, at its final row
 func (w pattern) line(b, ch int, ins *song.Instrument, phrase []hit, vol int, extra ...song.Opt) {
 	if vol == 0 {
 		return

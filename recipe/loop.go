@@ -6,9 +6,7 @@ import (
 	"strings"
 )
 
-// Loopable returns an error naming each layer that does not hold a whole number of cycles over the sample.
-// A looping sample must hold whole cycles of every layer, or it clicks at the loop point. Noise has no cycle,
-// so it is not checked. A one-shot sample never loops, so it does not need to pass this check.
+// Loopable returns an error naming each layer that does not hold a whole number of cycles over the sample. A looping sample must hold whole cycles of every layer, or it clicks at the loop point. Noise has no cycle, so it is not checked. A one-shot sample never loops, so it does not need to pass this check.
 func (rc *Recipe) Loopable() error {
 	var bad []string
 

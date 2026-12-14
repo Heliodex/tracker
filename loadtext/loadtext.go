@@ -1,5 +1,4 @@
-// Package loadtext holds the text format used when exporting a module for inspection. It can write the
-// format and convert to and from XM, but it no longer reads text back into a module.
+// Package loadtext holds the text format used when exporting a module for inspection. It can write the format and convert to and from XM, but it no longer reads text back into a module.
 //
 // A file looks like this:
 //
@@ -45,14 +44,11 @@
 //	LoopStart: 0
 //	LoopLength: 0
 //
-// Each channel cell is a note followed by four hex columns: instrument, volume, effect and effect parameter.
-// "..." is an empty note, "###" is note off, and ".." is a zero value.
+// Each channel cell is a note followed by four hex columns: instrument, volume, effect and effect parameter. "..." is an empty note, "###" is note off, and ".." is a zero value.
 //
-// Tracker is optional, and is who made the module. It is stored in the XM header's tracker name field, which holds up
-// to 20 characters. Without it, the module is marked as "tracker".
+// Tracker is optional, and is who made the module. It is stored in the XM header's tracker name field, which holds up to 20 characters. Without it, the module is marked as "tracker".
 //
-// Sample data is not part of the text. File is the path to the exported WAV, relative to the text file,
-// without its extension. Loop points are in frames (samples), not bytes.
+// Sample data is not part of the text. File is the path to the exported WAV, relative to the text file, without its extension. Loop points are in frames (samples), not bytes.
 package loadtext
 
 import "github.com/Heliodex/tracker/types"

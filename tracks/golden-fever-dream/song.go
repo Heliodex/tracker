@@ -1,6 +1,4 @@
-// Command golden-fever-dream writes "golden fever dream", a slow ambient breakbeat in F# minor, as an XM module, song.xm,
-// in this folder. It is inspired by Danderian's "The Gold Fever": the same 125 BPM pulse, long drifting chords,
-// panning arpeggios and a soft hat-on-every-beat break. Every sample is synthesised here, none are lifted from it.
+// Command golden-fever-dream writes "golden fever dream", a slow ambient breakbeat in F# minor, as an XM module, song.xm, in this folder. It is inspired by Danderian's "The Gold Fever": the same 125 BPM pulse, long drifting chords, panning arpeggios and a soft hat-on-every-beat break. Every sample is synthesised here, none are lifted from it.
 //
 // Build it from anywhere inside the repository with go run ./tracks/golden-fever-dream, or with tracker build.
 package main
@@ -483,8 +481,7 @@ func (w pattern) lead(b int, c chord, vol int) {
 	}
 }
 
-// padVoices plays a chord on the three pad channels with the chosen instrument.
-// Each voice holds for the whole bar while its pan drifts slowly across the stereo field.
+// padVoices plays a chord on the three pad channels with the chosen instrument. Each voice holds for the whole bar while its pan drifts slowly across the stereo field.
 func (w pattern) padVoices(b int, c chord, vol int, ins *song.Instrument) {
 	pans := [3]int{0x40, 0x80, 0xC0}
 

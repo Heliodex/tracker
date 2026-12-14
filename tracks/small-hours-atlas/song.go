@@ -1,5 +1,4 @@
-// Command small-hours-atlas writes a gently restless 5/4 instrumental as an XM module.
-// A woody mallet figure drifts through warm, shifting chords while the percussion marks an uneven orbit.
+// Command small-hours-atlas writes a gently restless 5/4 instrumental as an XM module. A woody mallet figure drifts through warm, shifting chords while the percussion marks an uneven orbit.
 package main
 
 import (

@@ -1,5 +1,4 @@
-// Command tracker builds Go songs, exports FastTracker II (.xm) modules to text for inspection, and renders
-// recipes and Opus files.
+// Command tracker builds Go songs, exports FastTracker II (.xm) modules to text for inspection, and renders recipes and Opus files.
 package main
 
 import (
@@ -140,8 +139,7 @@ func refuseExisting(path string) error {
 	return nil
 }
 
-// renderOpus renders an XM module to a 48 kHz stereo Opus file, with the output gain in decibels. openmpt123 writes raw
-// audio into a pipe that ffmpeg encodes, so no WAV file is written. The Opus file is removed if either program fails.
+// renderOpus renders an XM module to a 48 kHz stereo Opus file, with the output gain in decibels. openmpt123 writes raw audio into a pipe that ffmpeg encodes, so no WAV file is written. The Opus file is removed if either program fails.
 func renderOpus(xm, opus string, gain float64, force bool, stderr io.Writer) error {
 	if !force {
 		if err := refuseExisting(opus); err != nil {
@@ -193,8 +191,7 @@ func renderOpus(xm, opus string, gain float64, force bool, stderr io.Writer) err
 	return nil
 }
 
-// runSongGo builds a song folder by running its song.go, which writes its own module.
-// The folder must be inside a Go module, such as this repository.
+// runSongGo builds a song folder by running its song.go, which writes its own module. The folder must be inside a Go module, such as this repository.
 func runSongGo(dir string, stdout, stderr io.Writer) error {
 	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
@@ -322,8 +319,7 @@ func songOpusName(name, creator string) (string, error) {
 	return fmt.Sprintf("%s - %s.opus", name, creator), nil
 }
 
-// renderSongOpus rebuilds a song from its source, so the creator comes from the song's own data, and renders the
-// module to its file in outDir. It returns the path of the Opus file.
+// renderSongOpus rebuilds a song from its source, so the creator comes from the song's own data, and renders the module to its file in outDir. It returns the path of the Opus file.
 func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (string, error) {
 	// the module is derived from the source, so replacing an older one is intended
 	if err := build([]string{"-no-opus", dir}, stdout, stderr); err != nil {
@@ -518,8 +514,7 @@ func export(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	return writeOutput(o.out, o.force, text.Bytes(), stdout)
 }
 
-// render writes a sample recipe as a WAV file. It needs -o, so the WAV is never written beside the recipe,
-// where it would make the sample ambiguous
+// render writes a sample recipe as a WAV file. It needs -o, so the WAV is never written beside the recipe, where it would make the sample ambiguous
 func render(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	var o options
 

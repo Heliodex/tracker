@@ -1,7 +1,6 @@
 // Package loadit reads Impulse Tracker (.it) modules into the text format, so they can be saved as XM.
 //
-// Only instrument mode modules are read, and compressed samples are refused. Anything XM cannot
-// represent is dropped or approximated, and Read reports each case as a warning.
+// Only instrument mode modules are read, and compressed samples are refused. Anything XM cannot represent is dropped or approximated, and Read reports each case as a warning.
 package loadit
 
 import (
@@ -271,8 +270,7 @@ func (c *conv) envelope(off int, what string) (envelope, error) {
 	return env, nil
 }
 
-// fold moves the cells of channels past XM's limit into a free channel of the same row.
-// A cell is dropped where every channel in the row is in use
+// fold moves the cells of channels past XM's limit into a free channel of the same row. A cell is dropped where every channel in the row is in use
 func fold(cells [][64]cell, rep *report) {
 	for r := range cells {
 		for ch := maxXMChans; ch < len(cells[r]); ch++ {
@@ -425,8 +423,7 @@ func (c *conv) sample(n int, instPan byte) (loadtext.Sample, [4]uint8, bool, err
 		s.LoopLength = uint32(frames)
 	}
 
-	// the sample volume is scaled by its global volume, which XM does not have
-	// the module's mixing volume is applied to every sample, as XM has no such setting
+	// the sample volume is scaled by its global volume, which XM does not have the module's mixing volume is applied to every sample, as XM has no such setting
 	s.Volume = uint8(clamp(int(h[0x13])*int(min(h[0x11], 64))*c.mix/(64*128), 0, 64))
 	s.Panning = 128
 
@@ -786,8 +783,7 @@ func (c *conv) channelData(x cell) (cd loadtext.ChannelData) {
 	return
 }
 
-// Read converts an Impulse Tracker module to the text format. The warnings list what was dropped or approximated.
-// Call ToFile on the result, then save.Write, to get an XM file.
+// Read converts an Impulse Tracker module to the text format. The warnings list what was dropped or approximated. Call ToFile on the result, then save.Write, to get an XM file.
 func Read(d []byte) (*loadtext.TextFormat, []string, error) {
 	hdr, err := get(d, 0, headerLen)
 	if err != nil {

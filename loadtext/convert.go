@@ -88,8 +88,7 @@ func instrumentFromXM(ih *types.InstrumentHeader) (Instrument, error) {
 	return ins, nil
 }
 
-// FromFile converts an XM file representation into the text format.
-// Sample data is copied into each sample, ready for writing to WAV files.
+// FromFile converts an XM file representation into the text format. Sample data is copied into each sample, ready for writing to WAV files.
 func FromFile(f *types.File) (*TextFormat, error) {
 	h := &f.Head
 	if h.SongLength > 256 {
@@ -239,8 +238,7 @@ func xmCellFlags(c ChannelData) types.ChannelFlags {
 	return f
 }
 
-// ToFile converts the text format into an XM file representation, ready for save.Write.
-// Sample data must already be set on each sample, see Sample.Data.
+// ToFile converts the text format into an XM file representation, ready for save.Write. Sample data must already be set on each sample, see Sample.Data.
 func (tf *TextFormat) ToFile() (*types.File, error) {
 	if int(tf.NumPatterns) != len(tf.Patterns) {
 		return nil, fmt.Errorf("NumPatterns is %d but %d patterns are present", tf.NumPatterns, len(tf.Patterns))

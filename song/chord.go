@@ -8,8 +8,7 @@ import (
 	"github.com/Heliodex/tracker/types"
 )
 
-// parseChord splits a chord name such as "A", "Am", "F#" or "Bbm" into its root tone and whether it is minor.
-// Flats are accepted for the common roots D, E, G, A and B.
+// parseChord splits a chord name such as "A", "Am", "F#" or "Bbm" into its root tone and whether it is minor. Flats are accepted for the common roots D, E, G, A and B.
 func parseChord(name string) (tone string, minor bool, err error) {
 	name = strings.TrimSpace(name)
 
@@ -80,8 +79,7 @@ func shift(n types.Note, semis int) (string, error) {
 	return types.Note(v).String(), nil
 }
 
-// TryTriad returns the notes of a major or minor triad, with its root in the given octave.
-// "A" is A major and "Am" is A minor; sharps are written "F#" and flats such as "Bb" and "Bbm" are accepted.
+// TryTriad returns the notes of a major or minor triad, with its root in the given octave. "A" is A major and "Am" is A minor; sharps are written "F#" and flats such as "Bb" and "Bbm" are accepted.
 func TryTriad(chord string, octave int) ([]string, error) {
 	tone, minor, err := parseChord(chord)
 	if err != nil {
@@ -113,9 +111,7 @@ func TryTriad(chord string, octave int) ([]string, error) {
 	return notes, nil
 }
 
-// Triad returns the notes of a major or minor triad, with its root in the given octave.
-// "A" is A major and "Am" is A minor; sharps are written "F#" and flats such as "Bb" and "Bbm" are accepted.
-// Triad panics on a bad chord name, since that is a mistake in the code; use TryTriad to handle the error instead.
+// Triad returns the notes of a major or minor triad, with its root in the given octave. "A" is A major and "Am" is A minor; sharps are written "F#" and flats such as "Bb" and "Bbm" are accepted. Triad panics on a bad chord name, since that is a mistake in the code; use TryTriad to handle the error instead.
 func Triad(chord string, octave int) []string {
 	notes, err := TryTriad(chord, octave)
 	if err != nil {

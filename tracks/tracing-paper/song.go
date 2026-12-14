@@ -1,8 +1,6 @@
 // Command tracing-paper writes "tracing paper", a track that traces the note structure of copy.opus, as an XM module, song.xm, in this folder.
 //
-// The note sheets are transcribed from the rendered copy.opus: a 16th-note lead, a bass that holds
-// a root for two bars, and a fifth above it. The samples are the song's own, and the lead, bass and pad
-// are played with the same note structure. A "." is a rest.
+// The note sheets are transcribed from the rendered copy.opus: a 16th-note lead, a bass that holds a root for two bars, and a fifth above it. The samples are the song's own, and the lead, bass and pad are played with the same note structure. A "." is a rest.
 //
 // Build it from anywhere inside the repository with go run ./tracks/tracing-paper, or with tracker build.
 package main
@@ -211,8 +209,7 @@ func clapRows() []string {
 	return rows
 }
 
-// guitarRows is the plucked guitar: it doubles the melody at the same pitch on the notes that start its phrases,
-// plays A#3 on every beat of pattern 6 until row 0x70, and then plays the six-note group
+// guitarRows is the plucked guitar: it doubles the melody at the same pitch on the notes that start its phrases, plays A#3 on every beat of pattern 6 until row 0x70, and then plays the six-note group
 func guitarRows(melody []string) []string {
 	rows := emptyRows()
 
@@ -248,8 +245,7 @@ func guitarRows(melody []string) []string {
 	return rows
 }
 
-// guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack.
-// It is written at the tracker's base rate, so it sounds at its own pitch at C-4
+// guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack. It is written at the tracker's base rate, so it sounds at its own pitch at C-4
 func guitarSample() []float64 {
 	const (
 		rate = 8363
@@ -337,8 +333,7 @@ func kickRows() []string {
 		}
 	}
 
-	// through pattern 6 the kick gets busier: on every beat, then twice as often from row 0x40, twice as often again
-	// from row 0x60, and not at all from row 0x70 to the end of the pattern
+	// through pattern 6 the kick gets busier: on every beat, then twice as often from row 0x40, twice as often again from row 0x60, and not at all from row 0x70 to the end of the pattern
 	clearRows(rows, fourOnFloorStart, fourOnFloorStart+song.RowsPerBar*8)
 
 	for r := 0x00; r < 0x40; r += 4 {
@@ -356,11 +351,7 @@ func kickRows() []string {
 	return rows
 }
 
-// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 40 Hz,
-// an amplitude that decays over about half a second, and a short noise transient on the attack.
-// The last few frames fade to silence, so the decay is not cut off into a click, and the sine is left clean, as a
-// soft clip turned it buzzy.
-// It is written at the tracker's base rate, so it sounds at its own pitch at C-4
+// kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 40 Hz, an amplitude that decays over about half a second, and a short noise transient on the attack. The last few frames fade to silence, so the decay is not cut off into a click, and the sine is left clean, as a soft clip turned it buzzy. It is written at the tracker's base rate, so it sounds at its own pitch at C-4
 func kickSample() []float64 {
 	const (
 		rate = 8363
@@ -561,8 +552,7 @@ func padRows(bass []string) []string {
 	return rows
 }
 
-// volume fades the lead in over the first pattern, one volume step at a time, using the volume column.
-// It starts at volume 1 and reaches the lead's level on the last row of the pattern, so every volume in between is used
+// volume fades the lead in over the first pattern, one volume step at a time, using the volume column. It starts at volume 1 and reaches the lead's level on the last row of the pattern, so every volume in between is used
 func volume(row int) []song.Opt {
 	const fadeRows = 8 * song.RowsPerBar
 
@@ -639,8 +629,7 @@ func main() {
 		Loop: true,
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
-	// a saw and square with a sine octave, for the synth lead in the chorus
-	// the chorus melody sits between the pluck and the guitar
+	// a saw and square with a sine octave, for the synth lead in the chorus the chorus melody sits between the pluck and the guitar
 	chorus := s.Instrument(song.Instrument{
 		Name: "chorus",
 		Volume: 32,

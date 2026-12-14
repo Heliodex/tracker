@@ -1,7 +1,4 @@
-// Command tideglass writes a slow, swaying instrumental in 6/8 as an XM module.
-// A soft kalimba circles warm chords, with bell answers and a brushed, tide-like pulse.
-// Two 8-bar phrases per section, a second progression for the bridge, and a hollow
-// flute that carries the bridge melody and shadows the kalimba later on.
+// Command tideglass writes a slow, swaying instrumental in 6/8 as an XM module. A soft kalimba circles warm chords, with bell answers and a brushed, tide-like pulse. Two 8-bar phrases per section, a second progression for the bridge, and a hollow flute that carries the bridge melody and shadows the kalimba later on.
 package main
 
 import (
@@ -60,8 +57,7 @@ const (
 	tempo = 104
 )
 
-// progA is the main loop: Bm - G - D - A. lead is the first phrase played over it,
-// ans the answering phrase (syncopated rhythm) used on the second cycle of a section.
+// progA is the main loop: Bm - G - D - A. lead is the first phrase played over it, ans the answering phrase (syncopated rhythm) used on the second cycle of a section.
 var progA = []chord{
 	{
 		root: "B-2", fifth: "F#3",
@@ -97,8 +93,7 @@ var progA = []chord{
 	},
 }
 
-// progB is the bridge loop: Em - G - C - A. The flute carries the melody here
-// while the kalimba drops to soft chord tones, and the outro returns to it quietly.
+// progB is the bridge loop: Em - G - C - A. The flute carries the melody here while the kalimba drops to soft chord tones, and the outro returns to it quietly.
 var progB = []chord{
 	{
 		root: "E-2", fifth: "B-2",

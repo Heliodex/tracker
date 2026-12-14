@@ -1,7 +1,6 @@
 // Command half-remembered writes "half remembered", a track in A minor, as an XM module, song.xm, in this folder.
 //
-// Its beat and note layout follow copy.opus: 120 BPM with 16 rows to a bar, a kick on rows 0, 3, 7 and 10, a snare
-// on the backbeat and accented hats on every second row. Every sample is a recipe written here.
+// Its beat and note layout follow copy.opus: 120 BPM with 16 rows to a bar, a kick on rows 0, 3, 7 and 10, a snare on the backbeat and accented hats on every second row. Every sample is a recipe written here.
 //
 // Build it from anywhere inside the repository with go run ./tracks/half-remembered, or with tracker build.
 package main
@@ -31,8 +30,7 @@ type (
 		k *kit
 	}
 
-	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression.
-	// fill rolls the snare into the next pattern, and release fades the pads out at the end
+	// section describes the layers of a four-bar pattern. A nil phrase plays no lead, and nil chords play the progression. fill rolls the snare into the next pattern, and release fades the pads out at the end
 	section struct {
 		padVol, bassVol, drumStyle, leadVol int
 		chords []string

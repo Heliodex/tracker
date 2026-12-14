@@ -1,6 +1,4 @@
-// Command mosslight writes a slow, lilting instrumental in E minor as an XM module.
-// A suspended verse opens into a warmer refrain, carried by felt piano, wood bell and brushed drums.
-// Build from the repository root with go run ./tracks/mosslight, or with tracker build.
+// Command mosslight writes a slow, lilting instrumental in E minor as an XM module. A suspended verse opens into a warmer refrain, carried by felt piano, wood bell and brushed drums. Build from the repository root with go run ./tracks/mosslight, or with tracker build.
 package main
 
 import (

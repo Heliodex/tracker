@@ -37,8 +37,7 @@ func TestSweepIsNotLoopable(t *testing.T) {
 	}
 }
 
-// TestSweepPhaseMatchesFrequency checks that the phase's slope is the instantaneous frequency, and that the phase
-// starts at the layer's phase offset, so the wave is continuous
+// TestSweepPhaseMatchesFrequency checks that the phase's slope is the instantaneous frequency, and that the phase starts at the layer's phase offset, so the wave is continuous
 func TestSweepPhaseMatchesFrequency(t *testing.T) {
 	const dt = 1e-7
 

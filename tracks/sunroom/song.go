@@ -1,7 +1,6 @@
 // Command sunroom writes "sunroom", a calm, warm song in G major, as an XM module, song.xm, in this folder.
 //
-// The feel follows the reference track: 92 BPM, a I-V-vi-IV loop, felt keys, a round bass, brushed percussion,
-// a felt-keys lead and a music-box melody, with a slow build and a long fade. Every sample is synthesised here.
+// The feel follows the reference track: 92 BPM, a I-V-vi-IV loop, felt keys, a round bass, brushed percussion, a felt-keys lead and a music-box melody, with a slow build and a long fade. Every sample is synthesised here.
 //
 // Build it from the repository root with go run ./tracks/sunroom, or with tracker build. Render the module with
 //
@@ -614,8 +613,7 @@ func (w arr) drums(b, level int) {
 	}
 }
 
-// line plays a phrase on one channel. It releases the previous note just before each new one, so a soft
-// attack is never spoiled by cutting a ringing sample.
+// line plays a phrase on one channel. It releases the previous note just before each new one, so a soft attack is never spoiled by cutting a ringing sample.
 func (w arr) line(b int, notes []hit, ins *song.Instrument, ch, vol, pan int) {
 	for _, n := range notes {
 		if n.row > 0 {
@@ -892,10 +890,7 @@ func bellSample(sec float64) []float64 {
 	return normalise(fadeOut(out, 900))
 }
 
-// feltLeadSample is the felt keys timbre held as a lead, tuned to C-4. It uses the same partials, with their decays
-// slowed so a note sustains. It has no attack, release or tremolo of its own: the instrument's envelope and fadeout
-// shape each note whatever the pitch. The sample is long enough that the highest notes, which play more than three
-// times faster, still have sound left at a long hold.
+// feltLeadSample is the felt keys timbre held as a lead, tuned to C-4. It uses the same partials, with their decays slowed so a note sustains. It has no attack, release or tremolo of its own: the instrument's envelope and fadeout shape each note whatever the pitch. The sample is long enough that the highest notes, which play more than three times faster, still have sound left at a long hold.
 func feltLeadSample(sec float64) []float64 {
 	n := int(sec * rate)
 	out := make([]float64, n)

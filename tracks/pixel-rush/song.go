@@ -58,8 +58,7 @@ const (
 )
 
 var (
-	// Sample recipes, all tuned to C-4 (261.34375 Hz), so 256 frames is a clean loop.
-	// Amplitudes are kept low so nine channels sum without clipping.
+	// Sample recipes, all tuned to C-4 (261.34375 Hz), so 256 frames is a clean loop. Amplitudes are kept low so nine channels sum without clipping.
 
 	// thin pulse lead for the melody
 	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.1725).Duty(0.25).Square(recipe.Note(256, "C-5"), 0.05175).Duty(0.25).Sine(recipe.Note(256, "C-3"), 0.05175)
@@ -76,8 +75,7 @@ var (
 	// soft triangle lead for the bridge
 	mellowRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-5"), 0.05175)
 
-	// low sine thump with a little click
-	// the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
+	// low sine thump with a little click the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
 	kickRecipe = recipe.New(2000).Sine(240, 0.345).Sine(480, 0.0805).Noise(4000, 0.023)
 
 	// noise snare with a little body
@@ -281,8 +279,7 @@ func (w pattern) tomFill(b, start int) {
 	}
 }
 
-// triadOctave returns the triad for the chord, with the root in the given octave,
-// plus the root an octave up, as the four notes of an arpeggio beat
+// triadOctave returns the triad for the chord, with the root in the given octave, plus the root an octave up, as the four notes of an arpeggio beat
 func triadOctave(chord string, octave int) []string {
 	t := song.Triad(chord, octave)
 

@@ -1,7 +1,6 @@
 // Package wav reads and writes the mono PCM WAV files that hold XM sample data.
 //
-// Sample data is passed around in XM form: signed 8-bit samples, or signed little-endian 16-bit samples.
-// WAV stores 8-bit samples unsigned, so those are converted on the way in and out.
+// Sample data is passed around in XM form: signed 8-bit samples, or signed little-endian 16-bit samples. WAV stores 8-bit samples unsigned, so those are converted on the way in and out.
 package wav
 
 import (
@@ -14,8 +13,7 @@ import (
 // SampleRate is written to every file. XM stores no sample rate, so this is the rate at which C-4 plays
 const SampleRate = 8363
 
-// Decode reads a mono 8-bit or 16-bit PCM WAV file and returns its samples in XM form.
-// The sample rate is ignored, as XM has no equivalent.
+// Decode reads a mono 8-bit or 16-bit PCM WAV file and returns its samples in XM form. The sample rate is ignored, as XM has no equivalent.
 func Decode(file []byte) (pcm []uint8, sixteen bool, err error) {
 	if len(file) < 12 || string(file[0:4]) != "RIFF" || string(file[8:12]) != "WAVE" {
 		return nil, false, errors.New("not a WAV file")

@@ -1,7 +1,6 @@
 // Package song is a Go API for writing tracker modules as code.
 //
-// A song is built from instruments, patterns and an order. Instruments take their samples from recipes
-// (see package recipe), so a song folder needs no other files. A small program writes the module:
+// A song is built from instruments, patterns and an order. Instruments take their samples from recipes (see package recipe), so a song folder needs no other files. A small program writes the module:
 //
 //	s := song.New("demo", "me", 2)
 //	lead := s.Instrument(song.Instrument{Name: "lead", Recipe: "Frames: 256\nLayer: square 261.34375 0.5\n"})
@@ -10,9 +9,7 @@
 //	s.Play(p)
 //	if err := s.Write("song.xm"); err != nil { log.Fatal(err) }
 //
-// Notes are written as tracker note names, such as "C-4" or "A#3"; types.ParseNote also accepts common
-// variants such as "C4", "A#-4" and "Bb3". "###" is note off. Rows are numbered from 0, and a bar is RowsPerBar rows;
-// HitBar counts a row from the start of a bar, and TryTriad and TryNote report a bad name instead of panicking.
+// Notes are written as tracker note names, such as "C-4" or "A#3"; types.ParseNote also accepts common variants such as "C4", "A#-4" and "Bb3". "###" is note off. Rows are numbered from 0, and a bar is RowsPerBar rows; HitBar counts a row from the start of a bar, and TryTriad and TryNote report a bad name instead of panicking.
 package song
 
 import (
@@ -43,32 +40,26 @@ type (
 		Name string
 		// Recipe is the sample, as recipe text (see package recipe)
 		Recipe string
-		// Builder is the same sample written in code, as a recipe.New(...) chain without String.
-		// Set either Recipe or Builder, not both
+		// Builder is the same sample written in code, as a recipe.New(...) chain without String. Set either Recipe or Builder, not both
 		Builder *recipe.Builder
-		// WAV is the sample as a WAV file, mono 8-bit or 16-bit PCM, for a sample that a recipe cannot describe.
-		// Set only one of Recipe, Builder or WAV. A WAV is not checked for loop cycles, as a recipe is
+		// WAV is the sample as a WAV file, mono 8-bit or 16-bit PCM, for a sample that a recipe cannot describe. Set only one of Recipe, Builder or WAV. A WAV is not checked for loop cycles, as a recipe is
 		WAV []byte
 		// Loop repeats the whole sample. Without it, the sample plays once
 		Loop bool
-		// OffCycle allows a looping sample to have layers that are not whole cycles, such as a detuned unison that beats.
-		// The loop then has a small click or phase jump at its end. Without it, such a layer is an error (see recipe.Loopable)
+		// OffCycle allows a looping sample to have layers that are not whole cycles, such as a detuned unison that beats. The loop then has a small click or phase jump at its end. Without it, such a layer is an error (see recipe.Loopable)
 		OffCycle bool
 		// PingPong plays a looping sample forwards, then backwards, rather than jumping back to its start. It needs Loop
 		PingPong bool
-		// LoopStart and LoopLength are the sample loop, in frames. A zero LoopLength loops from LoopStart to the end.
-		// A loop that is not the whole sample is not checked for whole cycles, so keep it to whole cycles yourself
+		// LoopStart and LoopLength are the sample loop, in frames. A zero LoopLength loops from LoopStart to the end. A loop that is not the whole sample is not checked for whole cycles, so keep it to whole cycles yourself
 		LoopStart, LoopLength int
-		// EnvelopeLoop repeats the part of the envelope from point EnvelopeLoopStart to point EnvelopeLoopEnd,
-		// as indices into Envelope. It is separate from the sample loop, and the envelope does not need a sample loop
+		// EnvelopeLoop repeats the part of the envelope from point EnvelopeLoopStart to point EnvelopeLoopEnd, as indices into Envelope. It is separate from the sample loop, and the envelope does not need a sample loop
 		EnvelopeLoop bool
 		EnvelopeLoopStart, EnvelopeLoopEnd int
 		// Volume is the sample volume from 0 to 64. Zero means FullVolume, 64, so set a low value explicitly for quiet
 		Volume int
 		// Pan is the sample panning from 0 (left) to 255 (right). Zero means CentrePan, 128
 		Pan int
-		// Envelope is the volume envelope, as points of tick and volume (0 to 64).
-		// Empty means a flat envelope at full volume, which keeps the note-off fade working
+		// Envelope is the volume envelope, as points of tick and volume (0 to 64). Empty means a flat envelope at full volume, which keeps the note-off fade working
 		Envelope []Point
 		// Fadeout is how fast the volume falls after a note off, from 0 to 65535. Zero means DefaultFadeout, 256
 		Fadeout, id int
@@ -105,9 +96,7 @@ const (
 	DefaultFadeout = 256
 )
 
-// failAt records an error with the source location of the song code that caused it. skip counts the frames
-// above failAt: 2 for a direct call from a method such as HitBar, and 3 when a private helper such as hit
-// stands between the song code and the method.
+// failAt records an error with the source location of the song code that caused it. skip counts the frames above failAt: 2 for a direct call from a method such as HitBar, and 3 when a private helper such as hit stands between the song code and the method.
 func (s *Song) failAt(skip int, format string, args ...any) {
 	var prefix string
 
@@ -123,9 +112,7 @@ func (s *Song) fail(format string, args ...any) {
 	s.failAt(3, format, args...)
 }
 
-// New starts a song with the given name and creator, each at most 20 characters, and number of channels from 1 to 32.
-// The creator is written to the module header, where it names who made the song. Speed and tempo start at 6 and 125,
-// with linear slides.
+// New starts a song with the given name and creator, each at most 20 characters, and number of channels from 1 to 32. The creator is written to the module header, where it names who made the song. Speed and tempo start at 6 and 125, with linear slides.
 func New(name, creator string, channels int) *Song {
 	s := &Song{
 		name: name,
@@ -151,8 +138,7 @@ func New(name, creator string, channels int) *Song {
 	return s
 }
 
-// Gain sets the output gain of the song's Opus render, in decibels, from -24 to 24. It is not part of the module:
-// WriteBeside keeps it in a song.gain file beside the module, which the tracker command applies when it renders
+// Gain sets the output gain of the song's Opus render, in decibels, from -24 to 24. It is not part of the module: WriteBeside keeps it in a song.gain file beside the module, which the tracker command applies when it renders
 func (s *Song) Gain(db float64) {
 	if db < -24 || db > 24 {
 		s.fail("gain must be between -24 and 24 dB, got %g", db)

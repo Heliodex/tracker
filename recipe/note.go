@@ -14,8 +14,7 @@ func snap(frames int, freq float64) float64 {
 	return cycles * Rate / float64(frames)
 }
 
-// TryNote returns the frequency of a note in Hz, snapped to a whole number of cycles over a loop of frames.
-// A layer at that frequency loops cleanly, since it holds the same number of cycles as the sample.
+// TryNote returns the frequency of a note in Hz, snapped to a whole number of cycles over a loop of frames. A layer at that frequency loops cleanly, since it holds the same number of cycles as the sample.
 //
 // The name follows types.ParseNote, so "C-4", "C4", "F#3" and "Bb3" are all accepted.
 //
@@ -41,11 +40,9 @@ func TryNote(frames int, name string) (float64, error) {
 	return snap(frames, pitch), nil
 }
 
-// Note returns the frequency of a note in Hz, snapped to a whole number of cycles over a loop of frames.
-// A layer at that frequency loops cleanly, since it holds the same number of cycles as the sample.
+// Note returns the frequency of a note in Hz, snapped to a whole number of cycles over a loop of frames. A layer at that frequency loops cleanly, since it holds the same number of cycles as the sample.
 //
-// The name follows types.ParseNote, so "C-4", "C4", "F#3" and "Bb3" are all accepted. Note panics on a
-// bad name, since that is a mistake in the code; use TryNote to handle the error instead.
+// The name follows types.ParseNote, so "C-4", "C4", "F#3" and "Bb3" are all accepted. Note panics on a bad name, since that is a mistake in the code; use TryNote to handle the error instead.
 //
 // The result is the nearest multiple of Rate / frames to the equal-tempered pitch, so it can differ slightly from it.
 func Note(frames int, name string) float64 {

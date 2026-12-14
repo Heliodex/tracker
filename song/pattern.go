@@ -8,8 +8,7 @@ import (
 )
 
 type (
-	// Opt changes a cell as it is written. Options are applied after the note and instrument.
-	// An Opt returns an error when its value is out of range, which the song reports
+	// Opt changes a cell as it is written. Options are applied after the note and instrument. An Opt returns an error when its value is out of range, which the song reports
 	Opt func(c *loadtext.ChannelData) error
 
 	// Pattern is a grid of rows, by channels
@@ -91,9 +90,7 @@ func (p *Pattern) hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 	}
 }
 
-// Hit plays note on channel ch at row row, replacing whatever the cell held before.
-// note is a tracker note name such as "C-4", or "###" for note off.
-// ins is the instrument to play, or nil for none
+// Hit plays note on channel ch at row row, replacing whatever the cell held before. note is a tracker note name such as "C-4", or "###" for note off. ins is the instrument to play, or nil for none
 func (p *Pattern) Hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 	p.hit(row, ch, note, ins, opts...)
 }

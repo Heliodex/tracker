@@ -1,9 +1,6 @@
-// Command copper-circuit writes "copper circuit", an electronic reimagining of bronze garden's interlocking
-// pentatonic figures, as an XM module and rendered audio in this folder.
+// Command copper-circuit writes "copper circuit", an electronic reimagining of bronze garden's interlocking pentatonic figures, as an XM module and rendered audio in this folder.
 //
-// The struck metal becomes digital bells and pulse waves; the hand drums become a sub kick, noise snare and hats.
-// The arrangement keeps the slow entrance, expanding eight-bar cycles, central hush and bright final drop.
-// Every sample is synthesised here.
+// The struck metal becomes digital bells and pulse waves; the hand drums become a sub kick, noise snare and hats. The arrangement keeps the slow entrance, expanding eight-bar cycles, central hush and bright final drop. Every sample is synthesised here.
 //
 // Build it from anywhere inside the repository with go run ./tracks/copper-circuit, or with tracker build.
 package main

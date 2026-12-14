@@ -13,13 +13,11 @@ type (
 		opts []string
 	}
 
-	// Builder writes a recipe in code, instead of as recipe text. Its String method gives the same text a recipe file holds,
-	// so the result can go anywhere a recipe string does:
+	// Builder writes a recipe in code, instead of as recipe text. Its String method gives the same text a recipe file holds, so the result can go anywhere a recipe string does:
 	//
 	//	recipe.New(256).Square(261.34375, 0.45).Duty(0.25).Sine(130.671875, 0.35).String()
 	//
-	// Each wave method adds a layer. Duty, Phase and Sweep set an option on the layer added last, and panic if no layer has
-	// been added yet, since that is a mistake in the code. Values are checked when the text is parsed, not here, so String never fails.
+	// Each wave method adds a layer. Duty, Phase and Sweep set an option on the layer added last, and panic if no layer has been added yet, since that is a mistake in the code. Values are checked when the text is parsed, not here, so String never fails.
 	Builder struct {
 		frames int
 		sixteen bool
@@ -49,8 +47,7 @@ func (b *Builder) Noise(freq, amp float64) *Builder {
 	return b.layer("noise", freq, amp)
 }
 
-// NoiseLevel adds a noise layer at amp, using a fixed in-range frequency. Use it for hiss and hats, where the
-// frequency has no meaning
+// NoiseLevel adds a noise layer at amp, using a fixed in-range frequency. Use it for hiss and hats, where the frequency has no meaning
 func (b *Builder) NoiseLevel(amp float64) *Builder {
 	return b.layer("noise", 1000, amp)
 }
@@ -135,9 +132,7 @@ func (b *Builder) Phase(phase float64) *Builder {
 	return b.option("phase", phase)
 }
 
-// Sweep makes the pitch of the last layer glide from its frequency towards to Hz, exponentially, with seconds as the
-// time constant: after that long the pitch has covered about 63% of the gap. A kick is Sine(160, 1).Sweep(45, 0.035).
-// Only pitched layers accept it
+// Sweep makes the pitch of the last layer glide from its frequency towards to Hz, exponentially, with seconds as the time constant: after that long the pitch has covered about 63% of the gap. A kick is Sine(160, 1).Sweep(45, 0.035). Only pitched layers accept it
 func (b *Builder) Sweep(to, seconds float64) *Builder {
 	b.option("sweep", to)
 	return b.option("sweep_time", seconds)

@@ -1,6 +1,4 @@
-// Lantern Current is a slow, D-minor nocturnal groove with a four-chord cycle,
-// a rising plucked figure and a bell motif. It moves through an airy intro, two
-// builds, a stripped bridge, a final return and a long, warm fade.
+// Lantern Current is a slow, D-minor nocturnal groove with a four-chord cycle, a rising plucked figure and a bell motif. It moves through an airy intro, two builds, a stripped bridge, a final return and a long, warm fade.
 package main
 
 import (

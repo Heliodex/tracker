@@ -206,10 +206,7 @@ func (n Note) String() string {
 	return tone + strconv.Itoa(int(octave))
 }
 
-// ParseNote parses a note name. The name is a letter A-G, an optional # or b, an optional separator,
-// and an octave from 0 to 7. It accepts the tracker form and common variants, so "C-4", "C4", "C#4",
-// "A#-4", "Bb3" and "c4" all name the same notes as their canonical forms. "..." is no note, "###" is
-// note off, and "!!!" is an error.
+// ParseNote parses a note name. The name is a letter A-G, an optional # or b, an optional separator, and an octave from 0 to 7. It accepts the tracker form and common variants, so "C-4", "C4", "C#4", "A#-4", "Bb3" and "c4" all name the same notes as their canonical forms. "..." is no note, "###" is note off, and "!!!" is an error.
 func ParseNote(s string) (Note, error) {
 	s = strings.TrimSpace(s)
 
@@ -359,8 +356,7 @@ func (p *Pattern) Unpack(numChannels int, pd []byte) (err error) {
 
 			// is the first byte a bitfield instead of note?
 			if ch.IsValid() {
-				// it is!
-				// note present?
+				// it is! note present?
 				if ch.HasNote() {
 					if err = binary.Read(packed, binary.LittleEndian, &ch.Note); err != nil {
 						return

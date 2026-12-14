@@ -8,18 +8,9 @@
 //	Layer: square 220 0.6 duty=0.25
 //	Layer: sine 110 0.4
 //
-// Frames is the length of the sample in frames at 8363 Hz, which must be given. Bits is 8 or 16, and defaults to 8
-// in text; Builder.New starts at 16. Each layer is a wave (sine, square, triangle, saw or noise), a frequency in Hz,
-// and an amplitude from 0 to 1. A noise layer may omit the frequency, as it has no pitch: "Layer: noise 0.4".
-// Options after those are duty (square only, default 0.5), phase (in cycles, default 0), and a pitch sweep.
-// A sweep is given as sweep (the frequency the pitch falls or rises towards, in Hz) and sweep_time (the time
-// constant in seconds), and both must be given together. The pitch moves exponentially from the layer's frequency
-// towards sweep, so a kick is "Layer: sine 160 1 sweep=45 sweep_time=0.035". Sweeps do not apply to noise.
-// Layers are summed, and if the sum goes past full scale the whole sample is scaled down to fit.
+// Frames is the length of the sample in frames at 8363 Hz, which must be given. Bits is 8 or 16, and defaults to 8 in text; Builder.New starts at 16. Each layer is a wave (sine, square, triangle, saw or noise), a frequency in Hz, and an amplitude from 0 to 1. A noise layer may omit the frequency, as it has no pitch: "Layer: noise 0.4". Options after those are duty (square only, default 0.5), phase (in cycles, default 0), and a pitch sweep. A sweep is given as sweep (the frequency the pitch falls or rises towards, in Hz) and sweep_time (the time constant in seconds), and both must be given together. The pitch moves exponentially from the layer's frequency towards sweep, so a kick is "Layer: sine 160 1 sweep=45 sweep_time=0.035". Sweeps do not apply to noise. Layers are summed, and if the sum goes past full scale the whole sample is scaled down to fit.
 //
-// A frequency of rate / Frames gives exactly one cycle over the sample, which loops cleanly. Frequencies above
-// MaxFrequency alias, so layers are limited to Rate / 2.
-// Noise is deterministic, so a recipe always renders the same samples.
+// A frequency of rate / Frames gives exactly one cycle over the sample, which loops cleanly. Frequencies above MaxFrequency alias, so layers are limited to Rate / 2. Noise is deterministic, so a recipe always renders the same samples.
 package recipe
 
 import (
@@ -74,14 +65,12 @@ const (
 
 var waveNames = map[string]wave{"noise": noise, "saw": saw, "sine": sine, "square": square, "triangle": triangle}
 
-// Frames returns the number of frames at Rate for a duration in seconds, rounded to the nearest frame.
-// Use it for sample lengths instead of int(seconds * Rate), which truncates and fails for untyped constants.
+// Frames returns the number of frames at Rate for a duration in seconds, rounded to the nearest frame. Use it for sample lengths instead of int(seconds * Rate), which truncates and fails for untyped constants.
 func Frames(seconds float64) int {
 	return int(math.Round(seconds * Rate))
 }
 
-// cycles returns the layer's phase in cycles at time t, in seconds. With a sweep the frequency is
-// f(t) = sweepTo + (freq - sweepTo) * exp(-t / sweepTime), and the phase is its integral, so the wave stays continuous
+// cycles returns the layer's phase in cycles at time t, in seconds. With a sweep the frequency is f(t) = sweepTo + (freq - sweepTo) * exp(-t / sweepTime), and the phase is its integral, so the wave stays continuous
 func (l layer) cycles(t float64) float64 {
 	if l.sweepTo == 0 {
 		return l.freq*t + l.phase

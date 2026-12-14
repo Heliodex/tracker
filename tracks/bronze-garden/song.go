@@ -1,11 +1,6 @@
-// Command bronze-garden writes "bronze garden", a gamelan-inspired piece in a five-note pelog scale, as an XM module,
-// song.xm, in this folder.
+// Command bronze-garden writes "bronze garden", a gamelan-inspired piece in a five-note pelog scale, as an XM module, song.xm, in this folder.
 //
-// The track has no drum kit and no electronic bass: it is built from struck bronze, a bamboo flute and hand drums.
-// Two gangsa metallophones are tuned a few cents apart, as a gamelan's paired instruments are, so every interlocking
-// figure shimmers. The form follows a Balinese gong cycle: a still suling opening, a slow entrance, then
-// alternating gilak sections that grow faster and denser before the gongs close the piece. Every sample is
-// synthesised here.
+// The track has no drum kit and no electronic bass: it is built from struck bronze, a bamboo flute and hand drums. Two gangsa metallophones are tuned a few cents apart, as a gamelan's paired instruments are, so every interlocking figure shimmers. The form follows a Balinese gong cycle: a still suling opening, a slow entrance, then alternating gilak sections that grow faster and denser before the gongs close the piece. Every sample is synthesised here.
 //
 // Build it from anywhere inside the repository with go run ./tracks/bronze-garden, or with tracker build.
 package main
@@ -336,8 +331,7 @@ func (w pattern) drone(b, vol, pan int) {
 	w.p.Hit(0, chAir, "C-4", w.k.air, song.VolOpts(vol, song.Pan(pan))...)
 }
 
-// gongs marks the colotomic cycle. The fast form sounds the great gong every four bars; the slow one, used for the
-// still sections, lets a single gong span all eight.
+// gongs marks the colotomic cycle. The fast form sounds the great gong every four bars; the slow one, used for the still sections, lets a single gong span all eight.
 func (w pattern) gongs(b int, slow bool) {
 	if slow {
 		if b == 0 {

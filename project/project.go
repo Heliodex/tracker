@@ -1,13 +1,11 @@
-// Package project exports a module as a folder: a song.txt in the text format, and a samples
-// directory holding each sample as a WAV file.
+// Package project exports a module as a folder: a song.txt in the text format, and a samples directory holding each sample as a WAV file.
 //
 //	song/
 //	  song.txt
 //	  samples/
 //	    00-00-kick.wav
 //
-// The text is written for inspection and is not read back into a module. A sample's File is its
-// path without an extension; Export refuses to replace an existing recipe.
+// The text is written for inspection and is not read back into a module. A sample's File is its path without an extension; Export refuses to replace an existing recipe.
 package project
 
 import (
@@ -76,8 +74,7 @@ func trimName(name []uint8) string {
 	return strings.TrimRight(string(name), "\x00")
 }
 
-// Export writes the module f into the folder dir, as dir/song.txt and dir/samples/*.wav.
-// Existing files are only replaced when force is set. A sample that already has a recipe is never replaced.
+// Export writes the module f into the folder dir, as dir/song.txt and dir/samples/*.wav. Existing files are only replaced when force is set. A sample that already has a recipe is never replaced.
 func Export(f *types.File, dir string, force bool) error {
 	type outFile struct {
 		path string

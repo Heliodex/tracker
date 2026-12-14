@@ -1,8 +1,6 @@
 // Command marmelade-rain writes "marmelade rain", an atmospheric jungle track, as an XM module, song.xm, in this folder.
 //
-// The track takes its cue from marmelade_dream.xm: a hazy, vocal-heavy breakbeat at a slow jungle tempo, stitched
-// together from chopped breaks and long detuned pads. Every sample here is synthesised in this file rather than taken
-// from that module, so the folder holds only this program.
+// The track takes its cue from marmelade_dream.xm: a hazy, vocal-heavy breakbeat at a slow jungle tempo, stitched together from chopped breaks and long detuned pads. Every sample here is synthesised in this file rather than taken from that module, so the folder holds only this program.
 //
 // Build it from anywhere inside the repository with go run ./tracks/marmelade-rain, or with tracker build.
 package main
@@ -33,9 +31,7 @@ type (
 		vol int
 	}
 
-	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and two vocal phrases.
-	// The answer phrase keeps the same first and last notes, so it slots into the line where the
-	// plain phrase would, but takes a different path through the bar
+	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and two vocal phrases. The answer phrase keeps the same first and last notes, so it slots into the line where the plain phrase would, but takes a different path through the bar
 	chord struct {
 		pad [3]string
 		bass, fifth string
@@ -208,12 +204,9 @@ var (
 		bell: "D-6",
 	}
 
-	// i - VI - III - VII, the dark four-bar loop the track keeps returning to. The phrases are one
-	// connected line across the loop, diatonic to C minor: climb the Cm triad, resolve D to C over
-	// the Ab barline, fall by step over the Eb bar, settle on the Bb third
+	// i - VI - III - VII, the dark four-bar loop the track keeps returning to. The phrases are one connected line across the loop, diatonic to C minor: climb the Cm triad, resolve D to C over the Ab barline, fall by step over the Eb bar, settle on the Bb third
 	verse = []chord{cm, ab, eb, bb}
-	// the same shape pushed towards the dominant, for breaks and builds. The Fm phrase falls the same
-	// way, so the D to C resolution works here too, and the line peaks on the G major root before the loop
+	// the same shape pushed towards the dominant, for breaks and builds. The Fm phrase falls the same way, so the D to C resolution works here too, and the line peaks on the G major root before the loop
 	turn = []chord{fm, ab, bb, gMaj}
 )
 
@@ -966,8 +959,7 @@ func (r *rng) next01() float64 {
 	return r.next()*0.5 + 0.5
 }
 
-// airSample is a soft loop of mid-high partials: a breath of air that still loops without a click. Few partials and a
-// strong roll-off, so it reads as haze rather than hiss
+// airSample is a soft loop of mid-high partials: a breath of air that still loops without a click. Few partials and a strong roll-off, so it reads as haze rather than hiss
 func airSample(frames int, seed uint64) []float64 {
 	out := make([]float64, frames)
 	r := &rng{
@@ -1084,8 +1076,7 @@ func upOctave(note string) string {
 	return types.Note(int(n) + 12).String()
 }
 
-// reprise is the breather before the final drop: sparse drums under the answer phrases, so the last
-// full arrangement lands as a climax instead of a third drop in a row
+// reprise is the breather before the final drop: sparse drums under the answer phrases, so the last full arrangement lands as a climax instead of a third drop in a row
 func reprise(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
 
