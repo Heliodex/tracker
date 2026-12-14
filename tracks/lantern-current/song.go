@@ -119,27 +119,28 @@ func bassline(p *song.Pattern, k *kit, bar, volume int, moving bool) {
 	p.Hit(at(bar, 15), chBass, "###", nil)
 }
 
-// drums anchors the kick on beats 1 and 3 with brushed snare answering on beats 2 and 4 and hats keeping the offbeats, filling out at higher energy with ghost hats a sixteenth after beats 1 and 3 and a ghost kick on the last offbeat.
+// drums anchors the kick on beats 1 and 3 with brushed snare answering on beats 2 and 4 and hats keeping the offbeats, all kept quiet under the pads, and varies over each four bars: ghost hats and a ghost kick in the second and fourth bars, a snare pickup into beat 3 in the fourth, and at the highest energy a hat accent on the downbeat, a syncopated kick with a dropped hat in the third bar, and a two-hit snare fill closing the fourth.
 func drums(p *song.Pattern, k *kit, bar, energy int) {
 	if energy == 0 {
 		return
 	}
 
-	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.VolOpts(0x34)...)
-	p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(0x2C)...)
+	phase := bar % 4
 
-	if energy >= 2 && (energy >= 3 || bar%2 == 1) {
-		p.Hit(at(bar, 14), chKick, "C-4", k.kick, song.VolOpts(0x1C)...)
-	}
-
-	p.Hit(at(bar, 4), chSnare, "C-4", k.snare, song.VolOpts(0x29, song.Pan(0x68))...)
-	p.Hit(at(bar, 12), chSnare, "C-4", k.snare, song.VolOpts(0x31, song.Pan(0x98))...)
+	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.VolOpts(0x28)...)
+	p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(0x22)...)
+	p.Hit(at(bar, 4), chSnare, "C-4", k.snare, song.VolOpts(0x21, song.Pan(0x68))...)
+	p.Hit(at(bar, 12), chSnare, "C-4", k.snare, song.VolOpts(0x27, song.Pan(0x98))...)
 
 	for i, row := range []int{2, 6, 10, 14} {
-		volume := 0x14
+		if energy >= 3 && phase == 2 && row == 6 {
+			continue
+		}
 
-		if i == 1 || i == 3 {
-			volume = 0x0F
+		volume := 0x11
+
+		if i%2 == 1 {
+			volume = 0x0C
 		}
 
 		pan := 0x40
@@ -152,8 +153,29 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	}
 
 	if energy >= 2 {
-		p.Hit(at(bar, 3), chHat, "C-4", k.hat, song.VolOpts(0x0B, song.Pan(0xD0))...)
-		p.Hit(at(bar, 11), chHat, "C-4", k.hat, song.VolOpts(0x0B, song.Pan(0x30))...)
+		switch phase {
+		case 1:
+			p.Hit(at(bar, 3), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0xD0))...)
+			p.Hit(at(bar, 11), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0x30))...)
+			p.Hit(at(bar, 14), chKick, "C-4", k.kick, song.VolOpts(0x16)...)
+		case 3:
+			p.Hit(at(bar, 3), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0xD0))...)
+			p.Hit(at(bar, 7), chSnare, "C-4", k.snare, song.VolOpts(0x16, song.Pan(0x78))...)
+			p.Hit(at(bar, 14), chKick, "C-4", k.kick, song.VolOpts(0x16)...)
+		}
+	}
+
+	if energy >= 3 {
+		switch phase {
+		case 0:
+			p.Hit(at(bar, 0), chHat, "C-4", k.hat, song.VolOpts(0x0C, song.Pan(0x60))...)
+		case 2:
+			p.Hit(at(bar, 10), chKick, "C-4", k.kick, song.VolOpts(0x14)...)
+			p.Hit(at(bar, 11), chSnare, "C-4", k.snare, song.VolOpts(0x14, song.Pan(0xA8))...)
+		case 3:
+			p.Hit(at(bar, 14), chSnare, "C-4", k.snare, song.VolOpts(0x16, song.Pan(0xB8))...)
+			p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x1C, song.Pan(0xD0))...)
+		}
 	}
 }
 
@@ -294,10 +316,10 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 		}
 
 		if section == 5 && bar >= 4 {
-			p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x18+(bar-4)*4, song.Pan(0xC0))...)
+			p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x12+(bar-4)*3, song.Pan(0xC0))...)
 
 			if bar == 7 {
-				p.Hit(at(bar, 14), chSnare, "C-4", k.snare, song.VolOpts(0x28, song.Pan(0xB8))...)
+				p.Hit(at(bar, 14), chSnare, "C-4", k.snare, song.VolOpts(0x20, song.Pan(0xB8))...)
 			}
 		}
 	}
@@ -329,19 +351,19 @@ func main() {
 	kick := s.Instrument(song.Instrument{
 		Name: "low thump",
 		Builder: recipe.New(recipe.Frames(0.42)).Sine(100, 0.85).Sweep(43, 0.045),
-		Volume: 54,
+		Volume: 48,
 		Envelope: song.Points(0, 64, 8, 0),
 	})
 	snare := s.Instrument(song.Instrument{
 		Name: "brush snare",
 		Builder: recipe.New(recipe.Frames(0.32)).NoiseLevel(0.42).Sine(185, 0.32).Sweep(130, 0.08),
-		Volume: 46,
+		Volume: 40,
 		Envelope: song.Points(0, 64, 6, 0),
 	})
 	hat := s.Instrument(song.Instrument{
 		Name: "soft shaker",
 		Builder: recipe.New(recipe.Frames(0.12)).NoiseLevel(0.7),
-		Volume: 38,
+		Volume: 34,
 	})
 	bell := s.Instrument(song.Instrument{
 		Name: "tin bell",
