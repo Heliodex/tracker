@@ -33,6 +33,11 @@ type (
 		vol int
 	}
 
+	// drumHit is one drum stroke in a bar: its row, volume and pan (pan 0 leaves the instrument pan)
+	drumHit struct {
+		row, vol, pan int
+	}
+
 	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and two vocal phrases.
 	// The answer phrase keeps the same first and last notes, so it slots into the line where the
 	// plain phrase would, but takes a different path through the bar
@@ -411,10 +416,15 @@ func breakSample(kick, snare, hat, open []float64) []float64 {
 	}
 
 	for s := range 16 {
-		gain := 0.33
+		gain := 0.30
 
 		if s%4 == 0 {
 			gain = 0.55
+		}
+
+		if s%4 == 2 {
+			// the offbeat pulse that runs under the dream groove
+			gain = 0.48
 		}
 
 		mix(pos(s), hat, gain)
@@ -425,10 +435,10 @@ func breakSample(kick, snare, hat, open []float64) []float64 {
 		gain float64
 	}{
 		{0, 0.95},
-		{3, 0.52},
-		{7, 0.70},
-		{10, 0.86},
-		{14, 0.48},
+		{3, 0.50},
+		{5, 0.62},
+		{8, 0.82},
+		{11, 0.52},
 	} {
 		mix(pos(h.step), kick, h.gain)
 	}
@@ -438,8 +448,10 @@ func breakSample(kick, snare, hat, open []float64) []float64 {
 		gain float64
 	}{
 		{4, 0.88},
+		{7, 0.34},
+		{9, 0.40},
+		{11, 0.30},
 		{12, 1.0},
-		{15, 0.32},
 	} {
 		mix(pos(h.step), snare, h.gain)
 	}
@@ -597,7 +609,9 @@ func (w pattern) hats(b, step, baseVol, accentVol int) {
 	}
 }
 
-// drums plays a programmed jungle break. Style 1 is sparse, 2 is a full break and 3 is busy.
+// drums plays a programmed jungle break on the dream groove: kicks on 0, 3, 5, 8 and 11, snare
+// backbeats with ghosts on 7, 9 and 11, and a hat pulse on the offbeats. Style 1 keeps only the
+// backbone, 2 plays the full groove and 3 adds pickups into the next bar
 func (w pattern) drums(b, style int) {
 	if style == 0 {
 		return
@@ -611,6 +625,16 @@ func (w pattern) drums(b, style int) {
 
 	w.hats(b, step, 0x34, 0x48)
 
+	kicks := []drumHit{
+		{0, 0x50, 0},
+		{8, 0x42, 0},
+	}
+
+	snares := []drumHit{
+		{4, 0x48, 0x88},
+		{12, 0x50, 0x78},
+	}
+
 	if style >= 2 {
 		for i, r := range []int{1, 3, 5, 7, 9, 11, 13, 15} {
 			pan := 0x58
@@ -622,40 +646,47 @@ func (w pattern) drums(b, style int) {
 			w.p.Hit(at(b, r), chHat, "C-4", w.k.hat, song.VolOpts(0x28, song.Pan(pan))...)
 		}
 
-		w.p.Hit(at(b, 6), chOpen, "C-4", w.k.open, song.VolOpts(0x40, song.Pan(0x60))...)
-		w.p.Hit(at(b, 14), chOpen, "C-4", w.k.open, song.VolOpts(0x48, song.Pan(0xA0))...)
-	}
+		for i, r := range []int{2, 6, 10, 14} {
+			pan := 0x68
 
-	kicks := []int{0}
+			if i%2 == 1 {
+				pan = 0x98
+			}
 
-	if style >= 2 {
-		kicks = []int{0, 3, 10}
-	}
-
-	if style >= 3 {
-		kicks = []int{0, 3, 7, 10, 14}
-	}
-
-	for _, r := range kicks {
-		vol := 0x34
-
-		if r == 0 {
-			vol = 0x50
+			w.p.Hit(at(b, r), chHat, "C-4", w.k.hat, song.VolOpts(0x42, song.Pan(pan))...)
 		}
 
-		w.p.Hit(at(b, r), chKick, "C-4", w.k.kick, song.VolOpts(vol)...)
-	}
+		w.p.Hit(at(b, 6), chOpen, "C-4", w.k.open, song.VolOpts(0x40, song.Pan(0x60))...)
+		w.p.Hit(at(b, 14), chOpen, "C-4", w.k.open, song.VolOpts(0x48, song.Pan(0xA0))...)
 
-	w.p.Hit(at(b, 4), chSnare, "C-4", w.k.snare, song.VolOpts(0x48, song.Pan(0x88))...)
-	w.p.Hit(at(b, 12), chSnare, "C-4", w.k.snare, song.VolOpts(0x50, song.Pan(0x78))...)
+		kicks = []drumHit{
+			{0, 0x50, 0},
+			{3, 0x2C, 0},
+			{5, 0x34, 0},
+			{8, 0x44, 0},
+			{11, 0x30, 0},
+		}
 
-	if style >= 2 {
-		w.p.Hit(at(b, 15), chSnare, "C-4", w.k.snare, song.VolOpts(0x22, song.Pan(0x90))...)
+		snares = append(snares,
+			drumHit{7, 0x24, 0x98},
+			drumHit{9, 0x2A, 0x90},
+			drumHit{11, 0x20, 0x84},
+		)
 	}
 
 	if style >= 3 {
-		w.p.Hit(at(b, 7), chSnare, "C-4", w.k.snare, song.VolOpts(0x14, song.Pan(0x98))...)
-		w.p.Hit(at(b, 14), chSnare, "C-4", w.k.snare, song.VolOpts(0x1A, song.Pan(0x68))...)
+		snares = append(snares,
+			drumHit{14, 0x1C, 0x68},
+			drumHit{15, 0x18, 0xA0},
+		)
+	}
+
+	for _, k := range kicks {
+		w.p.Hit(at(b, k.row), chKick, "C-4", w.k.kick, song.VolOpts(k.vol)...)
+	}
+
+	for _, s := range snares {
+		w.p.Hit(at(b, s.row), chSnare, "C-4", w.k.snare, song.VolOpts(s.vol, song.Pan(s.pan))...)
 	}
 }
 
