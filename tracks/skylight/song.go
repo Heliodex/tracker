@@ -166,6 +166,7 @@ var (
 		"A-5": "F-5",
 		"B-5": "G-5",
 		"C-6": "A-5",
+		"G#5": "E-5",
 	}
 )
 
@@ -222,7 +223,7 @@ func (w pattern) bass(b int, chord string, vol int) {
 }
 
 // drums plays the kick, snare and hats. Style 0 is silent, 1 is a plain pop groove and 2 adds the syncopated
-// kick, the open hat and a louder backbeat
+// kick, a louder backbeat, shaker ticks on the odd rows and the open hat
 func (w pattern) drums(b, style int) {
 	if style == 0 {
 		return
@@ -262,6 +263,13 @@ func (w pattern) drums(b, style int) {
 		}
 
 		w.p.HitBar(b, r, chHat, "C-5", w.k.hat, song.VolPan(vol, 0x30+r*8))
+	}
+
+	// quiet shaker ticks on the odd rows give the full groove its sixteenth-note drive
+	if style == 2 {
+		for r := 1; r < song.RowsPerBar; r += 2 {
+			w.p.HitBar(b, r, chHat, "C-5", w.k.hat, song.VolPan(0x14, 0x90))
+		}
 	}
 }
 
@@ -569,6 +577,16 @@ func main() {
 		phrase: verse2,
 		harmony: true,
 	})
+	verse2bP := add(section{
+		padVol: 0x28,
+		bassVol: 0x3C,
+		drumStyle: 1,
+		leadVol: 0x36,
+		counterVol: 0x2A,
+		arpVol: 0x24,
+		phrase: verse2,
+		harmony: true,
+	})
 	bridgeP := add(section{
 		padVol: 0x2A,
 		bassVol: 0x3C,
@@ -583,10 +601,12 @@ func main() {
 		bassVol: 0x42,
 		drumStyle: 2,
 		leadVol: 0x3C,
+		counterVol: 0x2A,
 		arpVol: 0x2A,
 		stabVol: 0x24,
 		chords: bridgeChords,
 		phrase: bridge,
+		harmony: true,
 		swell: true,
 		fill: true,
 	})
@@ -614,8 +634,8 @@ func main() {
 		padVol: 0x28,
 		bassVol: 0x38,
 		drumStyle: 1,
-		leadVol: 0x32,
-		phrase: verseA,
+		leadVol: 0x2C,
+		phrase: chorus,
 	})
 	tail := add(section{
 		padVol: 0x20,
@@ -623,7 +643,7 @@ func main() {
 		release: true,
 	})
 
-	s.Play(intro, intro2, verseAP, verseBP, chorusP, breakP, verse2P, verse2P, chorusP, bridgeP, bridge2P, finalChorusP, break2P, chorusP, outro, tail)
+	s.Play(intro, intro2, verseAP, verseBP, chorusP, breakP, verse2P, verse2bP, chorusP, bridgeP, bridge2P, finalChorusP, break2P, chorusP, outro, tail)
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)
