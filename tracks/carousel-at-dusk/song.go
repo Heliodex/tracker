@@ -27,7 +27,7 @@ type (
 
 	// kit holds the instruments, numbered as they are added to the song
 	kit struct {
-		pad, bass, pah, lead, calliope, counter, bell, arp, kick, brush, hat *song.Instrument
+		pad, bass, pah, lead, calliope, counter, bell, arp, kick, brush, hat, crash *song.Instrument
 	}
 
 	// waltz wraps a song pattern with the instruments to play it with
@@ -97,10 +97,13 @@ var (
 	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.3).Sine(recipe.Note(256, "C-5"), 0.14).Square(recipe.Note(256, "C-4"), 0.04)
 
 	// music box: a bright sine with two upper partials
-	bellRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.4).Sine(recipe.Note(512, "C-5"), 0.2).Sine(recipe.Note(512, "G-5"), 0.07)
+	bellRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.4).Sine(recipe.Note(512, "C-5"), 0.16).Sine(recipe.Note(512, "G-5"), 0.06).Sine(1647, 0.035)
 
 	// short bright closed hat
 	hatRecipe = recipe.New(300).NoiseLevel(0.5)
+
+	// long noise swell for a crash at the big choruses
+	crashRecipe = recipe.New(8000).NoiseLevel(0.4)
 
 	// chordTones is the pitch class of each chord tone, from the root up
 	chordTones = map[string][]string{
@@ -134,12 +137,12 @@ var (
 	// verseLead is the first verse: a question in the first four bars and its answer in the next four
 	verseLead = phrases(`
 		B4:6 E5:2 G5:4
-		G5:6 E5:2 D5:4
-		B5:6 A5:2 G5:4
+		G5:8 E5:4
+		B5:4 A5:4 G5:4
 		F#5:8 D#5:4
-		E5:6 G5:2 B5:4
+		E5:4 G5:4 B5:4
 		A5:6 G5:2 E5:4
-		B4:6 D5:2 G5:4
+		D5:6 B4:2 G5:4
 		A5:8 F#5:4
 	`)
 
@@ -714,6 +717,13 @@ func main() {
 			Pan: 160,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
+		crash: s.Instrument(song.Instrument{
+			Name: "crash",
+			Builder: crashRecipe,
+			Volume: 24,
+			Pan: 136,
+			Envelope: song.Points(0, 64, 24, 40, 96, 0),
+		}),
 	}
 	add := func(sec section) *song.Pattern {
 		return newSection(s, k, sec)
@@ -839,6 +849,10 @@ func main() {
 		leadIns: k.bell,
 		release: true,
 	})
+
+	// the crash rides the arp channel, which the choruses leave free
+	chorusB.Hit(0, chArp, "C-4", k.crash)
+	chorusC.Hit(0, chArp, "C-4", k.crash)
 
 	s.Play(intro, verseA, verseB, chorusA, chorusB, verseC, chorusA, chorusB, breakP, bridgeP, chorusA, chorusB, chorusC, outro)
 
