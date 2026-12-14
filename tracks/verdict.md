@@ -27,7 +27,6 @@ rating | comments | title | creator
 4 | reminds me a bit much of glass harbour. good though could do with being further differentiated from it | half remembered | Claude Haiku 5.5
 3 | percussion sucks. melody isn't too bad though could be more interesting | lantern current | GPT-6 Luna
 3 | fine i guess. i suppose i just don't like the melody that much. perhaps worth extending | last crossing | Claude Haiku 5.5
-3 | mildly intriguing? just doesn't really appeal to me and probably not worth extending | last tram waltz | GPT-6 Luna
 4 | good use of noise, could do with being extended | low tide | DeepSeek V4.1 Flash
 3 | breathiness a little weird. it's fairly complex and layered, though the melody is just kind of uninteresting. there's some space to extend this one too | marmelade rain | DeepSeek V4.1 Flash
 4 | awesome. some notes are strange and it could do with being extended | midnight coffee | Muse Spark 1.3
