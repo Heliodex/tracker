@@ -1,5 +1,7 @@
 // Command tideglass writes a slow, swaying instrumental in 6/8 as an XM module.
 // A soft kalimba circles warm chords, with bell answers and a brushed, tide-like pulse.
+// Two 8-bar phrases per section, a second progression for the bridge, and a hollow
+// flute that carries the bridge melody and shadows the kalimba later on.
 package main
 
 import (
@@ -14,10 +16,25 @@ type (
 		root, fifth string
 		pad [3]string
 		lead [6]string
+		ans [6]string
+		flute [2]string
+		fluteVar [2]string
 	}
 
 	kit struct {
-		pad, bass, kalimba, bell, pluck, kick, brush, shaker *song.Instrument
+		pad, bass, kalimba, bell, pluck, kick, brush, shaker, flute, swell *song.Instrument
+	}
+
+	sectionCfg struct {
+		bars int
+		prog []chord
+		padVol, bassVol, bassMode int
+		arpVol, arpMode int
+		kalimbaVol, density int
+		build bool
+		bell bool
+		fluteVol int
+		pulseMode, swellVol int
 	}
 )
 
@@ -32,41 +49,88 @@ const (
 	chLead
 	chBell
 	chArp
+	chFlute
+	chSwell
 	channels
 )
 
 const (
-	bars = 4
 	rowsPerBar = 12
-	rows = bars * rowsPerBar
 	speed = 6
 	tempo = 104
 )
 
-var progression = []chord{
+// progA is the main loop: Bm - G - D - A. lead is the first phrase played over it,
+// ans the answering phrase (syncopated rhythm) used on the second cycle of a section.
+var progA = []chord{
 	{
-		root: "B-2",
-		fifth: "F#3",
+		root: "B-2", fifth: "F#3",
 		pad: [3]string{"B-3", "D-4", "F#4"},
 		lead: [6]string{"F#4", "A-4", "B-4", "D-5", "B-4", "A-4"},
+		ans: [6]string{"D-5", "B-4", "F#4", "A-4", "B-4", "D-5"},
+		flute: [2]string{"A-4", "B-4"},
+		fluteVar: [2]string{"D-5", "F#4"},
 	},
 	{
-		root: "G-2",
-		fifth: "D-3",
+		root: "G-2", fifth: "D-3",
 		pad: [3]string{"G-3", "B-3", "D-4"},
 		lead: [6]string{"G-4", "B-4", "D-5", "B-4", "A-4", "G-4"},
+		ans: [6]string{"D-5", "B-4", "G-4", "A-4", "B-4", "D-5"},
+		flute: [2]string{"D-5", "B-4"},
+		fluteVar: [2]string{"B-4", "G-4"},
 	},
 	{
-		root: "D-2",
-		fifth: "A-2",
+		root: "D-2", fifth: "A-2",
 		pad: [3]string{"D-3", "F#3", "A-3"},
 		lead: [6]string{"F#4", "A-4", "D-5", "E-5", "D-5", "A-4"},
+		ans: [6]string{"D-5", "A-4", "F#4", "G-4", "A-4", "F#4"},
+		flute: [2]string{"A-4", "F#4"},
+		fluteVar: [2]string{"A-4", "D-5"},
 	},
 	{
-		root: "A-2",
-		fifth: "E-3",
+		root: "A-2", fifth: "E-3",
 		pad: [3]string{"A-3", "C#4", "E-4"},
 		lead: [6]string{"E-4", "A-4", "C#5", "B-4", "A-4", "E-4"},
+		ans: [6]string{"E-5", "C#5", "A-4", "B-4", "C#5", "A-4"},
+		flute: [2]string{"E-4", "A-4"},
+		fluteVar: [2]string{"C#5", "E-5"},
+	},
+}
+
+// progB is the bridge loop: Em - G - C - A. The flute carries the melody here
+// while the kalimba drops to soft chord tones, and the outro returns to it quietly.
+var progB = []chord{
+	{
+		root: "E-2", fifth: "B-2",
+		pad: [3]string{"E-3", "G-3", "B-3"},
+		lead: [6]string{"E-4", "G-4", "B-4", "A-4", "G-4", "E-4"},
+		ans: [6]string{"B-4", "G-4", "E-4", "F#4", "G-4", "B-4"},
+		flute: [2]string{"E-4", "G-4"},
+		fluteVar: [2]string{"G-4", "B-4"},
+	},
+	{
+		root: "G-2", fifth: "D-3",
+		pad: [3]string{"G-3", "B-3", "D-4"},
+		lead: [6]string{"G-4", "B-4", "D-5", "B-4", "A-4", "G-4"},
+		ans: [6]string{"D-5", "B-4", "G-4", "A-4", "B-4", "D-5"},
+		flute: [2]string{"B-4", "D-5"},
+		fluteVar: [2]string{"D-5", "B-4"},
+	},
+	{
+		root: "C-3", fifth: "G-3",
+		pad: [3]string{"E-3", "G-3", "C-4"},
+		lead: [6]string{"G-4", "C-5", "E-5", "D-5", "C-5", "G-4"},
+		ans: [6]string{"E-5", "C-5", "G-4", "A-4", "B-4", "E-5"},
+		flute: [2]string{"E-5", "C-5"},
+		fluteVar: [2]string{"G-4", "E-5"},
+	},
+	{
+		root: "A-2", fifth: "E-3",
+		pad: [3]string{"A-3", "C#4", "E-4"},
+		lead: [6]string{"E-4", "A-4", "C#5", "B-4", "A-4", "E-4"},
+		ans: [6]string{"E-5", "C#5", "A-4", "B-4", "C#5", "A-4"},
+		flute: [2]string{"C#5", "A-4"},
+		fluteVar: [2]string{"E-5", "C#5"},
 	},
 }
 
@@ -74,8 +138,84 @@ func at(bar, row int) int {
 	return bar*rowsPerBar + row
 }
 
-func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
+func octaveUp(note string) string {
+	if len(note) != 3 {
+		return note
+	}
+
+	return note[:2] + string(note[2]+1)
+}
+
+func chordAt(prog []chord, bar int) chord {
+	return prog[bar%len(prog)]
+}
+
+func padBar(p *song.Pattern, k *kit, bar int, c chord, volume int) {
+	pans := [3]int{0x48, 0x80, 0xB8}
+
+	for i, pitch := range c.pad {
+		p.Hit(at(bar, 0), chPadLow+i, pitch, k.pad, song.VolOpts(volume, song.Pan(pans[i]))...)
+	}
+}
+
+func bassBar(p *song.Pattern, k *kit, bar int, c chord, volume, mode, cycle int) {
+	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.Vol(volume))
+
+	if mode < 2 || cycle == 0 {
+		return
+	}
+
+	if mode == 3 {
+		p.Hit(at(bar, 4), chBass, c.fifth, k.bass, song.Vol(volume-4))
+		p.Hit(at(bar, 6), chBass, octaveUp(c.root), k.bass, song.Vol(volume-2))
+		p.Hit(at(bar, 10), chBass, c.fifth, k.bass, song.Vol(volume-6))
+
+		return
+	}
+
+	p.Hit(at(bar, 6), chBass, c.fifth, k.bass, song.Vol(volume-5))
+}
+
+func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume, mode, cycle int) {
+	if mode == 3 {
+		if cycle == 0 {
+			for i, pitch := range [2]string{c.pad[0], c.pad[2]} {
+				p.Hit(at(bar, i*6), chArp, pitch, k.pluck, song.VolOpts(volume, song.Pan(0x70+i*0x20))...)
+			}
+		} else {
+			for i, pitch := range c.pad {
+				p.Hit(at(bar, i*4), chArp, pitch, k.pluck, song.VolOpts(volume, song.Pan(0x70+i*0x10))...)
+			}
+		}
+
+		return
+	}
+
+	if mode == 4 && cycle == 1 {
+		seq := [12]string{
+			c.pad[0], c.pad[1], c.pad[2], c.pad[1],
+			c.pad[0], c.pad[1], octaveUp(c.pad[2]), c.pad[1],
+			c.pad[0], c.pad[1], c.pad[2], c.pad[1],
+		}
+
+		for row := range 12 {
+			pan := 0x50
+
+			if row%2 == 1 {
+				pan = 0xB0
+			}
+
+			p.Hit(at(bar, row), chArp, seq[row], k.pluck, song.VolOpts(volume-6, song.Pan(pan))...)
+		}
+
+		return
+	}
+
 	notes := [6]string{c.pad[0], c.pad[1], c.pad[2], c.pad[1], c.pad[0], c.pad[1]}
+
+	if mode == 2 && cycle == 1 {
+		notes = [6]string{c.pad[0], c.pad[1], c.pad[2], octaveUp(c.pad[0]), c.pad[2], c.pad[1]}
+	}
 
 	for i, pitch := range notes {
 		pan := 0x50
@@ -89,106 +229,82 @@ func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 	}
 }
 
-func bassBar(p *song.Pattern, k *kit, bar int, c chord, volume int, move bool) {
-	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.Vol(volume))
-
-	if move {
-		p.Hit(at(bar, 6), chBass, c.fifth, k.bass, song.Vol(volume-5))
-	}
-}
-
-func chordAt(bar int) chord {
-	return progression[bar%len(progression)]
-}
-
-func melody(p *song.Pattern, k *kit, bar, section int) {
-	c := chordAt(bar)
-	positions := [6]int{0, 2, 4, 6, 8, 10}
-
-	for i, pitch := range c.lead {
-		if section == 0 && (bar < 2 || i%2 == 1) || section == 4 && (bar > 1 || i > 2) || section == 6 && (bar > 1 || i > 1) {
-			continue
-		}
-
-		if section == 5 && i == len(c.lead)-1 {
-			pitch = pitch[:2] + string(pitch[2]+1)
-		}
-
-		volume := 0x32
-
-		if section == 3 || section == 5 {
-			volume = 0x3A
-		}
-
-		if i == 2 || i == 5 {
-			volume += 3
-		}
-
-		p.Hit(at(bar, positions[i]), chLead, pitch, k.kalimba, song.Vol(volume))
-	}
-
-	if section == 2 || section == 3 || section == 5 {
-		for i, row := range []int{3, 9} {
-			if section == 2 && bar < 2 && i == 1 {
-				continue
-			}
-
-			p.Hit(at(bar, row), chBell, []string{c.pad[2], c.pad[1]}[i], k.bell, song.Vol(0x24+i*4))
-		}
-	}
-}
-
-func padBar(p *song.Pattern, k *kit, bar int, c chord, volume int) {
-	pans := [3]int{0x48, 0x80, 0xB8}
-
-	for i, pitch := range c.pad {
-		p.Hit(at(bar, 0), chPadLow+i, pitch, k.pad, song.VolOpts(volume, song.Pan(pans[i]))...)
-	}
-}
-
-func ending(s *song.Song, k *kit) *song.Pattern {
-	p := s.Pattern(rowsPerBar)
-	c := progression[0]
-
-	padBar(p, k, 0, c, 0x12)
-	p.Hit(0, chBass, c.root, k.bass, song.Vol(0x26))
-	p.Hit(0, chLead, "D-5", k.bell, song.Vol(0x2C))
-	p.Hit(6, chLead, "B-4", k.kalimba, song.Vol(0x28))
-	p.Hit(rowsPerBar-1, chBass, "###", nil)
-	p.Hit(rowsPerBar-1, chPadLow, "###", nil)
-	p.Hit(rowsPerBar-1, chPadMid, "###", nil)
-	p.Hit(rowsPerBar-1, chPadHigh, "###", nil)
-
-	return p
-}
-
-func pulse(p *song.Pattern, k *kit, bar, section int) {
-	if section == 0 || section == 4 || section == 6 {
+func pulse(p *song.Pattern, k *kit, bar, cycle, barInCycle, mode int) {
+	if mode == 0 {
 		return
 	}
 
 	kickVolume, brushVolume := 0x30, 0x26
 
-	if section >= 2 && section <= 3 || section == 5 {
+	switch mode {
+	case 2, 4:
 		kickVolume, brushVolume = 0x38, 0x32
+	case 3:
+		kickVolume = 0
+	case 5:
+		kickVolume, brushVolume = 0x28, 0x20
 	}
 
-	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.Vol(kickVolume))
+	if kickVolume > 0 {
+		p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.Vol(kickVolume))
 
-	if section >= 2 || bar%2 == 1 {
-		p.Hit(at(bar, 6), chKick, "C-4", k.kick, song.Vol(kickVolume-8))
+		if mode == 1 {
+			if barInCycle%2 == 1 {
+				p.Hit(at(bar, 6), chKick, "C-4", k.kick, song.Vol(kickVolume-8))
+			}
+		} else {
+			p.Hit(at(bar, 6), chKick, "C-4", k.kick, song.Vol(kickVolume-8))
+		}
+
+		if mode == 4 && cycle == 1 {
+			p.Hit(at(bar, 3), chKick, "C-4", k.kick, song.Vol(kickVolume-14))
+		}
 	}
 
-	if section != 1 {
+	if mode != 1 {
 		p.Hit(at(bar, 4), chBrush, "C-4", k.brush, song.Vol(brushVolume))
 		p.Hit(at(bar, 10), chBrush, "C-4", k.brush, song.Vol(brushVolume-4))
+
+		if mode == 4 && cycle == 1 {
+			p.Hit(at(bar, 7), chBrush, "C-4", k.brush, song.Vol(brushVolume-10))
+		}
+	}
+
+	if mode == 3 {
+		p.Hit(at(bar, 6), chShaker, "C-4", k.shaker, song.VolOpts(0x16, song.Pan(0x80))...)
+
+		return
+	}
+
+	if mode == 4 && cycle == 1 {
+		for i, row := range []int{0, 2, 4, 6, 8, 10} {
+			volume := 0x12
+
+			if i%2 == 0 {
+				volume = 0x1C
+			}
+
+			pan := 0x58
+
+			if i%2 == 1 {
+				pan = 0xA8
+			}
+
+			p.Hit(at(bar, row), chShaker, "C-4", k.shaker, song.VolOpts(volume, song.Pan(pan))...)
+		}
+
+		return
 	}
 
 	for i, row := range []int{2, 6, 10} {
 		volume := 0x14
 
+		if mode == 5 {
+			volume = 0x0C
+		}
+
 		if i == 0 {
-			volume = 0x1C
+			volume += 8
 		}
 
 		pan := 0x58
@@ -201,43 +317,132 @@ func pulse(p *song.Pattern, k *kit, bar, section int) {
 	}
 }
 
-func section(s *song.Song, k *kit, kind int) *song.Pattern {
-	p := s.Pattern(rows)
-	padVolume, bassVolume, arpVolume := 0x16, 0, 0
+func kalimbaBar(p *song.Pattern, k *kit, bar int, c chord, cycle int, cfg sectionCfg) {
+	density := cfg.density
 
-	switch kind {
-	case 0:
-		padVolume, arpVolume = 0x12, 0x18
-	case 1:
-		padVolume, bassVolume, arpVolume = 0x17, 0x30, 0x1C
-	case 2:
-		padVolume, bassVolume, arpVolume = 0x1B, 0x34, 0x20
-	case 3:
-		padVolume, bassVolume, arpVolume = 0x19, 0x34, 0x1E
-	case 4:
-		padVolume, arpVolume = 0x13, 0x18
-	case 5:
-		padVolume, bassVolume, arpVolume = 0x1C, 0x36, 0x20
-	case 6:
-		padVolume, bassVolume = 0x10, 0x24
+	if cfg.build && cycle > 0 && density < 2 {
+		density++
 	}
 
-	for bar := range bars {
-		c := chordAt(bar)
+	notes := c.lead
+	positions := [6]int{0, 2, 4, 6, 8, 10}
 
-		padBar(p, k, bar, c, padVolume)
+	if cycle == 1 {
+		notes = c.ans
+		positions = [6]int{0, 3, 6, 8, 10, 11}
+	}
 
-		if bassVolume > 0 {
-			bassBar(p, k, bar, c, bassVolume, kind >= 2 && bar%2 == 1)
+	for i, pitch := range notes {
+		if density == 0 && i != 0 && i != 3 {
+			continue
 		}
 
-		pulse(p, k, bar, kind)
-		melody(p, k, bar, kind)
+		if density == 1 && i%2 == 1 {
+			continue
+		}
 
-		if arpVolume > 0 && (kind != 2 || bar >= 2) {
-			arpeggio(p, k, bar, c, arpVolume)
+		volume := cfg.kalimbaVol
+
+		if i == 0 || i == 3 {
+			volume += 2
+		}
+
+		if cycle == 1 && i == 5 {
+			volume -= 2
+		}
+
+		p.Hit(at(bar, positions[i]), chLead, pitch, k.kalimba, song.Vol(volume))
+	}
+}
+
+func bellBar(p *song.Pattern, k *kit, bar int, c chord, cycle int) {
+	if cycle == 0 {
+		for i, row := range []int{3, 9} {
+			p.Hit(at(bar, row), chBell, []string{c.pad[2], c.pad[1]}[i], k.bell, song.Vol(0x24+i*4))
+		}
+
+		return
+	}
+
+	for i, row := range []int{3, 7, 11} {
+		p.Hit(at(bar, row), chBell, []string{c.pad[2], c.pad[1], c.pad[2]}[i], k.bell, song.Vol(0x26+i*3))
+	}
+}
+
+func fluteBar(p *song.Pattern, k *kit, bar int, c chord, cycle, volume int) {
+	notes := c.flute
+
+	if cycle == 1 {
+		notes = c.fluteVar
+	}
+
+	for i, pitch := range notes {
+		vol := volume
+
+		if i == 1 {
+			vol -= 3
+		}
+
+		p.Hit(at(bar, i*6), chFlute, pitch, k.flute, song.VolOpts(vol, song.Vibrato(4, 2))...)
+	}
+}
+
+func section(s *song.Song, k *kit, cfg sectionCfg) *song.Pattern {
+	p := s.Pattern(cfg.bars * rowsPerBar)
+
+	if cfg.swellVol > 0 {
+		p.Hit(0, chSwell, "C-4", k.swell, song.Vol(cfg.swellVol))
+	}
+
+	for bar := range cfg.bars {
+		c := chordAt(cfg.prog, bar)
+		cycle := bar / len(cfg.prog)
+		barInCycle := bar % len(cfg.prog)
+
+		padBar(p, k, bar, c, cfg.padVol)
+
+		if cfg.bassVol > 0 {
+			bassBar(p, k, bar, c, cfg.bassVol, cfg.bassMode, cycle)
+			p.Hit(at(bar, rowsPerBar-1), chBass, "###", nil)
+		}
+
+		if cfg.arpVol > 0 {
+			arpeggio(p, k, bar, c, cfg.arpVol, cfg.arpMode, cycle)
+		}
+
+		pulse(p, k, bar, cycle, barInCycle, cfg.pulseMode)
+		kalimbaBar(p, k, bar, c, cycle, cfg)
+
+		if cfg.bell {
+			bellBar(p, k, bar, c, cycle)
+		}
+
+		if cfg.fluteVol > 0 {
+			fluteBar(p, k, bar, c, cycle, cfg.fluteVol)
+			p.Hit(at(bar, rowsPerBar-1), chFlute, "###", nil)
 		}
 	}
+
+	return p
+}
+
+func ending(s *song.Song, k *kit) *song.Pattern {
+	p := s.Pattern(2 * rowsPerBar)
+	c := progA[0]
+
+	padBar(p, k, 0, c, 0x12)
+	p.Hit(0, chBass, c.root, k.bass, song.Vol(0x26))
+	p.Hit(0, chLead, "D-5", k.bell, song.Vol(0x2C))
+	p.Hit(2, chArp, c.pad[1], k.pluck, song.VolOpts(0x18, song.Pan(0x80))...)
+	p.Hit(6, chLead, "B-4", k.kalimba, song.Vol(0x28))
+	padBar(p, k, 1, c, 0x10)
+	p.Hit(at(1, 0), chLead, "B-4", k.bell, song.Vol(0x24))
+	p.Hit(at(1, 0), chFlute, "B-4", k.flute, song.VolOpts(0x1E, song.Vibrato(4, 2))...)
+	p.Hit(at(1, rowsPerBar-1), chBass, "###", nil)
+	p.Hit(at(1, rowsPerBar-1), chFlute, "###", nil)
+	p.Hit(at(1, rowsPerBar-1), chPadLow, "###", nil)
+	p.Hit(at(1, rowsPerBar-1), chPadMid, "###", nil)
+	p.Hit(at(1, rowsPerBar-1), chPadHigh, "###", nil)
 
 	return p
 }
@@ -302,16 +507,83 @@ func main() {
 			Volume: 28,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
+		flute: s.Instrument(song.Instrument{
+			Name: "hollow flute",
+			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.58).Sine(recipe.Note(1024, "C-5"), 0.14).Triangle(recipe.Note(1024, "G-4"), 0.10),
+			Loop: true,
+			Volume: 40,
+			Envelope: song.Points(0, 0, 10, 64, 28, 52),
+			Fadeout: 1200,
+		}),
+		swell: s.Instrument(song.Instrument{
+			Name: "tide swell",
+			Builder: recipe.New(recipe.Frames(2.2)).NoiseLevel(0.38),
+			Volume: 38,
+			Envelope: song.Points(0, 0, 30, 44, 72, 30, 120, 0),
+		}),
 	}
-	intro := section(s, k, 0)
-	verse := section(s, k, 1)
-	refrain := section(s, k, 2)
-	lift := section(s, k, 3)
-	breakdown := section(s, k, 4)
-	finale := section(s, k, 5)
-	outro := section(s, k, 6)
 
-	s.Play(intro, verse, verse, refrain, lift, breakdown, finale, finale, outro, ending(s, k))
+	intro := section(s, k, sectionCfg{
+		bars: 8, prog: progA, padVol: 0x12,
+		arpVol: 0x18, arpMode: 1,
+		kalimbaVol: 0x2E, density: 0, build: true,
+	})
+	verse := section(s, k, sectionCfg{
+		bars: 8, prog: progA, padVol: 0x17,
+		bassVol: 0x30, bassMode: 2,
+		arpVol: 0x1C, arpMode: 1,
+		kalimbaVol: 0x32, density: 1, build: true,
+		bell: true, pulseMode: 1,
+	})
+	refrain := section(s, k, sectionCfg{
+		bars: 8, prog: progA, padVol: 0x1B,
+		bassVol: 0x34, bassMode: 2,
+		arpVol: 0x20, arpMode: 2,
+		kalimbaVol: 0x36, density: 2,
+		bell: true, pulseMode: 2,
+	})
+	lift := section(s, k, sectionCfg{
+		bars: 8, prog: progA, padVol: 0x19,
+		bassVol: 0x34, bassMode: 3,
+		arpVol: 0x1E, arpMode: 2,
+		kalimbaVol: 0x38, density: 2,
+		bell: true, pulseMode: 2,
+	})
+	bridge := section(s, k, sectionCfg{
+		bars: 8, prog: progB, padVol: 0x17,
+		bassVol: 0x2A, bassMode: 1,
+		arpVol: 0x16, arpMode: 3,
+		kalimbaVol: 0x26, density: 0,
+		fluteVol: 0x2E, pulseMode: 3, swellVol: 0x26,
+	})
+	breakdown := section(s, k, sectionCfg{
+		bars: 4, prog: progA, padVol: 0x13,
+		arpVol: 0x18, arpMode: 1,
+		kalimbaVol: 0x2C, density: 0,
+	})
+	reprise := section(s, k, sectionCfg{
+		bars: 8, prog: progA, padVol: 0x1C,
+		bassVol: 0x34, bassMode: 2,
+		arpVol: 0x20, arpMode: 2,
+		kalimbaVol: 0x36, density: 2,
+		bell: true, fluteVol: 0x24, pulseMode: 2, swellVol: 0x1A,
+	})
+	finale := section(s, k, sectionCfg{
+		bars: 8, prog: progA, padVol: 0x1D,
+		bassVol: 0x36, bassMode: 3,
+		arpVol: 0x20, arpMode: 4,
+		kalimbaVol: 0x3A, density: 2,
+		bell: true, fluteVol: 0x26, pulseMode: 4, swellVol: 0x22,
+	})
+	outro := section(s, k, sectionCfg{
+		bars: 8, prog: progB, padVol: 0x12,
+		bassVol: 0x26, bassMode: 1,
+		arpVol: 0x14, arpMode: 3,
+		kalimbaVol: 0x28, density: 0, build: true,
+		fluteVol: 0x22, pulseMode: 5,
+	})
+
+	s.Play(intro, verse, refrain, lift, bridge, breakdown, reprise, finale, outro, ending(s, k))
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)
