@@ -33,12 +33,15 @@ type (
 		vol int
 	}
 
-	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and a vocal phrase
+	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and two vocal phrases.
+	// The answer phrase keeps the same first and last notes, so it slots into the line where the
+	// plain phrase would, but takes a different path through the bar
 	chord struct {
 		pad [3]string
 		bass, fifth string
 		arp [8]string
 		phrase []event
+		phraseAlt []event
 		bell string
 		minor bool
 	}
@@ -101,6 +104,11 @@ var (
 			{8, "D#5", false, 0},
 			{12, "D-5", true, -2},
 		},
+		phraseAlt: []event{
+			{4, "C-5", false, 0},
+			{6, "D#5", true, -2},
+			{11, "D-5", true, -2},
+		},
 		bell: "G-6",
 		minor: true,
 	}
@@ -115,6 +123,12 @@ var (
 			{10, "F-5", false, 0},
 			{12, "D#5", true, -2},
 		},
+		phraseAlt: []event{
+			{0, "C-5", true, -2},
+			{4, "G#4", false, 0},
+			{8, "C-5", false, 0},
+			{12, "D#5", false, 0},
+		},
 		bell: "D#6",
 	}
 	eb = chord{
@@ -127,6 +141,11 @@ var (
 			{8, "D-5", true, -2},
 			{10, "C-5", true, -2},
 			{12, "A#4", true, -2},
+		},
+		phraseAlt: []event{
+			{0, "D#5", false, 0},
+			{6, "G-5", false, 0},
+			{10, "F-5", true, -2},
 		},
 		bell: "F#6",
 	}
@@ -141,6 +160,12 @@ var (
 			{6, "D#5", true, -2},
 			{8, "D-5", true, -2},
 		},
+		phraseAlt: []event{
+			{0, "D-5", false, 0},
+			{8, "F-5", false, 0},
+			{12, "D#5", true, -2},
+			{14, "D-5", true, -2},
+		},
 		bell: "G#6",
 	}
 	fm = chord{
@@ -154,6 +179,11 @@ var (
 			{8, "D#5", true, -2},
 			{12, "D-5", true, -2},
 		},
+		phraseAlt: []event{
+			{0, "C-5", false, 0},
+			{6, "F-5", false, 0},
+			{12, "D#5", true, -2},
+		},
 		bell: "C-6",
 		minor: true,
 	}
@@ -166,6 +196,12 @@ var (
 			{0, "B-4", false, 0},
 			{4, "D-5", false, 0},
 			{8, "G-5", false, 0},
+			{12, "F#5", true, -2},
+			{14, "G-5", true, -2},
+		},
+		phraseAlt: []event{
+			{0, "B-4", false, 0},
+			{6, "G-5", false, 0},
 			{12, "F#5", true, -2},
 			{14, "G-5", true, -2},
 		},
@@ -650,9 +686,15 @@ func (w pattern) stutter(b int) {
 	w.p.Hit(at(b, 14), chFX, "...", nil, effect(0x0F, 6))
 }
 
-// voxPhrase plays the vocal phrase of a chord; slide notes glide into place
-func (w pattern) voxPhrase(b int, c chord, vol int) {
-	for _, e := range c.phrase {
+// voxPhrase plays the vocal phrase of a chord, or its answer variant; slide notes glide into place
+func (w pattern) voxPhrase(b int, c chord, vol int, alt bool) {
+	phrase := c.phrase
+
+	if alt {
+		phrase = c.phraseAlt
+	}
+
+	for _, e := range phrase {
 		if e.note == "###" {
 			w.p.Hit(at(b, e.row), chLead, "###", nil)
 			continue
@@ -696,7 +738,7 @@ func build(s *song.Song, k *kit) *song.Pattern {
 		}
 
 		if b >= 6 {
-			w.voxPhrase(b, c, 0x28)
+			w.voxPhrase(b, c, 0x28, true)
 			w.roll(b, 0, 16, 0x16, 0x38)
 		}
 	}
@@ -725,7 +767,7 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 		}
 
 		if b == 4 || b == 6 {
-			w.voxPhrase(b, c, 0x20)
+			w.voxPhrase(b, c, 0x20, b == 6)
 		}
 
 		if b >= 4 && b%2 == 1 {
@@ -759,7 +801,7 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 		}
 
 		if b == 2 {
-			w.voxPhrase(b, c, 0x24)
+			w.voxPhrase(b, c, 0x24, false)
 			w.bellAccent(b, c, 0x26, 14)
 		}
 	}
@@ -1042,6 +1084,43 @@ func upOctave(note string) string {
 	return types.Note(int(n) + 12).String()
 }
 
+// reprise is the breather before the final drop: sparse drums under the answer phrases, so the last
+// full arrangement lands as a climax instead of a third drop in a row
+func reprise(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	for b := range rows / song.RowsPerBar {
+		c := barChord(verse, b)
+
+		w.pads(b, c, 0x20)
+		w.bass(b, c, 1, 0x2e)
+		w.drums(b, 1)
+
+		if b%2 == 0 {
+			w.choir(b, c, 0x1e)
+		} else {
+			w.air(b, c.pad[1], 0x18)
+		}
+
+		if b >= 2 {
+			w.voxPhrase(b, c, 0x2c, true)
+		}
+
+		if b%2 == 1 {
+			w.voxStab(b, 14, upOctave(c.pad[0]), 0x34, arpType(c))
+		}
+
+		if b >= 4 {
+			w.bellAccent(b, c, 0x28, 6)
+		}
+	}
+
+	w.fx(7, 0, "C-5", k.riser, 0x3c)
+	w.roll(7, 12, 16, 0x16, 0x30)
+
+	return w.p
+}
+
 // breakdown strips the drums away and lets the voices carry the turn
 func breakdown(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
@@ -1058,7 +1137,7 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 		}
 
 		if b >= 2 {
-			w.voxPhrase(b, c, 0x30)
+			w.voxPhrase(b, c, 0x30, false)
 
 			if b%2 == 0 {
 				w.bellAccent(b, c, 0x2e, 14)
@@ -1117,7 +1196,7 @@ func (w pattern) dropA(lead, fillBar bool) {
 		}
 
 		if lead && b >= 4 {
-			w.voxPhrase(b, c, 0x30)
+			w.voxPhrase(b, c, 0x30, false)
 		}
 
 		if b%2 == 0 {
@@ -1155,9 +1234,9 @@ func (w pattern) dropB(lead, fillBar bool) {
 		w.bellAccent(b, c, 0x2c, row)
 
 		if lead {
-			w.voxPhrase(b, c, 0x30)
+			w.voxPhrase(b, c, 0x30, false)
 		} else if b >= 4 {
-			w.voxPhrase(b, c, 0x2a)
+			w.voxPhrase(b, c, 0x2a, false)
 		}
 
 		if b%2 == 1 {
@@ -1195,7 +1274,7 @@ func (w pattern) dropC(final bool) {
 		}
 
 		w.bellAccent(b, c, 0x32, row)
-		w.voxPhrase(b, c, 0x32)
+		w.voxPhrase(b, c, 0x32, final)
 
 		if b%2 == 1 {
 			w.voxStab(b, 6, upOctave(c.pad[0]), 0x40, arpType(c))
@@ -1478,6 +1557,7 @@ func main() {
 		build(s, k),
 		dropC1.p,
 		dropB2.p,
+		reprise(s, k),
 		dropC2.p,
 		outro(s, k),
 	}
