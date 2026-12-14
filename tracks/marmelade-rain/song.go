@@ -729,7 +729,7 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 		}
 
 		if b >= 2 {
-			w.air(b, c.pad[2], 0x24)
+			w.air(b, c.pad[2], 0x1A)
 		}
 
 		if b == 4 || b == 6 {
@@ -932,17 +932,18 @@ func (r *rng) next01() float64 {
 	return r.next()*0.5 + 0.5
 }
 
-// airSample is a loop of many high partials: filtered noise that still loops without a click
+// airSample is a soft loop of mid-high partials: a breath of air that still loops without a click. Few partials and a
+// strong roll-off, so it reads as haze rather than hiss
 func airSample(frames int, seed uint64) []float64 {
 	out := make([]float64, frames)
 	r := &rng{
 		state: seed,
 	}
 
-	for range 320 {
-		hz := 500 + r.next01()*3450
+	for range 140 {
+		hz := 700 + r.next01()*2500
 		cycles := math.Max(1, math.Round(hz*float64(frames)/rate))
-		amp := (0.03 + 0.09*r.next01()) * (0.25 + math.Exp(-math.Pow((hz-2800)/1600, 2)))
+		amp := (0.02 + 0.07*r.next01()) * (0.15 + 0.85*math.Exp(-math.Pow((hz-1600)/1100, 2)))
 
 		addWave(out, cycles, amp, r.next01())
 	}
@@ -1058,7 +1059,7 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 
 		w.pads(b, c, 0x1a)
 		w.choir(b, c, 0x22)
-		w.air(b, c.pad[2], 0x34)
+		w.air(b, c.pad[2], 0x20)
 
 		if b < 2 {
 			w.bass(b, c, 0, 0x26)
@@ -1101,7 +1102,7 @@ func (w pattern) dropA(lead, fillBar bool) {
 		w.choir(b, c, 0x1e)
 
 		if b%2 == 1 {
-			w.air(b, c.pad[1], 0x2c)
+			w.air(b, c.pad[1], 0x1E)
 		}
 
 		w.bass(b, c, 1, 0x34)
@@ -1188,7 +1189,7 @@ func (w pattern) dropC(final bool) {
 
 		w.pads(b, c, 0x28)
 		w.choir(b, c, 0x22)
-		w.air(b, c.pad[1], 0x30)
+		w.air(b, c.pad[1], 0x20)
 		w.bass(b, c, 2, 0x3c)
 		w.breakBeat(b, 0x2A)
 		w.drums(b, 3)
@@ -1268,7 +1269,7 @@ func voxLeadSample(sec float64, seed uint64) []float64 {
 		}
 
 		env := math.Min(t/0.06, 1) * math.Exp(-t*0.55)
-		out[i] = (s + r.next()*0.02) * env
+		out[i] = (s + r.next()*0.006) * env
 	}
 
 	return normalise(fadeOut(out, 500))
@@ -1312,7 +1313,7 @@ func voxSample(sec float64, formants [][3]float64, seed uint64) []float64 {
 		}
 
 		env := math.Min(t/0.03, 1) * math.Exp(-t*1.7)
-		out[i] = (s + r.next()*0.035) * env
+		out[i] = (s + r.next()*0.010) * env
 	}
 
 	return normalise(out)
@@ -1324,8 +1325,8 @@ func main() {
 	s.Timing(speed, tempo)
 
 	air := airSample(4096, 0xBEEF)
-	pad := brighten(padSample(4096, false, 0xA11CE), air, 0.45)
-	choir := brighten(choirSample(8192), air, 0.40)
+	pad := brighten(padSample(4096, false, 0xA11CE), air, 0.18)
+	choir := brighten(choirSample(8192), air, 0.15)
 	voxLead := voxLeadSample(1.6, 0xCAFE)
 	bell := bellSample(1.4)
 	vox := voxSample(1.0, [][3]float64{{700, 380, 1.25}, {1220, 520, 0.85}, {2600, 950, 0.45}}, 0xF00D)
