@@ -407,7 +407,7 @@ func main() {
 	s := song.New("skylight", "Muse Ember 1.1 Free", numChannels)
 
 	s.Timing(speed, tempo)
-	s.Gain(5)
+	s.Gain(1)
 
 	k := &kit{
 		pad: s.Instrument(song.Instrument{
@@ -518,7 +518,7 @@ func main() {
 	}
 
 	intro := add(section{
-		padVol: 0x24,
+		padVol: 0x28,
 	})
 	intro2 := add(section{
 		padVol: 0x28,
@@ -556,8 +556,8 @@ func main() {
 		fill: true,
 	})
 	breakP := add(section{
-		padVol: 0x28,
-		leadVol: 0x32,
+		padVol: 0x24,
+		leadVol: 0x2C,
 		phrase: verseA,
 	})
 	verse2P := add(section{
@@ -606,8 +606,8 @@ func main() {
 		fill: true,
 	})
 	break2P := add(section{
-		padVol: 0x26,
-		leadVol: 0x30,
+		padVol: 0x22,
+		leadVol: 0x2A,
 		phrase: verse2,
 	})
 	outro := add(section{
