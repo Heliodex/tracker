@@ -1196,11 +1196,11 @@ func (w pattern) dropA(lead, fillBar bool) {
 		}
 
 		if lead && b >= 4 {
-			w.voxPhrase(b, c, 0x30, false)
+			w.voxPhrase(b, c, 0x36, false)
 		}
 
 		if b%2 == 0 {
-			w.voxStab(b, 14, upOctave(c.pad[0]), 0x38, arpType(c))
+			w.voxStab(b, 14, upOctave(c.pad[0]), 0x2c, arpType(c))
 		}
 
 		if b%4 == 0 {
@@ -1234,13 +1234,13 @@ func (w pattern) dropB(lead, fillBar bool) {
 		w.bellAccent(b, c, 0x2c, row)
 
 		if lead {
-			w.voxPhrase(b, c, 0x30, false)
+			w.voxPhrase(b, c, 0x36, false)
 		} else if b >= 4 {
-			w.voxPhrase(b, c, 0x2a, false)
+			w.voxPhrase(b, c, 0x30, false)
 		}
 
 		if b%2 == 1 {
-			w.voxStab(b, 14, upOctave(c.pad[0]), 0x3C, arpType(c))
+			w.voxStab(b, 14, upOctave(c.pad[0]), 0x30, arpType(c))
 		}
 
 		if b%4 == 0 {
@@ -1274,11 +1274,11 @@ func (w pattern) dropC(final bool) {
 		}
 
 		w.bellAccent(b, c, 0x32, row)
-		w.voxPhrase(b, c, 0x32, final)
+		w.voxPhrase(b, c, 0x3a, final)
 
 		if b%2 == 1 {
-			w.voxStab(b, 6, upOctave(c.pad[0]), 0x40, arpType(c))
-			w.voxStab(b, 14, upOctave(c.pad[0]), 0x3A, arpType(c))
+			w.voxStab(b, 6, upOctave(c.pad[0]), 0x32, arpType(c))
+			w.voxStab(b, 14, upOctave(c.pad[0]), 0x2e, arpType(c))
 		}
 
 		w.fx(b, 0, "C-4", w.k.crash, 0x40)
