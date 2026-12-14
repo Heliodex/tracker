@@ -31,7 +31,7 @@ type (
 		build bool
 		bell bool
 		fluteVol int
-		pulseMode, swellVol int
+		pulseMode int
 	}
 )
 
@@ -382,12 +382,13 @@ func fluteBar(p *song.Pattern, k *kit, bar int, c chord, cycle, volume int) {
 	}
 }
 
+// swellInto starts the tide swell six rows before the end of p, so its long fade-in is already audible when the next section begins: it crests twelve rows into that section and fades back to silence thirty rows in.
+func swellInto(p *song.Pattern, k *kit, volume int) {
+	p.Hit(p.Rows()-6, chSwell, "C-4", k.swell, song.Vol(volume))
+}
+
 func section(s *song.Song, k *kit, cfg sectionCfg) *song.Pattern {
 	p := s.Pattern(cfg.bars * rowsPerBar)
-
-	if cfg.swellVol > 0 {
-		p.Hit(0, chSwell, "C-4", k.swell, song.Vol(cfg.swellVol))
-	}
 
 	for bar := range cfg.bars {
 		c := chordAt(cfg.prog, bar)
@@ -512,9 +513,9 @@ func main() {
 		}),
 		swell: s.Instrument(song.Instrument{
 			Name: "tide swell",
-			Builder: recipe.New(recipe.Frames(2.2)).NoiseLevel(0.38),
+			Builder: recipe.New(recipe.Frames(5.5)).NoiseLevel(0.38),
 			Volume: 38,
-			Envelope: song.Points(0, 0, 30, 44, 72, 30, 120, 0),
+			Envelope: song.Points(0, 0, 108, 52, 216, 0),
 		}),
 	}
 
@@ -549,7 +550,7 @@ func main() {
 		bassVol: 0x2A, bassMode: 1,
 		arpVol: 0x16, arpMode: 3,
 		kalimbaVol: 0x26, density: 0,
-		fluteVol: 0x2E, pulseMode: 3, swellVol: 0x26,
+		fluteVol: 0x2E, pulseMode: 3,
 	})
 	breakdown := section(s, k, sectionCfg{
 		bars: 4, prog: progA, padVol: 0x13,
@@ -561,14 +562,14 @@ func main() {
 		bassVol: 0x34, bassMode: 2,
 		arpVol: 0x20, arpMode: 2,
 		kalimbaVol: 0x36, density: 2,
-		bell: true, fluteVol: 0x24, pulseMode: 2, swellVol: 0x1A,
+		bell: true, fluteVol: 0x24, pulseMode: 2,
 	})
 	finale := section(s, k, sectionCfg{
 		bars: 8, prog: progA, padVol: 0x1D,
 		bassVol: 0x36, bassMode: 3,
 		arpVol: 0x20, arpMode: 4,
 		kalimbaVol: 0x3A, density: 2,
-		bell: true, fluteVol: 0x26, pulseMode: 4, swellVol: 0x22,
+		bell: true, fluteVol: 0x26, pulseMode: 4,
 	})
 	outro := section(s, k, sectionCfg{
 		bars: 8, prog: progB, padVol: 0x12,
@@ -577,6 +578,10 @@ func main() {
 		kalimbaVol: 0x28, density: 0, build: true,
 		fluteVol: 0x22, pulseMode: 5,
 	})
+
+	swellInto(lift, k, 0x26)
+	swellInto(breakdown, k, 0x1A)
+	swellInto(reprise, k, 0x22)
 
 	s.Play(intro, verse, refrain, lift, bridge, breakdown, reprise, finale, outro, ending(s, k))
 
