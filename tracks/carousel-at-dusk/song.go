@@ -41,7 +41,7 @@ type (
 	section struct {
 		chords []string
 		padVol, bassVol, pahVol, leadVol, counterVol, bellVol, arpVol int
-		drumStyle, bassFrom, drumTo int
+		drumStyle, bassFrom, drumTo, padFrom int
 		lead, counter, bell []string
 		leadOpts []song.Opt
 		leadIns *song.Instrument
@@ -152,7 +152,7 @@ var (
 		A5:6 G5:2 E5:4
 		D5:2 G5:2 B5:4 D6:4
 		B5:8 F#5:4
-		E5:2 G5:2 B5:4 E6:4
+		E5:2 G5:2 B5:8
 		C6:6 B5:2 G5:4
 		A5:4 B5:4 D6:4
 		A5:8 D#5:4
@@ -167,7 +167,7 @@ var (
 		C6:8 B5:4
 		F#5:8 A5:4
 		G5:8 B5:4
-		D#6:8 B5:4
+		D#6:4 B5:8
 	`)
 
 	// chorusLead2 answers the hook from higher up
@@ -196,13 +196,13 @@ var (
 
 	// bridgeLead starts low and climbs to the last chorus
 	bridgeLead = phrases(`
-		E5:8 C5:4
+		E5:6 C5:2 E5:4
 		F5:8 A5:4
-		G5:8 E5:4
+		G5:6 E5:2 G5:4
 		D5:8 B4:4
-		C5:8 E5:4
-		A5:8 C6:4
-		D6:8 A5:4
+		C5:4 E5:4 A5:4
+		C6:8 A5:4
+		D6:6 A5:2 F5:4
 		F#5:8 D#5:4
 	`)
 
@@ -475,7 +475,9 @@ func (w waltz) arrange(sec section) {
 	prev := ""
 
 	for b, chord := range sec.chords {
-		w.pads(b, chord, sec.padVol, prev)
+		if b >= sec.padFrom {
+			w.pads(b, chord, sec.padVol, prev)
+		}
 		w.pah(b, chord, sec.pahVol)
 		w.arp(b, chord, 5, sec.arpVol)
 
@@ -628,6 +630,9 @@ func main() {
 
 	s.Timing(speed, tempo)
 
+	// the mix has headroom, so the render is raised to sit beside the other songs
+	s.Gain(6.5)
+
 	k := &kit{
 		pad: s.Instrument(song.Instrument{
 			Name: "strings",
@@ -733,6 +738,7 @@ func main() {
 		padVol: 0x18,
 		bassVol: 0x24,
 		bassFrom: 4,
+		padFrom: 2,
 		arpVol: 0x1E,
 		leadVol: 0x28,
 		leadIns: k.bell,
