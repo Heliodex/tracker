@@ -1,8 +1,8 @@
 // Command marmelade-rain writes "marmelade rain", an atmospheric jungle track, as an XM module, song.xm, in this folder.
 //
-// The track takes its cue from marmelade_dream.xm: a hazy, vocal-heavy breakbeat at a slow jungle tempo, stitched
-// together from chopped breaks and long detuned pads. Every sample here is synthesised in this file rather than taken
-// from that module, so the folder holds only this program.
+// The track recreates marmelade_dream.xm with synthesised samples: its four-bar Ab-Fm-Fsus loop, long breath
+// voices, pitched chop rhythm and jungle groove, inside a fuller arrangement. Every sample here is synthesised
+// in this file rather than taken from that module, so the folder holds only this program.
 //
 // Build it from anywhere inside the repository with go run ./tracks/marmelade-rain, or with tracker build.
 package main
@@ -42,6 +42,12 @@ type (
 	chopHit struct {
 		row int
 		oct bool
+	}
+
+	// breathHit is one attack of the three breath voices in a bar: the pedal, the top voice and the line
+	breathHit struct {
+		row int
+		pedal, top, line string
 	}
 
 	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and two vocal phrases.
@@ -234,6 +240,26 @@ func at(bar, row int) int {
 // barChord returns the chord of bar b from a four-bar progression
 func barChord(cs []chord, b int) chord {
 	return cs[b%len(cs)]
+}
+
+// upOctave returns note raised an octave, for the right-hand chop line
+func upOctave(note string) string {
+	n, err := types.ParseNote(note)
+	if err != nil {
+		panic(err)
+	}
+
+	return types.Note(int(n) + 12).String()
+}
+
+// rootAt returns the bass root raised by semis semitones, for the chop line roots
+func rootAt(bass string, semis int) string {
+	n, err := types.ParseNote(bass)
+	if err != nil {
+		panic(err)
+	}
+
+	return types.Note(int(n) + semis).String()
 }
 
 // effect sets an effect column directly, for the effects the song package does not wrap
@@ -562,6 +588,42 @@ var chopRows = [4][2][]chopHit{
 		{{1, true}, {3, false}, {5, false}, {10, false}, {12, true}, {14, false}}},
 }
 
+// breathRows is the dream's breath attack pattern, per bar of the loop: a constant pedal, a top
+// voice that steps C to D and back, and a slow line that falls F to D, leaps to G, and settles
+// through E back to D. One octave below the original's breathy voices, on the glowvox octave
+var breathRows = [4][]breathHit{
+	{{0, "A-4", "C-5", "F-4"}, {12, "A-4", "C-5", "F-4"}},
+	{{0, "A-4", "C-5", "D-4"}, {6, "A-4", "C-5", "D-4"}, {10, "A-4", "C-5", "G-5"}},
+	{{0, "A-4", "D-5", "E-5"}, {10, "A-4", "D-5", "G-5"}},
+	{{0, "A-4", "D-5", "E-5"}, {10, "A-4", "C-5", "D-5"}},
+}
+
+// breath plays the three long breath voices of a bar; vol is the line voice, the rest sit under it
+func (w pattern) breath(b, vol int) {
+	for _, h := range breathRows[b%4] {
+		w.p.Hit(at(b, h.row), chBreath, h.pedal, w.k.choir, song.VolOpts(vol-0x14, song.Pan(0x70))...)
+		w.p.Hit(at(b, h.row), chVox, h.top, w.k.choir, song.VolOpts(vol-0x10, song.Pan(0x90))...)
+		w.p.Hit(at(b, h.row), chLead, h.line, w.k.lead, song.VolOpts(vol)...)
+	}
+}
+
+// choirArp runs the chord tones as fast choir arpeggios every row, two octaves up, panned by step
+func (w pattern) choirArp(b int, c chord, vol int) {
+	notes := [4]string{
+		rootAt(c.pad[0], 24),
+		rootAt(c.pad[1], 24),
+		rootAt(c.pad[2], 24),
+		rootAt(c.pad[0], 36),
+	}
+	pans := [4]int{0x60, 0x80, 0xA0, 0x80}
+
+	for r := range song.RowsPerBar {
+		i := r % 4
+
+		w.p.Hit(at(b, r), chBell, notes[i], w.k.choir, song.VolOpts(vol, song.Pan(pans[i]))...)
+	}
+}
+
 // chops plays a pitched slice of the break. The first note sets the pan, the rest slide into place.
 func (w pattern) chops(b int, notes [8]string, vol, pan, slide, ch int) {
 	for i, note := range notes {
@@ -789,6 +851,10 @@ func build(s *song.Song, k *kit) *song.Pattern {
 
 		w.drums(b, style)
 
+		if b >= 2 {
+			w.choirArp(b, c, 0x22)
+		}
+
 		if b >= 4 {
 			w.chops(b, c.arp, 0x40, 0x60, 0x18, chChopL)
 		}
@@ -814,16 +880,11 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 
 		w.pads(b, c, 0x1a)
 
-		if b%2 == 0 {
-			w.choir(b, c, 0x16)
-		}
-
-		if b >= 2 {
+		if b < 2 {
+			w.choirArp(b, c, 0x1e)
+		} else {
+			w.breath(b, 0x24)
 			w.air(b, c.pad[2], 0x1A)
-		}
-
-		if b == 4 || b == 6 {
-			w.voxPhrase(b, c, 0x20, b == 6)
 		}
 
 		if b >= 4 && b%2 == 1 {
@@ -849,7 +910,7 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 		c := barChord(verse, b)
 
 		w.pads(b, c, 0x1e)
-		w.choir(b, c, 0x1a)
+		w.breath(b, 0x20)
 
 		if b == 0 {
 			w.fx(b, 0, "C-4", k.crash, 0x40)
@@ -857,13 +918,12 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 		}
 
 		if b == 2 {
-			w.voxPhrase(b, c, 0x24, false)
 			w.bellAccent(b, c, 0x26, 14)
 		}
 	}
 
 	w.pads(last, fm2, 0x1a)
-	w.choir(last, fm2, 0x16)
+	w.breath(last, 0x1c)
 	w.bass(last, fm2, 0, 0x22)
 	w.bellAccent(last, fm2, 0x28, 14)
 
@@ -1130,26 +1190,6 @@ func toWAV(samples []float64) []byte {
 	return file
 }
 
-// upOctave returns note raised an octave, for the right-hand chop line
-func upOctave(note string) string {
-	n, err := types.ParseNote(note)
-	if err != nil {
-		panic(err)
-	}
-
-	return types.Note(int(n) + 12).String()
-}
-
-// rootAt returns the bass root raised by semis semitones, for the chop line roots
-func rootAt(bass string, semis int) string {
-	n, err := types.ParseNote(bass)
-	if err != nil {
-		panic(err)
-	}
-
-	return types.Note(int(n) + semis).String()
-}
-
 // chopLine plays the pitched chop line on both channels: the chord root chopped on the dream rhythm
 func (w pattern) chopLine(b int, c chord, vol int) {
 	rows := chopRows[b%4]
@@ -1177,7 +1217,7 @@ func (w pattern) chopLine(b int, c chord, vol int) {
 	}
 }
 
-// reprise is the breather before the final drop: sparse drums under the answer phrases, so the last
+// reprise is the breather before the final drop: sparse drums under the breath voices, so the last
 // full arrangement lands as a climax instead of a third drop in a row
 func reprise(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
@@ -1189,18 +1229,12 @@ func reprise(s *song.Song, k *kit) *song.Pattern {
 		w.bass(b, c, 1, 0x2e)
 		w.drums(b, 1)
 
-		if b%2 == 0 {
-			w.choir(b, c, 0x1e)
-		} else {
-			w.air(b, c.pad[1], 0x18)
-		}
-
 		if b >= 2 {
-			w.voxPhrase(b, c, 0x2c, true)
+			w.breath(b, 0x2c)
 		}
 
 		if b%2 == 1 {
-			w.voxStab(b, 14, upOctave(c.pad[0]), 0x34, arpType(c))
+			w.air(b, c.pad[1], 0x18)
 		}
 
 		if b >= 4 {
@@ -1254,7 +1288,16 @@ func (w pattern) dropA(lead, fillBar bool) {
 		c := barChord(verse, b)
 
 		w.pads(b, c, 0x24)
-		w.choir(b, c, 0x1e)
+
+		vol := 0x2c
+
+		if lead && b >= 4 {
+			vol = 0x32
+		}
+
+		if b >= 2 {
+			w.breath(b, vol)
+		}
 
 		if b%2 == 1 {
 			w.air(b, c.pad[1], 0x1E)
@@ -1278,14 +1321,6 @@ func (w pattern) dropA(lead, fillBar bool) {
 			w.bellAccent(b, c, 0x2a, row)
 		}
 
-		if lead && b >= 4 {
-			w.voxPhrase(b, c, 0x30, false)
-		}
-
-		if b%2 == 0 {
-			w.voxStab(b, 14, upOctave(c.pad[0]), 0x38, arpType(c))
-		}
-
 		if b%4 == 0 {
 			w.fx(b, 0, "C-4", w.k.crash, 0x38)
 		}
@@ -1302,7 +1337,18 @@ func (w pattern) dropB(lead, fillBar bool) {
 		c := barChord(verse, b)
 
 		w.pads(b, c, 0x26)
-		w.choir(b, c, 0x20)
+
+		vol := 0x28
+
+		if b >= 4 {
+			vol = 0x2a
+		}
+
+		if lead {
+			vol = 0x30
+		}
+
+		w.breath(b, vol)
 		w.bass(b, c, 2, 0x38)
 		w.drums(b, 2)
 		w.chopLine(b, c, 0x44)
@@ -1314,16 +1360,6 @@ func (w pattern) dropB(lead, fillBar bool) {
 		}
 
 		w.bellAccent(b, c, 0x2c, row)
-
-		if lead {
-			w.voxPhrase(b, c, 0x30, false)
-		} else if b >= 4 {
-			w.voxPhrase(b, c, 0x2a, false)
-		}
-
-		if b%2 == 1 {
-			w.voxStab(b, 14, upOctave(c.pad[0]), 0x3C, arpType(c))
-		}
 
 		if b%4 == 0 {
 			w.fx(b, 0, "C-4", w.k.crash, 0x38)
@@ -1341,7 +1377,7 @@ func (w pattern) dropC(final bool) {
 		c := barChord(verse, b)
 
 		w.pads(b, c, 0x28)
-		w.choir(b, c, 0x22)
+		w.breath(b, 0x32)
 		w.air(b, c.pad[1], 0x20)
 		w.bass(b, c, 2, 0x3c)
 		w.breakBeat(b, 0x2A)
@@ -1355,13 +1391,6 @@ func (w pattern) dropC(final bool) {
 		}
 
 		w.bellAccent(b, c, 0x32, row)
-		w.voxPhrase(b, c, 0x32, final)
-
-		if b%2 == 1 {
-			w.voxStab(b, 6, upOctave(c.pad[0]), 0x40, arpType(c))
-			w.voxStab(b, 14, upOctave(c.pad[0]), 0x3A, arpType(c))
-		}
-
 		w.fx(b, 0, "C-4", w.k.crash, 0x40)
 	}
 
