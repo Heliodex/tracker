@@ -1,6 +1,6 @@
 // Command carousel-at-dusk writes "carousel at dusk", a waltz in E minor, as an XM module, song.xm, in this folder.
 //
-// The song is in three-four time: a bar is three beats of four rows, so rowsPerBar is 12 rather than song.RowsPerBar. The melody is a music-box tune over a strings pad, a walking bass and brushed drums, with a calliope lead for the chorus.
+// The song is in three-four time: a bar is three beats of four rows, so rowsPerBar is 12 rather than song.RowsPerBar. A music-box melody turns over a strings pad, a walking bass and brushed drums, with a calliope hook for the chorus and a music-box break.
 //
 // Build it from anywhere inside the repository with go run ./tracks/carousel-at-dusk, or with tracker build.
 package main
@@ -37,13 +37,15 @@ type (
 	}
 
 	// section describes the layers of an eight-bar pattern. A zero volume leaves that layer out, and an empty phrase is silent.
-	// bassFrom is the first bar the bass plays in. leadIns overrides the lead instrument.
+	// bassFrom is the first bar the bass plays in, and leadIns overrides the lead instrument.
 	section struct {
 		chords []string
 		padVol, bassVol, pahVol, leadVol, counterVol, bellVol, arpVol int
-		drumStyle, bassFrom int
-		lead, counter []string
+		drumStyle, bassFrom, drumTo int
+		lead, counter, bell []string
+		leadOpts []song.Opt
 		leadIns *song.Instrument
+		fill, release bool
 	}
 )
 
@@ -103,12 +105,12 @@ var (
 	// chordTones is the pitch class of each chord tone, from the root up
 	chordTones = map[string][]string{
 		"Em": {"E", "G", "B"},
-		"C":  {"C", "E", "G"},
-		"G":  {"G", "B", "D"},
+		"C": {"C", "E", "G"},
+		"G": {"G", "B", "D"},
 		"B7": {"B", "D#", "F#", "A"},
 		"Am": {"A", "C", "E"},
-		"F":  {"F", "A", "C"},
-		"D":  {"D", "F#", "A"},
+		"F": {"F", "A", "C"},
+		"D": {"D", "F#", "A"},
 		"Dm": {"D", "F", "A"},
 		"E7": {"E", "G#", "B", "D"},
 		"Bm": {"B", "D", "F#"},
@@ -126,112 +128,115 @@ var (
 	// bridgeChords opens in A minor and turns home through B7
 	bridgeChords = []string{"Am", "F", "C", "G", "Am", "F", "Dm", "B7"}
 
+	// outroChords closes the waltz on the tonic
+	outroChords = []string{"Em", "C", "G", "B7", "Em", "C", "B7", "Em"}
+
 	// verseLead is the first verse: a question in the first four bars and its answer in the next four
 	verseLead = phrases(`
 		B4:6 E5:2 G5:4
-		G5:4 E5:4 A5:4
+		G5:6 E5:2 D5:4
 		B5:6 A5:2 G5:4
 		F#5:8 D#5:4
-		E5:2 G5:2 B5:8
-		A5:4 G5:4 E5:4
-		D5:6 E5:2 F#5:4
-		A5:6 F#5:2 D#5:4
+		E5:6 G5:2 B5:4
+		A5:6 G5:2 E5:4
+		B4:6 D5:2 G5:4
+		A5:8 F#5:4
 	`)
 
-	// verseLead2 is the second verse: the same shape, opening higher and settling lower
+	// verseLead2 develops the theme: it opens with quicker notes and climbs to E6
 	verseLead2 = phrases(`
-		G5:6 B5:2 E6:4
-		D6:4 B5:4 G5:4
+		B4:2 E5:2 G5:4 B5:4
 		A5:6 G5:2 E5:4
-		F#5:8 D#5:4
-		E5:4 G5:4 B5:4
-		A5:6 G5:2 E5:4
-		D5:2 F#5:2 A5:8
-		B5:6 F#5:2 D#5:4
+		D5:2 G5:2 B5:4 D6:4
+		B5:8 F#5:4
+		E5:2 G5:2 B5:4 E6:4
+		C6:6 B5:2 G5:4
+		A5:4 B5:4 D6:4
+		A5:8 D#5:4
 	`)
 
-	// chorusLead is the hook: it climbs to E6 in the fourth bar and falls back
+	// chorusLead is the hook: long notes that climb to E6 and fall back
 	chorusLead = phrases(`
-		E5:2 G5:2 C6:8
-		B5:6 A5:2 B5:4
-		D6:4 B5:4 G5:4
-		E6:6 D6:2 B5:4
-		C6:4 B5:4 G5:4
-		A5:6 F#5:2 A5:4
-		B5:4 D6:4 G5:4
-		D#6:6 B5:2 F#5:4
+		E5:8 G5:4
+		A5:6 G5:2 F#5:4
+		B5:8 D6:4
+		E6:12
+		C6:8 B5:4
+		F#5:8 A5:4
+		G5:8 B5:4
+		D#6:8 B5:4
 	`)
 
-	// chorusLead2 answers the hook from above, then lands on the tonic
+	// chorusLead2 answers the hook from higher up
 	chorusLead2 = phrases(`
 		G5:4 C6:4 E6:4
 		D6:6 B5:2 D6:4
-		B5:4 D6:4 G6:4
-		E6:8 D6:4
+		E6:4 D6:4 B5:4
+		D6:6 B5:2 G5:4
 		C6:6 B5:2 G5:4
-		A5:4 D6:4 F#6:4
+		F#5:4 A5:4 D6:4
 		E6:4 D6:4 B5:4
 		A5:6 F#5:2 D#5:4
 	`)
 
 	// breakLead is the music box alone over A minor
 	breakLead = phrases(`
-		A5:4 C6:4 E6:4
-		D6:6 C6:2 A5:4
-		C6:4 A5:4 F5:4
-		E5:8 F5:4
-		G5:4 C6:4 E6:4
-		D6:6 C6:2 G5:4
-		B5:4 G#5:4 E5:4
-		D5:8 B4:4
+		A5:6 C6:2 E6:4
+		C6:8 A5:4
+		A5:6 F5:2 C6:4
+		A5:12
+		G5:6 C6:2 E6:4
+		E6:8 C6:4
+		B5:6 G#5:2 E5:4
+		B5:8 D5:4
 	`)
 
 	// bridgeLead starts low and climbs to the last chorus
 	bridgeLead = phrases(`
-		A4:6 C5:2 E5:4
-		F5:6 E5:2 A4:4
-		G4:6 C5:2 E5:4
-		D5:6 B4:2 G4:4
-		A4:2 C5:2 E5:8
-		F5:6 A5:2 C6:4
+		E5:8 C5:4
+		F5:8 A5:4
+		G5:8 E5:4
+		D5:8 B4:4
+		C5:8 E5:4
+		A5:8 C6:4
 		D6:8 A5:4
-		F#5:6 D#5:6
+		F#5:8 D#5:4
+	`)
+
+	// outroLead is the music box winding down
+	outroLead = phrases(`
+		B4:6 E5:2 G5:4
+		G5:8 E5:4
+		D5:6 B4:2 G4:4
+		F#5:8 D#5:4
+		E5:2 G5:2 B5:8
+		A5:6 G5:2 E5:4
+		F#5:6 A5:2 B5:4
+		E5:12
 	`)
 
 	// counterVerse holds a chord tone under each bar of the verse
 	counterVerse = phrases(`
-		B4:12
 		G4:12
-		D5:12
+		E4:12
+		B4:12
 		F#4:12
-		B4:12
 		G4:12
-		D5:12
+		E4:12
+		B4:12
 		A4:12
 	`)
 
 	// counterChorus moves in half notes under the chorus
 	counterChorus = phrases(`
 		G4:6 E4:6
-		A4:12
-		B4:6 G4:6
-		E4:12
+		A4:6 F#4:6
+		B4:6 D5:6
+		E4:6 G4:6
 		G4:6 E4:6
-		F#4:6 A4:6
+		A4:6 F#4:6
 		D5:6 B4:6
-		D#5:12
-	`)
-
-	// outroLead is the music box winding down
-	outroLead = phrases(`
-		B4:6 E5:2 G5:4
-		F#5:8 E5:4
-		E5:4 G5:4 B5:4
-		A5:8 F#5:4
-		E5:2 G5:2 B5:8
-		A5:6 F#5:2 D#5:4
-		E5:12
-		E5:12
+		F#4:6 D#4:6
 	`)
 )
 
@@ -287,11 +292,6 @@ func voice(chord string, octave int) []string {
 	return out
 }
 
-// root returns the chord's root in the given octave
-func root(chord string, octave int) string {
-	return voice(chord, octave)[0]
-}
-
 // phrase parses "E5:4 G5:4 B5:4" into hits at rows 0, 4 and 8. "r:4" is a rest, and the durations must fill the bar
 func phrase(text string) []hit {
 	var hits []hit
@@ -328,7 +328,7 @@ func at(bar, row int) int {
 	return bar*rowsPerBar + row
 }
 
-// pads holds the chord of bar b on the three pad voices, spread across the stereo field. A chord that repeats holds on rather than being struck again
+// pads holds the chord of bar b on the pad voices, spread across the stereo field. A chord that repeats holds on rather than being struck again
 func (w waltz) pads(b int, chord string, vol int, prev string) {
 	if vol == 0 || chord == prev {
 		return
@@ -341,7 +341,7 @@ func (w waltz) pads(b int, chord string, vol int, prev string) {
 	}
 }
 
-// bass walks through the bar: root on one, fifth on two and third on three
+// bass walks through the bar: the root on one, then the fifth and third softer, under the oom-pah-pah
 func (w waltz) bass(b int, chord string, vol int) {
 	if vol == 0 {
 		return
@@ -359,7 +359,7 @@ func (w waltz) bass(b int, chord string, vol int) {
 			note = tones[1]
 		}
 
-		w.p.Hit(at(b, row), chBass, note, w.k.bass, song.VolOpts(vol)...)
+		w.p.Hit(at(b, row), chBass, note, w.k.bass, song.VolOpts(max(vol-(i*4), 0x10))...)
 	}
 }
 
@@ -389,7 +389,7 @@ func (w waltz) line(b, ch int, ins *song.Instrument, text string, vol int, extra
 	}
 }
 
-// arp plays the chord of bar b as a music-box arpeggio on the bell, rising through root, fifth, third and octave
+// arp plays the chord of bar b as a music-box arpeggio, rising through root, fifth, third and octave
 func (w waltz) arp(b int, chord string, octave, vol int) {
 	if vol == 0 {
 		return
@@ -421,14 +421,16 @@ func (w waltz) drums(b, style int) {
 		kicks = append(kicks, 8)
 	}
 
+	kickVol := []int{0, 0x30, 0x38, 0x40}[style]
+
 	for _, row := range kicks {
-		w.p.Hit(at(b, row), chKick, "C-4", w.k.kick, song.VolOpts(0x40)...)
+		w.p.Hit(at(b, row), chKick, "C-4", w.k.kick, song.VolOpts(kickVol)...)
 	}
 
 	for _, row := range []int{4, 8} {
-		vol := 0x24
-		if style >= 2 {
-			vol = 0x2C
+		vol := 0x2C
+		if style >= 3 {
+			vol = 0x34
 		}
 
 		w.p.Hit(at(b, row), chBrush, "C-4", w.k.brush, song.VolOpts(vol)...)
@@ -453,6 +455,13 @@ func (w waltz) drums(b, style int) {
 	}
 }
 
+// fill rolls the brush into the next section over the last beat of bar b
+func (w waltz) fill(b int) {
+	for i, row := range []int{8, 9, 10, 11} {
+		w.p.Hit(at(b, row), chBrush, "C-4", w.k.brush, song.VolOpts(0x20+i*6)...)
+	}
+}
+
 // arrange lays out an eight-bar section
 func (w waltz) arrange(sec section) {
 	leadIns := w.k.lead
@@ -466,21 +475,42 @@ func (w waltz) arrange(sec section) {
 		w.pads(b, chord, sec.padVol, prev)
 		w.pah(b, chord, sec.pahVol)
 		w.arp(b, chord, 5, sec.arpVol)
-		w.drums(b, sec.drumStyle)
+
+		if sec.drumTo == 0 || b < sec.drumTo {
+			w.drums(b, sec.drumStyle)
+		}
 
 		if b >= sec.bassFrom {
 			w.bass(b, chord, sec.bassVol)
 		}
 
 		if b < len(sec.lead) {
-			w.line(b, chLead, leadIns, sec.lead[b], sec.leadVol)
+			w.line(b, chLead, leadIns, sec.lead[b], sec.leadVol, sec.leadOpts...)
 		}
 
 		if b < len(sec.counter) {
 			w.line(b, chCounter, w.k.counter, sec.counter[b], sec.counterVol)
 		}
 
+		if b < len(sec.bell) {
+			w.line(b, chBell, w.k.bell, sec.bell[b], sec.bellVol)
+		}
+
 		prev = chord
+	}
+
+	if sec.fill {
+		w.fill(barsPerPattern - 1)
+	}
+
+	// release fades the pads and everything still sounding before the song ends
+	if sec.release {
+		for i := range 4 {
+			w.p.Hit(at(barsPerPattern-1, 10), chPad+i, "###", nil)
+		}
+
+		w.p.Hit(at(barsPerPattern-1, 10), chBell, "###", nil)
+		w.p.Hit(at(barsPerPattern-1, 10), chBass, "###", nil)
 	}
 }
 
@@ -691,95 +721,126 @@ func main() {
 	intro := add(section{
 		chords: verseChords,
 		padVol: 0x18,
-		bassVol: 0x30,
+		bassVol: 0x24,
 		bassFrom: 4,
-		arpVol: 0x16,
+		arpVol: 0x1E,
+		leadVol: 0x28,
+		leadIns: k.bell,
+		lead: phrases(`
+			r:12
+			r:12
+			r:12
+			r:12
+			r:12
+			r:12
+			A5:8 F#5:4
+			D#5:12
+		`),
 	})
 	verseA := add(section{
 		chords: verseChords,
-		padVol: 0x1C,
-		bassVol: 0x34,
-		pahVol: 0x1A,
-		leadVol: 0x36,
+		padVol: 0x1A,
+		bassVol: 0x28,
+		pahVol: 0x18,
+		leadVol: 0x34,
 		drumStyle: 1,
 		lead: verseLead,
 	})
 	verseB := add(section{
 		chords: verseChords,
-		padVol: 0x1E,
-		bassVol: 0x36,
-		pahVol: 0x1C,
-		leadVol: 0x38,
-		counterVol: 0x24,
+		padVol: 0x1C,
+		bassVol: 0x2A,
+		pahVol: 0x1A,
+		leadVol: 0x36,
+		counterVol: 0x20,
 		drumStyle: 2,
 		lead: verseLead2,
 		counter: counterVerse,
+		fill: true,
 	})
 	chorusA := add(section{
 		chords: chorusChords,
-		padVol: 0x22,
-		bassVol: 0x3A,
-		pahVol: 0x20,
-		leadVol: 0x3C,
+		padVol: 0x20,
+		bassVol: 0x2E,
+		pahVol: 0x1E,
+		leadVol: 0x3A,
 		drumStyle: 2,
 		lead: chorusLead,
+		leadOpts: []song.Opt{song.Vibrato(3, 1)},
 		leadIns: k.calliope,
 	})
 	chorusB := add(section{
 		chords: chorusChords,
-		padVol: 0x24,
-		bassVol: 0x3C,
-		pahVol: 0x22,
-		leadVol: 0x3E,
-		counterVol: 0x26,
-		bellVol: 0x18,
+		padVol: 0x22,
+		bassVol: 0x30,
+		pahVol: 0x20,
+		leadVol: 0x3C,
+		counterVol: 0x22,
 		drumStyle: 3,
 		lead: chorusLead2,
 		counter: counterChorus,
+		leadOpts: []song.Opt{song.Vibrato(3, 1)},
 		leadIns: k.calliope,
+	})
+	verseC := add(section{
+		chords: verseChords,
+		padVol: 0x1E,
+		bassVol: 0x2C,
+		pahVol: 0x1C,
+		leadVol: 0x38,
+		counterVol: 0x22,
+		drumStyle: 2,
+		lead: verseLead,
+		counter: counterVerse,
+		fill: true,
 	})
 	breakP := add(section{
 		chords: breakChords,
-		padVol: 0x1A,
-		leadVol: 0x32,
-		drumStyle: 0,
+		padVol: 0x18,
+		leadVol: 0x30,
+		arpVol: 0x1A,
 		lead: breakLead,
 		leadIns: k.bell,
 	})
 	bridgeP := add(section{
 		chords: bridgeChords,
 		padVol: 0x1E,
-		bassVol: 0x34,
+		bassVol: 0x28,
 		pahVol: 0x1C,
 		leadVol: 0x38,
-		counterVol: 0x22,
+		counterVol: 0x20,
 		drumStyle: 1,
 		lead: bridgeLead,
+		fill: true,
 	})
-	finalChorus := add(section{
+	chorusC := add(section{
 		chords: chorusChords,
-		padVol: 0x26,
-		bassVol: 0x3E,
-		pahVol: 0x24,
-		leadVol: 0x40,
-		counterVol: 0x28,
-		bellVol: 0x18,
+		padVol: 0x24,
+		bassVol: 0x32,
+		pahVol: 0x22,
+		leadVol: 0x42,
+		counterVol: 0x24,
+		bellVol: 0x14,
 		drumStyle: 3,
-		lead: chorusLead2,
+		lead: chorusLead,
 		counter: counterChorus,
+		bell: chorusLead,
 		leadIns: k.calliope,
 	})
 	outro := add(section{
-		chords: verseChords,
+		chords: outroChords,
 		padVol: 0x1A,
-		bassVol: 0x2C,
+		bassVol: 0x24,
+		pahVol: 0x14,
 		leadVol: 0x30,
 		drumStyle: 1,
+		drumTo: 6,
 		lead: outroLead,
 		leadIns: k.bell,
+		release: true,
 	})
 
-	s.Play(intro, verseA, verseB, chorusA, chorusB, verseA, verseB, chorusA, chorusB, breakP, bridgeP, chorusA, chorusB, finalChorus, outro)
+	s.Play(intro, verseA, verseB, chorusA, chorusB, verseC, chorusA, chorusB, breakP, bridgeP, chorusA, chorusB, chorusC, outro)
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)
