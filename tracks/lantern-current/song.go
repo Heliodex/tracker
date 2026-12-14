@@ -350,20 +350,21 @@ func main() {
 	})
 	kick := s.Instrument(song.Instrument{
 		Name: "low thump",
-		Builder: recipe.New(recipe.Frames(0.42)).Sine(100, 0.85).Sweep(43, 0.045),
-		Volume: 48,
+		Builder: recipe.New(recipe.Frames(0.42)).Sine(100, 0.62).Sweep(43, 0.045).Sine(200, 0.14).Sweep(92, 0.04).Triangle(50, 0.16).NoiseLevel(0.08),
+		Volume: 52,
 		Envelope: song.Points(0, 64, 8, 0),
 	})
 	snare := s.Instrument(song.Instrument{
 		Name: "brush snare",
-		Builder: recipe.New(recipe.Frames(0.32)).NoiseLevel(0.42).Sine(185, 0.32).Sweep(130, 0.08),
-		Volume: 40,
+		Builder: recipe.New(recipe.Frames(0.32)).NoiseLevel(0.46).Sine(185, 0.28).Sweep(135, 0.06).Sine(340, 0.10).Sweep(255, 0.05).Triangle(95, 0.16),
+		Volume: 44,
 		Envelope: song.Points(0, 64, 6, 0),
 	})
 	hat := s.Instrument(song.Instrument{
 		Name: "soft shaker",
-		Builder: recipe.New(recipe.Frames(0.12)).NoiseLevel(0.7),
-		Volume: 34,
+		Builder: recipe.New(recipe.Frames(0.24)).NoiseLevel(0.55).Sine(3100, 0.10).Triangle(2400, 0.08).Sine(3900, 0.06),
+		Volume: 40,
+		Envelope: song.Points(0, 64, 5, 30, 9, 0),
 	})
 	bell := s.Instrument(song.Instrument{
 		Name: "tin bell",
@@ -381,7 +382,7 @@ func main() {
 	})
 	wash := s.Instrument(song.Instrument{
 		Name: "rain wash",
-		Builder: recipe.New(recipe.Frames(1.8)).NoiseLevel(0.36),
+		Builder: recipe.New(recipe.Frames(1.8)).NoiseLevel(0.30).Sine(55, 0.10).Triangle(110, 0.05),
 		Volume: 30,
 		Envelope: song.Points(0, 0, 18, 44, 60, 0),
 	})
