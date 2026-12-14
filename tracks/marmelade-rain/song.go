@@ -1165,7 +1165,7 @@ func reverseUp(notes [8]string) (out [8]string) {
 }
 
 // dropA is the sampled-break section
-func (w pattern) dropA(lead, fillBar bool) {
+func (w pattern) dropA(lead, alt, fillBar bool) {
 	for b := range rows / song.RowsPerBar {
 		c := barChord(verse, b)
 
@@ -1196,7 +1196,7 @@ func (w pattern) dropA(lead, fillBar bool) {
 		}
 
 		if lead && b >= 4 {
-			w.voxPhrase(b, c, 0x36, false)
+			w.voxPhrase(b, c, 0x36, alt)
 		}
 
 		if b%2 == 0 {
@@ -1214,7 +1214,7 @@ func (w pattern) dropA(lead, fillBar bool) {
 }
 
 // dropB is the programmed-break section, drier and more forward
-func (w pattern) dropB(lead, fillBar bool) {
+func (w pattern) dropB(lead, alt, fillBar bool) {
 	for b := range rows / song.RowsPerBar {
 		c := barChord(verse, b)
 
@@ -1234,9 +1234,9 @@ func (w pattern) dropB(lead, fillBar bool) {
 		w.bellAccent(b, c, 0x2c, row)
 
 		if lead {
-			w.voxPhrase(b, c, 0x36, false)
+			w.voxPhrase(b, c, 0x36, alt)
 		} else if b >= 4 {
-			w.voxPhrase(b, c, 0x30, false)
+			w.voxPhrase(b, c, 0x30, alt)
 		}
 
 		if b%2 == 1 {
@@ -1525,19 +1525,24 @@ func main() {
 	introP := intro(s, k)
 	dropA1 := pattern{s.Pattern(rows), k}
 
-	dropA1.dropA(false, false)
+	dropA1.dropA(false, false, false)
 
 	dropA2 := pattern{s.Pattern(rows), k}
 
-	dropA2.dropA(true, true)
+	dropA2.dropA(true, false, true)
+
+	// the second pass answers the first: same arrangement, answer phrases
+	dropA3 := pattern{s.Pattern(rows), k}
+
+	dropA3.dropA(true, true, true)
 
 	dropB1 := pattern{s.Pattern(rows), k}
 
-	dropB1.dropB(false, false)
+	dropB1.dropB(false, false, false)
 
 	dropB2 := pattern{s.Pattern(rows), k}
 
-	dropB2.dropB(true, true)
+	dropB2.dropB(true, true, true)
 
 	dropC1 := pattern{s.Pattern(rows), k}
 
@@ -1552,7 +1557,7 @@ func main() {
 		dropA1.p,
 		dropA2.p,
 		dropB1.p,
-		dropA2.p,
+		dropA3.p,
 		breakdown(s, k),
 		build(s, k),
 		dropC1.p,
