@@ -1339,7 +1339,7 @@ func voxLeadSample(sec float64, seed uint64) []float64 {
 			s += w * math.Sin(2*math.Pi*float64(h)*phase+phases[h])
 		}
 
-		env := math.Min(t/0.06, 1) * math.Exp(-t*0.55)
+		env := math.Min(t/0.06, 1) * math.Exp(-t*0.38)
 		out[i] = (s + r.next()*0.006) * env
 	}
 
