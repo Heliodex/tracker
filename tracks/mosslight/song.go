@@ -182,32 +182,47 @@ func bassBar(p *song.Pattern, k *kit, bar int, c chord, volume int, move bool) {
 	p.Hit(at(bar, 15), chBass, "###", nil)
 }
 
+// drums lays a half-time pulse: the kick anchors beats 1 and 3, brushed taps answer on beats 2 and 4, and the shaker keeps to the offbeats after them, filling out to every offbeat with ghost kick and brush hits at level 2.
 func drums(p *song.Pattern, k *kit, bar, level int) {
 	if level == 0 {
 		return
 	}
 
-	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.VolOpts(louder(0x35))...)
+	kickVolume := 0x2E
 
 	if level >= 2 {
-		p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(louder(0x24))...)
+		kickVolume = 0x32
+		p.Hit(at(bar, 11), chKick, "C-4", k.kick, song.VolOpts(louder(0x14))...)
 	}
+
+	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.VolOpts(louder(kickVolume))...)
+	p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(louder(kickVolume-0x0E))...)
 
 	for i, row := range []int{4, 12} {
-		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.VolOpts(louder(0x22+i*3), song.Pan(0x68+i*0x30))...)
+		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.VolOpts(louder(0x20+i*3), song.Pan([]int{0x58, 0xA8}[i]))...)
 	}
 
-	for i, row := range []int{2, 6, 10, 14} {
+	if level >= 2 {
+		p.Hit(at(bar, 14), chBrush, "C-4", k.brush, song.VolOpts(louder(0x16), song.Pan(0xC0))...)
+	}
+
+	shakerRows := []int{2, 6, 10, 14}
+
+	if level == 1 {
+		shakerRows = []int{6, 14}
+	}
+
+	for i, row := range shakerRows {
 		vol := 0x0D
 
-		if i%2 == 0 {
+		if level >= 2 && i%2 == 0 {
 			vol = 0x11
 		}
 
-		pan := 0x50
+		pan := 0x40
 
 		if i%2 == 1 {
-			pan = 0xB0
+			pan = 0xC0
 		}
 
 		p.Hit(at(bar, row), chShaker, "C-4", k.shaker, song.VolOpts(louder(vol), song.Pan(pan))...)
@@ -285,11 +300,13 @@ func makeKit(s *song.Song) *kit {
 			Name: "soft kick",
 			Builder: recipe.New(recipe.Frames(0.45)).Sine(80, 0.78).Sweep(38, 0.06),
 			Volume: 52,
+			Envelope: song.Points(0, 64, 8, 0),
 		}),
 		brush: s.Instrument(song.Instrument{
 			Name: "brush tap",
-			Builder: recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35).Sine(190, 0.10),
+			Builder: recipe.New(recipe.Frames(0.20)).NoiseLevel(0.35).Sine(190, 0.10),
 			Volume: 38,
+			Envelope: song.Points(0, 64, 5, 0),
 		}),
 		shaker: s.Instrument(song.Instrument{
 			Name: "quiet shaker",
@@ -336,6 +353,10 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 		prog, tune = bridge, melodyA
 	}
 
+	if section == 7 {
+		tune = melodyB
+	}
+
 	for bar := range 8 {
 		c := prog[bar%len(prog)]
 
@@ -354,7 +375,7 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 		case 3:
 			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x20, 0x18, 0x34, 2, 0x2A, 0x14
 		case 4:
-			padVolume, keysVolume = 0x18, 0x10
+			padVolume, keysVolume, arpVolume = 0x18, 0x10, 0x12
 		case 5:
 			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1D, 0x16, 0x32, 2, 0x28, 0x12
 		case 6:
@@ -362,6 +383,8 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 			keysVolume = max(0x05, 0x0E-bar)
 			bassVolume = max(0x08, 0x20-bar*2)
 			leadVolume = max(0x08, 0x1A-bar*2)
+		case 7:
+			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1C, 0x15, 0x32, 2, 0x29, 0x13
 		}
 
 		padBar(p, k, bar, c, padVolume)
@@ -377,11 +400,19 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 			melody(p, k, bar, melodyA[bar], 0x18, chBell)
 		}
 
-		if section == 1 || section == 2 || section == 3 || section == 5 || section == 6 {
+		if section == 4 && bar >= 4 {
+			melody(p, k, bar, melodyB[bar], 0x18, chBell)
+		}
+
+		if section == 7 && bar >= 4 {
+			melody(p, k, bar, melodyA[bar], 0x14, chBell)
+		}
+
+		if section == 1 || section == 2 || section == 3 || section == 5 || section == 6 || section == 7 {
 			melody(p, k, bar, tune[bar], leadVolume, chLead)
 		}
 
-		if arpVolume > 0 && (section != 2 || bar >= 4) {
+		if arpVolume > 0 && ((section != 2 && section != 4) || bar >= 4) {
 			arpeggio(p, k, bar, c, arpVolume)
 		}
 
@@ -406,8 +437,9 @@ func main() {
 	p4 := pattern(s, k, 4)
 	p5 := pattern(s, k, 5)
 	p6 := pattern(s, k, 6)
+	p7 := pattern(s, k, 7)
 
-	s.Play(p0, p1, p2, p3, p4, p1, p5, p6, ending(s, k))
+	s.Play(p0, p1, p2, p3, p4, p7, p5, p6, ending(s, k))
 
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)
