@@ -46,13 +46,15 @@ type (
 
 	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and two vocal phrases.
 	// The answer phrase keeps the same first and last notes, so it slots into the line where the
-	// plain phrase would, but takes a different path through the bar
+	// plain phrase would, but takes a different path through the bar. padAlt, when set, is the pad
+	// voicing the bar moves to on its last segment (see pads)
 	chord struct {
 		pad [3]string
 		bass, fifth string
 		arp [8]string
 		phrase []event
 		phraseAlt []event
+		padAlt [3]string
 		bell string
 		minor bool
 	}
@@ -104,25 +106,6 @@ const (
 var (
 	// rate is the rate at which C-4 plays
 	rate = 8363.0
-	cm = chord{
-		pad: [3]string{"C-4", "D#4", "G-4"},
-		bass: "C-2",
-		fifth: "G-2",
-		arp: [8]string{"C-5", "D#5", "G-5", "C-6", "G-5", "D#5", "C-5", "G-4"},
-		phrase: []event{
-			{0, "G-4", false, 0},
-			{4, "C-5", false, 0},
-			{8, "D#5", false, 0},
-			{12, "D-5", true, -2},
-		},
-		phraseAlt: []event{
-			{4, "C-5", false, 0},
-			{6, "D#5", true, -2},
-			{11, "D-5", true, -2},
-		},
-		bell: "G-6",
-		minor: true,
-	}
 	ab = chord{
 		pad: [3]string{"G#3", "C-4", "D#4"},
 		bass: "G#2",
@@ -141,24 +124,6 @@ var (
 			{12, "D#5", false, 0},
 		},
 		bell: "D#6",
-	}
-	eb = chord{
-		pad: [3]string{"D#4", "G-4", "A#4"},
-		bass: "D#2",
-		fifth: "A#2",
-		arp: [8]string{"D#5", "G-5", "A#5", "D#6", "A#5", "G-5", "D#5", "A#4"},
-		phrase: []event{
-			{0, "D#5", false, 0},
-			{8, "D-5", true, -2},
-			{10, "C-5", true, -2},
-			{12, "A#4", true, -2},
-		},
-		phraseAlt: []event{
-			{0, "D#5", false, 0},
-			{6, "G-5", false, 0},
-			{10, "F-5", true, -2},
-		},
-		bell: "F#6",
 	}
 	bb = chord{
 		pad: [3]string{"A#3", "D-4", "F-4"},
@@ -195,7 +160,25 @@ var (
 			{6, "F-5", false, 0},
 			{12, "D#5", true, -2},
 		},
+		padAlt: [3]string{"C-4", "D#4", "A#4"},
 		bell: "C-6",
+		minor: true,
+	}
+	// fsus is the dream's third bar: an Fsus pad that opens to F7 on its last segment
+	fsus = chord{
+		pad: [3]string{"C-4", "F-4", "G-4"},
+		bass: "F-2",
+		fifth: "C-3",
+		padAlt: [3]string{"C-4", "F-4", "A#4"},
+		bell: "G-6",
+	}
+	// fm2 is F minor again for the fourth bar, revoiced on the last segment as in the dream
+	fm2 = chord{
+		pad: [3]string{"F-3", "G#3", "C-4"},
+		bass: "F-2",
+		fifth: "C-3",
+		padAlt: [3]string{"C-4", "D#4", "F-4"},
+		bell: "E-6",
 		minor: true,
 	}
 	gMaj = chord{
@@ -219,10 +202,9 @@ var (
 		bell: "D-6",
 	}
 
-	// i - VI - III - VII, the dark four-bar loop the track keeps returning to. The phrases are one
-	// connected line across the loop, diatonic to C minor: climb the Cm triad, resolve D to C over
-	// the Ab barline, fall by step over the Eb bar, settle on the Bb third
-	verse = []chord{cm, ab, eb, bb}
+	// the dream loop the track keeps returning to: Ab major, F minor opening to Cm7, Fsus opening
+	// to F7, and F minor again, revoiced to close the loop
+	verse = []chord{ab, fm, fsus, fm2}
 	// the same shape pushed towards the dominant, for breaks and builds. The Fm phrase falls the same
 	// way, so the D to C resolution works here too, and the line peaks on the G major root before the loop
 	turn = []chord{fm, ab, bb, gMaj}
@@ -709,13 +691,37 @@ func (w pattern) drums(b, style int) {
 	}
 }
 
-// pads holds a chord on the three pad voices, spread across the stereo field
+// pads holds a chord on the three pad voices, spread across the stereo field. Like the dream's
+// sinerez pads, the chord is reattacked on the dream's segment rows and only changes voicing on
+// the last segment of bars two, three and four (to the chord's padAlt, when it has one)
 func (w pattern) pads(b int, c chord, vol int) {
 	pans := [3]int{0x48, 0x80, 0xB8}
+	alt := c.padAlt
 
-	for i, note := range c.pad {
-		w.p.Hit(at(b, 0), chPadLo+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
-		w.p.Hit(at(b, 8), chPadLo+i, "###", nil)
+	if alt[0] == "" {
+		alt = c.pad
+	}
+
+	segments := [4][]struct {
+		row int
+		alt bool
+	}{
+		{{0, false}, {12, false}},
+		{{0, false}, {6, false}, {10, true}},
+		{{0, false}, {10, true}},
+		{{0, false}, {10, true}},
+	}[b%4]
+
+	for _, s := range segments {
+		voicing := c.pad
+
+		if s.alt {
+			voicing = alt
+		}
+
+		for i, note := range voicing {
+			w.p.Hit(at(b, s.row), chPadLo+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
+		}
 	}
 }
 
@@ -834,7 +840,7 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 
 // outro lets the last chord ring out over the rain
 func outro(s *song.Song, k *kit) *song.Pattern {
-	// the final C minor, held while the rain runs out
+	// the final F minor, held while the rain runs out
 	const last int = 3
 
 	w := pattern{s.Pattern(rows / 2), k}
@@ -856,10 +862,10 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 		}
 	}
 
-	w.pads(last, cm, 0x1a)
-	w.choir(last, cm, 0x16)
-	w.bass(last, cm, 0, 0x22)
-	w.bellAccent(last, cm, 0x28, 14)
+	w.pads(last, fm2, 0x1a)
+	w.choir(last, fm2, 0x16)
+	w.bass(last, fm2, 0, 0x22)
+	w.bellAccent(last, fm2, 0x28, 14)
 
 	// ease the sustained bass away while the last chord releases
 	for r := 8; r < 15; r++ {
