@@ -43,7 +43,7 @@ type (
 	section struct {
 		chords []string
 		padVol, bassVol, pahVol, leadVol, counterVol, bellVol, arpVol int
-		drumStyle, bassFrom, drumTo, padFrom int
+		drumStyle, bassFrom, drumTo, padFrom, arpOctave int
 		lead, counter, bell []string
 		leadOpts []song.Opt
 		leadIns *song.Instrument
@@ -144,7 +144,7 @@ var (
 		F#5:8 D#5:4
 		E5:4 G5:4 B5:4
 		A5:6 G5:2 E5:4
-		D5:6 B4:2 G5:4
+		B4:6 D5:2 G5:4
 		A5:8 F#5:4
 	`)
 
@@ -157,7 +157,7 @@ var (
 		E5:2 G5:2 B5:8
 		C6:6 B5:2 G5:4
 		A5:4 B5:4 D6:4
-		A5:8 D#5:4
+		A5:6 F#5:2 D#5:4
 	`)
 
 	// chorusLead is the hook: long notes that climb to E6 and fall back
@@ -166,7 +166,7 @@ var (
 		A5:6 G5:2 F#5:4
 		B5:8 D6:4
 		E6:12
-		C6:8 B5:4
+		C6:8 G5:4
 		F#5:8 A5:4
 		G5:8 B5:4
 		D#6:4 B5:8
@@ -180,7 +180,7 @@ var (
 		D6:6 B5:2 G5:4
 		C6:6 B5:2 G5:4
 		F#5:4 A5:4 D6:4
-		E6:4 D6:4 B5:4
+		D6:4 B5:4 G5:4
 		A5:6 F#5:2 D#5:4
 	`)
 
@@ -193,7 +193,7 @@ var (
 		G5:6 C6:2 E6:4
 		E6:8 C6:4
 		B5:6 G#5:2 E5:4
-		B5:8 D5:4
+		B5:8 G#5:4
 	`)
 
 	// bridgeLead starts low and climbs to the last chorus
@@ -212,7 +212,7 @@ var (
 	outroLead = phrases(`
 		B4:6 E5:2 G5:4
 		G5:8 E5:4
-		D5:6 B4:2 G4:4
+		D5:8 B4:4
 		F#5:8 D#5:4
 		E5:2 G5:2 B5:8
 		A5:6 G5:2 E5:4
@@ -235,11 +235,11 @@ var (
 	// counterChorus moves in half notes under the chorus
 	counterChorus = phrases(`
 		G4:6 E4:6
-		A4:6 F#4:6
+		A4:6 D5:6
 		B4:6 D5:6
 		E4:6 G4:6
 		G4:6 E4:6
-		A4:6 F#4:6
+		A4:6 D5:6
 		D5:6 B4:6
 		F#4:6 D#4:6
 	`)
@@ -429,7 +429,12 @@ func (w waltz) drums(b, style int) {
 	kickVol := []int{0, 0x30, 0x38, 0x40}[style]
 
 	for _, row := range kicks {
-		w.p.Hit(at(b, row), chKick, "C-4", w.k.kick, song.VolOpts(kickVol)...)
+		v := kickVol
+		if row > 0 {
+			v -= 8
+		}
+
+		w.p.Hit(at(b, row), chKick, "C-4", w.k.kick, song.VolOpts(v)...)
 	}
 
 	for _, row := range []int{4, 8} {
@@ -481,7 +486,12 @@ func (w waltz) arrange(sec section) {
 			w.pads(b, chord, sec.padVol, prev)
 		}
 		w.pah(b, chord, sec.pahVol)
-		w.arp(b, chord, 5, sec.arpVol)
+		arpOctave := sec.arpOctave
+		if arpOctave == 0 {
+			arpOctave = 5
+		}
+
+		w.arp(b, chord, arpOctave, sec.arpVol)
 
 		if sec.drumTo == 0 || b < sec.drumTo {
 			w.drums(b, sec.drumStyle)
@@ -817,6 +827,7 @@ func main() {
 		padVol: 0x20,
 		leadVol: 0x30,
 		arpVol: 0x21,
+		arpOctave: 4,
 		lead: breakLead,
 		leadIns: k.bell,
 	})
