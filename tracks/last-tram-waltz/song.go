@@ -101,7 +101,7 @@ func bassAndPulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 	volume := 0x32 + energy*3
 
 	p.Hit(at(bar, 0), chBass, c.root, k.bass, song.Vol(volume))
-	p.Hit(at(bar, 0), chKick, "C-3", k.kick, song.Vol(0x30+energy*3))
+	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.Vol(0x30+energy*3))
 
 	for beat, row := range []int{4, 8} {
 		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.Vol(0x28+energy*2+beat*2))
@@ -153,7 +153,7 @@ func melody(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
 	}
 
 	if variation == 1 && bar%2 == 1 {
-		p.Hit(at(bar, 10), chBell, c.fifth, k.bell, song.Vol(0x28+energy*2))
+		p.Hit(at(bar, 10), chBell, c.triad[2], k.bell, song.Vol(0x28+energy*2))
 	}
 }
 
@@ -204,7 +204,7 @@ func main() {
 			Builder: recipe.New(1024).Saw(recipe.Note(1024, "C-4"), 0.54).Square(recipe.Note(1024, "C-5"), 0.165).Triangle(recipe.Note(1024, "G-4"), 0.165),
 			Loop: true,
 			Volume: 48,
-			Envelope: song.Points(0, 0, 2, 64, 30, 48, 48, 0),
+			Envelope: song.Points(0, 0, 2, 64, 54, 64, 66, 0),
 		}),
 		bass: s.Instrument(song.Instrument{
 			Name: "upright thump",
