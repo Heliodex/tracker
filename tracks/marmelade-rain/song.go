@@ -38,6 +38,12 @@ type (
 		row, vol, pan int
 	}
 
+	// chopHit is one pitched break chop in a bar; oct pops the root up an octave
+	chopHit struct {
+		row int
+		oct bool
+	}
+
 	// chord is one bar of harmony: pads, a bass root and fifth, an arpeggio and two vocal phrases.
 	// The answer phrase keeps the same first and last notes, so it slots into the line where the
 	// plain phrase would, but takes a different path through the bar
@@ -559,6 +565,19 @@ func (w pattern) breakBeat(b, vol int) {
 func (w pattern) choir(b int, c chord, vol int) {
 	w.p.Hit(at(b, 0), chBreath, c.pad[1], w.k.choir, song.VolOpts(vol, song.Pan(0x70))...)
 	w.p.Hit(at(b, 8), chBreath, "###", nil)
+}
+
+// chopRows is the dream chop rhythm, per bar of the four-bar loop and channel: irregular
+// syncopation with octave pops, the two channels weaving around each other
+var chopRows = [4][2][]chopHit{
+	{{{0, false}, {3, false}, {7, false}, {9, true}, {11, false}, {14, true}},
+		{{3, false}, {6, false}, {10, false}, {12, true}, {14, false}}},
+	{{{0, false}, {2, false}, {7, false}, {9, true}, {11, false}, {14, true}},
+		{{1, true}, {3, false}, {5, false}, {10, false}, {12, true}, {14, false}}},
+	{{{0, false}, {3, false}, {7, false}, {9, true}, {11, false}, {14, true}},
+		{{1, true}, {3, false}, {6, false}, {10, false}, {12, true}, {14, false}}},
+	{{{0, false}, {2, false}, {7, false}, {9, true}, {11, false}, {14, true}},
+		{{1, true}, {3, false}, {5, false}, {10, false}, {12, true}, {14, false}}},
 }
 
 // chops plays a pitched slice of the break. The first note sets the pan, the rest slide into place.
@@ -1115,6 +1134,43 @@ func upOctave(note string) string {
 	return types.Note(int(n) + 12).String()
 }
 
+// rootAt returns the bass root raised by semis semitones, for the chop line roots
+func rootAt(bass string, semis int) string {
+	n, err := types.ParseNote(bass)
+	if err != nil {
+		panic(err)
+	}
+
+	return types.Note(int(n) + semis).String()
+}
+
+// chopLine plays the pitched chop line on both channels: the chord root chopped on the dream rhythm
+func (w pattern) chopLine(b int, c chord, vol int) {
+	rows := chopRows[b%4]
+	root := rootAt(c.bass, 36)
+	pop := rootAt(c.bass, 48)
+
+	for _, h := range rows[0] {
+		note := root
+
+		if h.oct {
+			note = pop
+		}
+
+		w.p.Hit(at(b, h.row), chChopL, note, w.k.chop, song.VolOpts(vol, song.Pan(0x60))...)
+	}
+
+	for _, h := range rows[1] {
+		note := root
+
+		if h.oct {
+			note = pop
+		}
+
+		w.p.Hit(at(b, h.row), chChopR, note, w.k.chop, song.VolOpts(vol-0x06, song.Pan(0xA0))...)
+	}
+}
+
 // reprise is the breather before the final drop: sparse drums under the answer phrases, so the last
 // full arrangement lands as a climax instead of a third drop in a row
 func reprise(s *song.Song, k *kit) *song.Pattern {
@@ -1186,15 +1242,6 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 	return w.p
 }
 
-// reverseUp reverses a phrase and lifts it an octave, so the two chop channels answer each other
-func reverseUp(notes [8]string) (out [8]string) {
-	for i := range notes {
-		out[i] = upOctave(notes[len(notes)-1-i])
-	}
-
-	return
-}
-
 // dropA is the sampled-break section
 func (w pattern) dropA(lead, fillBar bool) {
 	for b := range rows / song.RowsPerBar {
@@ -1214,8 +1261,7 @@ func (w pattern) dropA(lead, fillBar bool) {
 		w.p.Hit(at(b, 14), chOpen, "C-4", w.k.open, song.VolOpts(0x38, song.Pan(0xA0))...)
 
 		if b >= 4 {
-			w.chops(b, c.arp, 0x40, 0x60, 0x10, chChopL)
-			w.chops(b, reverseUp(c.arp), 0x3C, 0xA0, 0x14, chChopR)
+			w.chopLine(b, c, 0x40)
 
 			row := 14
 
@@ -1253,8 +1299,7 @@ func (w pattern) dropB(lead, fillBar bool) {
 		w.choir(b, c, 0x20)
 		w.bass(b, c, 2, 0x38)
 		w.drums(b, 2)
-		w.chops(b, c.arp, 0x44, 0x60, 0x18, chChopL)
-		w.chops(b, reverseUp(c.arp), 0x3E, 0xA0, 0x1C, chChopR)
+		w.chopLine(b, c, 0x44)
 
 		row := 14
 
@@ -1295,8 +1340,7 @@ func (w pattern) dropC(final bool) {
 		w.bass(b, c, 2, 0x3c)
 		w.breakBeat(b, 0x2A)
 		w.drums(b, 3)
-		w.chops(b, c.arp, 0x48, 0x60, 0x20, chChopL)
-		w.chops(b, reverseUp(c.arp), 0x42, 0xA0, 0x24, chChopR)
+		w.chopLine(b, c, 0x48)
 
 		row := 14
 
