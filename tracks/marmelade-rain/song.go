@@ -96,12 +96,10 @@ var (
 		fifth: "G-2",
 		arp: [8]string{"C-5", "D#5", "G-5", "C-6", "G-5", "D#5", "C-5", "G-4"},
 		phrase: []event{
-			{0, "C-5", false, 0},
-			{3, "G#4", true, -2},
-			{6, "###", false, 0},
-			{8, "F#5", false, 0},
-			{12, "G-5", true, -2},
-			{15, "###", false, 0},
+			{0, "G-4", false, 0},
+			{4, "C-5", false, 0},
+			{8, "D#5", false, 0},
+			{12, "D-5", true, -2},
 		},
 		bell: "G-6",
 		minor: true,
@@ -112,12 +110,10 @@ var (
 		fifth: "D#3",
 		arp: [8]string{"G#4", "C-5", "D#5", "G#5", "D#5", "C-5", "G#4", "D#4"},
 		phrase: []event{
-			{0, "C-5", false, 0},
-			{3, "G-5", true, -2},
-			{6, "###", false, 0},
-			{9, "F-5", false, 0},
+			{0, "C-5", true, -2},
+			{6, "D#5", false, 0},
+			{10, "F-5", false, 0},
 			{12, "D#5", true, -2},
-			{15, "###", false, 0},
 		},
 		bell: "D#6",
 	}
@@ -127,12 +123,10 @@ var (
 		fifth: "A#2",
 		arp: [8]string{"D#5", "G-5", "A#5", "D#6", "A#5", "G-5", "D#5", "A#4"},
 		phrase: []event{
-			{0, "A#4", false, 0},
-			{4, "F-5", true, -2},
-			{7, "###", false, 0},
-			{10, "G-5", false, 0},
-			{13, "F#5", true, -2},
-			{15, "###", false, 0},
+			{0, "D#5", false, 0},
+			{8, "D-5", true, -2},
+			{10, "C-5", true, -2},
+			{12, "A#4", true, -2},
 		},
 		bell: "F#6",
 	}
@@ -143,11 +137,9 @@ var (
 		arp: [8]string{"A#4", "D-5", "F-5", "A#5", "F-5", "D-5", "A#4", "F-4"},
 		phrase: []event{
 			{0, "D-5", false, 0},
-			{4, "A-5", true, -2},
-			{7, "###", false, 0},
-			{10, "A#5", false, 0},
-			{13, "G#5", true, -2},
-			{15, "###", false, 0},
+			{4, "F-5", false, 0},
+			{6, "D#5", true, -2},
+			{8, "D-5", true, -2},
 		},
 		bell: "G#6",
 	}
@@ -157,12 +149,10 @@ var (
 		fifth: "C-3",
 		arp: [8]string{"F-4", "G#4", "C-5", "F-5", "C-5", "G#4", "F-4", "C-4"},
 		phrase: []event{
-			{0, "F-4", false, 0},
-			{3, "C-5", true, -2},
-			{6, "###", false, 0},
-			{8, "G#5", false, 0},
-			{12, "G-5", true, -2},
-			{15, "###", false, 0},
+			{0, "C-5", false, 0},
+			{4, "F-5", false, 0},
+			{8, "D#5", true, -2},
+			{12, "D-5", true, -2},
 		},
 		bell: "C-6",
 		minor: true,
@@ -173,19 +163,21 @@ var (
 		fifth: "D-3",
 		arp: [8]string{"G-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "D-4"},
 		phrase: []event{
-			{0, "D-5", false, 0},
-			{3, "B-4", true, -2},
-			{6, "###", false, 0},
-			{8, "F#5", false, 0},
-			{12, "G-5", true, -2},
-			{15, "###", false, 0},
+			{0, "B-4", false, 0},
+			{4, "D-5", false, 0},
+			{8, "G-5", false, 0},
+			{12, "F#5", true, -2},
+			{14, "G-5", true, -2},
 		},
 		bell: "D-6",
 	}
 
-	// i - VI - III - VII, the dark four-bar loop the track keeps returning to
+	// i - VI - III - VII, the dark four-bar loop the track keeps returning to. The phrases are one
+	// connected line across the loop, diatonic to C minor: climb the Cm triad, resolve D to C over
+	// the Ab barline, fall by step over the Eb bar, settle on the Bb third
 	verse = []chord{cm, ab, eb, bb}
-	// the same shape pushed towards the dominant, for breaks and builds
+	// the same shape pushed towards the dominant, for breaks and builds. The Fm phrase falls the same
+	// way, so the D to C resolution works here too, and the line peaks on the G major root before the loop
 	turn = []chord{fm, ab, bb, gMaj}
 )
 
