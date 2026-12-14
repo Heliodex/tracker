@@ -388,7 +388,7 @@ func (w pattern) arrange(sec section) {
 	}
 
 	if sec.swell {
-		w.p.HitBar(3, 8, chCrash, "C-4", w.k.swell, song.VolOpts(0x1E, song.Pan(0xA0))...)
+		w.p.HitBar(3, 8, chCrash, "C-4", w.k.swell, song.VolOpts(0x26, song.Pan(0xA0))...)
 	}
 
 	if sec.fill {
@@ -539,6 +539,7 @@ func main() {
 		bassVol: 0x3C,
 		drumStyle: 1,
 		leadVol: 0x36,
+		stabVol: 0x22,
 		phrase: verseA,
 	})
 	verseBP := add(section{
@@ -547,6 +548,7 @@ func main() {
 		drumStyle: 1,
 		leadVol: 0x36,
 		counterVol: 0x2A,
+		stabVol: 0x22,
 		phrase: verseB,
 		harmony: true,
 	})
@@ -574,6 +576,7 @@ func main() {
 		drumStyle: 1,
 		leadVol: 0x36,
 		counterVol: 0x2A,
+		stabVol: 0x22,
 		phrase: verse2,
 		harmony: true,
 	})
@@ -584,6 +587,7 @@ func main() {
 		leadVol: 0x36,
 		counterVol: 0x2A,
 		arpVol: 0x24,
+		stabVol: 0x22,
 		phrase: verse2,
 		harmony: true,
 	})
