@@ -218,6 +218,7 @@ func main() {
 	s := song.New("last tram waltz", "GPT-6 Luna", channels)
 
 	s.Timing(speed, tempo)
+	s.Gain(7)
 
 	k := &kit{
 		reed: s.Instrument(song.Instrument{
