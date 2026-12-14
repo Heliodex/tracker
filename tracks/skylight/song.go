@@ -412,7 +412,7 @@ func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
 }
 
 func main() {
-	s := song.New("skylight", "Muse Ember 1.1 Free", numChannels)
+	s := song.New("skylight", "Muse Ember 1.1", numChannels)
 
 	s.Timing(speed, tempo)
 	s.Gain(1)
