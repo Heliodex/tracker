@@ -36,8 +36,7 @@ type (
 		pad [3]string
 		bass, fifth string
 		arp [8]string
-		phrase []event
-		phraseAlt []event
+		phrase, phraseAlt []event
 		bell string
 		minor bool
 	}
@@ -94,17 +93,8 @@ var (
 		bass: "C-2",
 		fifth: "G-2",
 		arp: [8]string{"C-5", "D#5", "G-5", "C-6", "G-5", "D#5", "C-5", "G-4"},
-		phrase: []event{
-			{0, "G-4", false, 0},
-			{4, "C-5", false, 0},
-			{8, "D#5", false, 0},
-			{12, "D-5", true, -2},
-		},
-		phraseAlt: []event{
-			{4, "C-5", false, 0},
-			{6, "D#5", true, -2},
-			{11, "D-5", true, -2},
-		},
+		phrase: []event{{0, "G-4", false, 0}, {4, "C-5", false, 0}, {8, "D#5", false, 0}, {12, "D-5", true, -2}},
+		phraseAlt: []event{{4, "C-5", false, 0}, {6, "D#5", true, -2}, {11, "D-5", true, -2}},
 		bell: "G-6",
 		minor: true,
 	}
@@ -113,18 +103,8 @@ var (
 		bass: "G#2",
 		fifth: "D#3",
 		arp: [8]string{"G#4", "C-5", "D#5", "G#5", "D#5", "C-5", "G#4", "D#4"},
-		phrase: []event{
-			{0, "C-5", true, -2},
-			{6, "D#5", false, 0},
-			{10, "F-5", false, 0},
-			{12, "D#5", true, -2},
-		},
-		phraseAlt: []event{
-			{0, "C-5", true, -2},
-			{4, "G#4", false, 0},
-			{8, "C-5", false, 0},
-			{12, "D#5", false, 0},
-		},
+		phrase: []event{{0, "C-5", true, -2}, {6, "D#5", false, 0}, {10, "F-5", false, 0}, {12, "D#5", true, -2}},
+		phraseAlt: []event{{0, "C-5", true, -2}, {4, "G#4", false, 0}, {8, "C-5", false, 0}, {12, "D#5", false, 0}},
 		bell: "D#6",
 	}
 	eb = chord{
@@ -132,17 +112,8 @@ var (
 		bass: "D#2",
 		fifth: "A#2",
 		arp: [8]string{"D#5", "G-5", "A#5", "D#6", "A#5", "G-5", "D#5", "A#4"},
-		phrase: []event{
-			{0, "D#5", false, 0},
-			{8, "D-5", true, -2},
-			{10, "C-5", true, -2},
-			{12, "A#4", true, -2},
-		},
-		phraseAlt: []event{
-			{0, "D#5", false, 0},
-			{6, "G-5", false, 0},
-			{10, "F-5", true, -2},
-		},
+		phrase: []event{{0, "D#5", false, 0}, {8, "D-5", true, -2}, {10, "C-5", true, -2}, {12, "A#4", true, -2}},
+		phraseAlt: []event{{0, "D#5", false, 0}, {6, "G-5", false, 0}, {10, "F-5", true, -2}},
 		bell: "F#6",
 	}
 	bb = chord{
@@ -150,18 +121,8 @@ var (
 		bass: "A#2",
 		fifth: "F-2",
 		arp: [8]string{"A#4", "D-5", "F-5", "A#5", "F-5", "D-5", "A#4", "F-4"},
-		phrase: []event{
-			{0, "D-5", false, 0},
-			{4, "F-5", false, 0},
-			{6, "D#5", true, -2},
-			{8, "D-5", true, -2},
-		},
-		phraseAlt: []event{
-			{0, "D-5", false, 0},
-			{8, "F-5", false, 0},
-			{12, "D#5", true, -2},
-			{14, "D-5", true, -2},
-		},
+		phrase: []event{{0, "D-5", false, 0}, {4, "F-5", false, 0}, {6, "D#5", true, -2}, {8, "D-5", true, -2}},
+		phraseAlt: []event{{0, "D-5", false, 0}, {8, "F-5", false, 0}, {12, "D#5", true, -2}, {14, "D-5", true, -2}},
 		bell: "G#6",
 	}
 	fm = chord{
@@ -169,17 +130,8 @@ var (
 		bass: "F-2",
 		fifth: "C-3",
 		arp: [8]string{"F-4", "G#4", "C-5", "F-5", "C-5", "G#4", "F-4", "C-4"},
-		phrase: []event{
-			{0, "C-5", false, 0},
-			{4, "F-5", false, 0},
-			{8, "D#5", true, -2},
-			{12, "D-5", true, -2},
-		},
-		phraseAlt: []event{
-			{0, "C-5", false, 0},
-			{6, "F-5", false, 0},
-			{12, "D#5", true, -2},
-		},
+		phrase: []event{{0, "C-5", false, 0}, {4, "F-5", false, 0}, {8, "D#5", true, -2}, {12, "D-5", true, -2}},
+		phraseAlt: []event{{0, "C-5", false, 0}, {6, "F-5", false, 0}, {12, "D#5", true, -2}},
 		bell: "C-6",
 		minor: true,
 	}
@@ -195,12 +147,7 @@ var (
 			{12, "F#5", true, -2},
 			{14, "G-5", true, -2},
 		},
-		phraseAlt: []event{
-			{0, "B-4", false, 0},
-			{6, "G-5", false, 0},
-			{12, "F#5", true, -2},
-			{14, "G-5", true, -2},
-		},
+		phraseAlt: []event{{0, "B-4", false, 0}, {6, "G-5", false, 0}, {12, "F#5", true, -2}, {14, "G-5", true, -2}},
 		bell: "D-6",
 	}
 
@@ -1076,6 +1023,40 @@ func upOctave(note string) string {
 	return types.Note(int(n) + 12).String()
 }
 
+// breakdown strips the drums away and lets the voices carry the turn
+func breakdown(s *song.Song, k *kit) *song.Pattern {
+	w := pattern{s.Pattern(rows), k}
+
+	for b := range rows / song.RowsPerBar {
+		c := barChord(turn, b)
+
+		w.pads(b, c, 0x1a)
+		w.choir(b, c, 0x22)
+		w.air(b, c.pad[2], 0x20)
+
+		if b < 2 {
+			w.bass(b, c, 0, 0x26)
+		}
+
+		if b >= 2 {
+			w.voxPhrase(b, c, 0x30, false)
+
+			if b%2 == 0 {
+				w.bellAccent(b, c, 0x2e, 14)
+			}
+		}
+
+		if b >= 4 {
+			w.voxStab(b, 8, upOctave(c.pad[0]), 0x30, arpType(c))
+		}
+	}
+
+	w.fx(7, 0, "C-5", k.riser, 0x40)
+	w.roll(7, 12, 16, 0x16, 0x30)
+
+	return w.p
+}
+
 // reprise is the breather before the final drop: sparse drums under the answer phrases, so the last full arrangement lands as a climax instead of a third drop in a row
 func reprise(s *song.Song, k *kit) *song.Pattern {
 	w := pattern{s.Pattern(rows), k}
@@ -1107,40 +1088,6 @@ func reprise(s *song.Song, k *kit) *song.Pattern {
 	}
 
 	w.fx(7, 0, "C-5", k.riser, 0x3c)
-	w.roll(7, 12, 16, 0x16, 0x30)
-
-	return w.p
-}
-
-// breakdown strips the drums away and lets the voices carry the turn
-func breakdown(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
-
-	for b := range rows / song.RowsPerBar {
-		c := barChord(turn, b)
-
-		w.pads(b, c, 0x1a)
-		w.choir(b, c, 0x22)
-		w.air(b, c.pad[2], 0x20)
-
-		if b < 2 {
-			w.bass(b, c, 0, 0x26)
-		}
-
-		if b >= 2 {
-			w.voxPhrase(b, c, 0x30, false)
-
-			if b%2 == 0 {
-				w.bellAccent(b, c, 0x2e, 14)
-			}
-		}
-
-		if b >= 4 {
-			w.voxStab(b, 8, upOctave(c.pad[0]), 0x30, arpType(c))
-		}
-	}
-
-	w.fx(7, 0, "C-5", k.riser, 0x40)
 	w.roll(7, 12, 16, 0x16, 0x30)
 
 	return w.p

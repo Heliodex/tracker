@@ -192,6 +192,7 @@ func drums(p *song.Pattern, k *kit, bar, level int) {
 
 	if level >= 2 {
 		kickVolume = 0x32
+
 		p.Hit(at(bar, 11), chKick, "C-4", k.kick, song.VolOpts(louder(0x14))...)
 	}
 
@@ -412,7 +413,7 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 			melody(p, k, bar, tune[bar], leadVolume, chLead)
 		}
 
-		if arpVolume > 0 && ((section != 2 && section != 4) || bar >= 4) {
+		if arpVolume > 0 && (section != 2 && section != 4 || bar >= 4) {
 			arpeggio(p, k, bar, c, arpVolume)
 		}
 

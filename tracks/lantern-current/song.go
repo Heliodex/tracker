@@ -13,8 +13,7 @@ type (
 		pad [3]string
 		bass string
 		arp [8]string
-		lead [4]string
-		ans [4]string
+		lead, ans [4]string
 	}
 
 	kit struct {
@@ -297,7 +296,7 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 
 		if section >= 3 && section <= 6 {
 			if section != 3 || bar >= 2 {
-				phrase := 0
+				var phrase int
 
 				if section == 4 || section == 6 || section == 5 && bar >= 4 {
 					phrase = 1
