@@ -37,7 +37,9 @@ type (
 	}
 
 	// section describes the layers of an eight-bar pattern. A zero volume leaves that layer out, and an empty phrase is silent.
-	// bassFrom is the first bar the bass plays in, and leadIns overrides the lead instrument.
+	// bassFrom and padFrom are the first bars the bass and pad play in, and drumTo is the last bar the drums play in, or zero for all.
+	// leadIns overrides the lead instrument, and leadOpts are extra effects on the lead.
+	// fill rolls the brush into the next section, and release fades what is still sounding at the end.
 	section struct {
 		chords []string
 		padVol, bassVol, pahVol, leadVol, counterVol, bellVol, arpVol int
@@ -146,7 +148,7 @@ var (
 		A5:8 F#5:4
 	`)
 
-	// verseLead2 develops the theme: it opens with quicker notes and climbs to E6
+	// verseLead2 develops the theme: it opens with quicker notes and climbs to the top of the verse
 	verseLead2 = phrases(`
 		B4:2 E5:2 G5:4 B5:4
 		A5:6 G5:2 E5:4
@@ -431,9 +433,9 @@ func (w waltz) drums(b, style int) {
 	}
 
 	for _, row := range []int{4, 8} {
-		vol := 0x2C
+		vol := 0x34
 		if style >= 3 {
-			vol = 0x34
+			vol = 0x3C
 		}
 
 		w.p.Hit(at(b, row), chBrush, "C-4", w.k.brush, song.VolOpts(vol)...)
@@ -445,9 +447,9 @@ func (w waltz) drums(b, style int) {
 	}
 
 	for _, row := range steps {
-		vol := 0x14
+		vol := 0x18
 		if row%4 == 0 {
-			vol = 0x1C
+			vol = 0x20
 		}
 
 		if style >= 3 {
@@ -514,7 +516,7 @@ func (w waltz) arrange(sec section) {
 			w.p.Hit(at(barsPerPattern-1, 10), chPad+i, "###", nil)
 		}
 
-		w.p.Hit(at(barsPerPattern-1, 10), chBell, "###", nil)
+		w.p.Hit(at(barsPerPattern-1, 10), chLead, "###", nil)
 		w.p.Hit(at(barsPerPattern-1, 10), chBass, "###", nil)
 	}
 }
@@ -735,11 +737,11 @@ func main() {
 	}
 	intro := add(section{
 		chords: verseChords,
-		padVol: 0x18,
+		padVol: 0x20,
 		bassVol: 0x24,
 		bassFrom: 4,
 		padFrom: 2,
-		arpVol: 0x1E,
+		arpVol: 0x25,
 		leadVol: 0x28,
 		leadIns: k.bell,
 		lead: phrases(`
@@ -755,20 +757,20 @@ func main() {
 	})
 	verseA := add(section{
 		chords: verseChords,
-		padVol: 0x1A,
+		padVol: 0x26,
 		bassVol: 0x28,
-		pahVol: 0x18,
+		pahVol: 0x1D,
 		leadVol: 0x34,
 		drumStyle: 1,
 		lead: verseLead,
 	})
 	verseB := add(section{
 		chords: verseChords,
-		padVol: 0x1C,
+		padVol: 0x28,
 		bassVol: 0x2A,
-		pahVol: 0x1A,
+		pahVol: 0x1F,
 		leadVol: 0x36,
-		counterVol: 0x20,
+		counterVol: 0x29,
 		drumStyle: 2,
 		lead: verseLead2,
 		counter: counterVerse,
@@ -776,9 +778,9 @@ func main() {
 	})
 	chorusA := add(section{
 		chords: chorusChords,
-		padVol: 0x20,
+		padVol: 0x2C,
 		bassVol: 0x2E,
-		pahVol: 0x1E,
+		pahVol: 0x23,
 		leadVol: 0x3A,
 		drumStyle: 2,
 		lead: chorusLead,
@@ -787,11 +789,11 @@ func main() {
 	})
 	chorusB := add(section{
 		chords: chorusChords,
-		padVol: 0x22,
+		padVol: 0x2E,
 		bassVol: 0x30,
-		pahVol: 0x20,
+		pahVol: 0x25,
 		leadVol: 0x3C,
-		counterVol: 0x22,
+		counterVol: 0x2B,
 		drumStyle: 3,
 		lead: chorusLead2,
 		counter: counterChorus,
@@ -800,11 +802,11 @@ func main() {
 	})
 	verseC := add(section{
 		chords: verseChords,
-		padVol: 0x1E,
+		padVol: 0x2A,
 		bassVol: 0x2C,
-		pahVol: 0x1C,
+		pahVol: 0x21,
 		leadVol: 0x38,
-		counterVol: 0x22,
+		counterVol: 0x2B,
 		drumStyle: 2,
 		lead: verseLead,
 		counter: counterVerse,
@@ -812,31 +814,31 @@ func main() {
 	})
 	breakP := add(section{
 		chords: breakChords,
-		padVol: 0x18,
+		padVol: 0x20,
 		leadVol: 0x30,
-		arpVol: 0x1A,
+		arpVol: 0x21,
 		lead: breakLead,
 		leadIns: k.bell,
 	})
 	bridgeP := add(section{
 		chords: bridgeChords,
-		padVol: 0x1E,
+		padVol: 0x2A,
 		bassVol: 0x28,
-		pahVol: 0x1C,
+		pahVol: 0x21,
 		leadVol: 0x38,
-		counterVol: 0x20,
+		counterVol: 0x29,
 		drumStyle: 1,
 		lead: bridgeLead,
 		fill: true,
 	})
 	chorusC := add(section{
 		chords: chorusChords,
-		padVol: 0x24,
+		padVol: 0x30,
 		bassVol: 0x32,
-		pahVol: 0x22,
+		pahVol: 0x27,
 		leadVol: 0x42,
-		counterVol: 0x24,
-		bellVol: 0x14,
+		counterVol: 0x2D,
+		bellVol: 0x19,
 		drumStyle: 3,
 		lead: chorusLead,
 		counter: counterChorus,
@@ -845,9 +847,9 @@ func main() {
 	})
 	outro := add(section{
 		chords: outroChords,
-		padVol: 0x1A,
+		padVol: 0x22,
 		bassVol: 0x24,
-		pahVol: 0x14,
+		pahVol: 0x19,
 		leadVol: 0x30,
 		drumStyle: 1,
 		drumTo: 6,
