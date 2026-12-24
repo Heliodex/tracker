@@ -78,8 +78,8 @@ func TestMarmelade(t *testing.T) {
 
 func TestNoteCut(t *testing.T) {
 	c := &conv{
-		rep: &report{
-			counts: map[string]int{},
+		rep: {
+			counts: {},
 		},
 	}
 	cd := c.channelData(cell{
@@ -127,10 +127,10 @@ func TestRelativeNote(t *testing.T) {
 		d = append(d, 0, 0, 0, 0)
 		c := &conv{
 			d: d,
-			rep: &report{
-				counts: map[string]int{},
+			rep: {
+				counts: {},
 			},
-			smpOff: []int{0x200},
+			smpOff: {0x200},
 		}
 		s, _, ok, err := c.sample(1, 0)
 

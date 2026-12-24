@@ -806,7 +806,7 @@ func Read(d []byte) (*loadtext.TextFormat, []string, error) {
 	}
 
 	rep := &report{
-		counts: map[string]int{},
+		counts: {},
 	}
 	c := &conv{
 		d: d,

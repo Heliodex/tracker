@@ -86,11 +86,11 @@ var (
 	// rate is the rate at which C-4 plays
 	rate = 8363.0
 	fshm = chord{
-		pad: [3]string{"F#4", "A-4", "C#5"},
+		pad: {"F#4", "A-4", "C#5"},
 		bass: "F#2",
 		fifth: "C#3",
-		arp: [8]string{"F#4", "A-4", "C#5", "F#5", "C#5", "A-4", "F#4", "C#4"},
-		phrase: []event{
+		arp: {"F#4", "A-4", "C#5", "F#5", "C#5", "A-4", "F#4", "C#4"},
+		phrase: {
 			{0, "C#5", false, 0},
 			{3, "A-4", true, -2},
 			{6, "###", false, 0},
@@ -102,11 +102,11 @@ var (
 		minor: true,
 	}
 	dMaj = chord{
-		pad: [3]string{"D-4", "F#4", "A-4"},
+		pad: {"D-4", "F#4", "A-4"},
 		bass: "D-2",
 		fifth: "A-2",
-		arp: [8]string{"D-4", "F#4", "A-4", "D-5", "A-4", "F#4", "D-4", "A-3"},
-		phrase: []event{
+		arp: {"D-4", "F#4", "A-4", "D-5", "A-4", "F#4", "D-4", "A-3"},
+		phrase: {
 			{0, "F#5", false, 0},
 			{4, "A-4", true, -2},
 			{7, "###", false, 0},
@@ -117,11 +117,11 @@ var (
 		bell: "A-5",
 	}
 	aMaj = chord{
-		pad: [3]string{"A-3", "C#4", "E-4"},
+		pad: {"A-3", "C#4", "E-4"},
 		bass: "A-2",
 		fifth: "E-3",
-		arp: [8]string{"A-4", "C#5", "E-5", "A-5", "E-5", "C#5", "A-4", "E-4"},
-		phrase: []event{
+		arp: {"A-4", "C#5", "E-5", "A-5", "E-5", "C#5", "A-4", "E-4"},
+		phrase: {
 			{0, "E-5", false, 0},
 			{3, "C#5", true, -2},
 			{6, "###", false, 0},
@@ -132,11 +132,11 @@ var (
 		bell: "E-6",
 	}
 	eMaj = chord{
-		pad: [3]string{"E-4", "G#4", "B-4"},
+		pad: {"E-4", "G#4", "B-4"},
 		bass: "E-2",
 		fifth: "B-2",
-		arp: [8]string{"E-4", "G#4", "B-4", "E-5", "B-4", "G#4", "E-4", "B-3"},
-		phrase: []event{
+		arp: {"E-4", "G#4", "B-4", "E-5", "B-4", "G#4", "E-4", "B-3"},
+		phrase: {
 			{0, "B-4", false, 0},
 			{4, "G#4", true, -2},
 			{7, "###", false, 0},
@@ -147,11 +147,11 @@ var (
 		bell: "B-5",
 	}
 	bm = chord{
-		pad: [3]string{"B-3", "D-4", "F#4"},
+		pad: {"B-3", "D-4", "F#4"},
 		bass: "B-2",
 		fifth: "F#3",
-		arp: [8]string{"B-4", "D-5", "F#5", "B-5", "F#5", "D-5", "B-4", "F#4"},
-		phrase: []event{
+		arp: {"B-4", "D-5", "F#5", "B-5", "F#5", "D-5", "B-4", "F#4"},
+		phrase: {
 			{0, "F#5", false, 0},
 			{4, "D-5", true, -2},
 			{7, "###", false, 0},
@@ -163,11 +163,11 @@ var (
 		minor: true,
 	}
 	csm = chord{
-		pad: [3]string{"C#4", "E-4", "G#4"},
+		pad: {"C#4", "E-4", "G#4"},
 		bass: "C#2",
 		fifth: "G#2",
-		arp: [8]string{"C#5", "E-5", "G#5", "C#6", "G#5", "E-5", "C#5", "G#4"},
-		phrase: []event{
+		arp: {"C#5", "E-5", "G#5", "C#6", "G#5", "E-5", "C#5", "G#4"},
+		phrase: {
 			{0, "G#5", false, 0},
 			{3, "E-5", true, -2},
 			{6, "###", false, 0},

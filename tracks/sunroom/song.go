@@ -88,52 +88,52 @@ const (
 var (
 	// the chords are voiced around G3 to E5, leaving room for the bass and the melody
 	chG = chord{
-		keys: [3]string{"G-4", "B-4", "D-5"},
-		pad: [2]string{"G-3", "D-4"},
+		keys: {"G-4", "B-4", "D-5"},
+		pad: {"G-3", "D-4"},
 		bass: "G-2",
 		fifth: "D-3",
 		sub: "G-1",
-		arp: [8]string{"G-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "B-4"},
+		arp: {"G-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "B-4"},
 	}
 	chD = chord{
-		keys: [3]string{"F#4", "A-4", "D-5"},
-		pad: [2]string{"A-3", "D-4"},
+		keys: {"F#4", "A-4", "D-5"},
+		pad: {"A-3", "D-4"},
 		bass: "D-2",
 		fifth: "A-2",
 		sub: "D-1",
-		arp: [8]string{"F#4", "A-4", "D-5", "F#5", "D-5", "A-4", "F#4", "A-4"},
+		arp: {"F#4", "A-4", "D-5", "F#5", "D-5", "A-4", "F#4", "A-4"},
 	}
 	chEm = chord{
-		keys: [3]string{"G-4", "B-4", "E-5"},
-		pad: [2]string{"G-3", "E-4"},
+		keys: {"G-4", "B-4", "E-5"},
+		pad: {"G-3", "E-4"},
 		bass: "E-2",
 		fifth: "B-2",
 		sub: "E-1",
-		arp: [8]string{"G-4", "B-4", "E-5", "G-5", "E-5", "B-4", "G-4", "B-4"},
+		arp: {"G-4", "B-4", "E-5", "G-5", "E-5", "B-4", "G-4", "B-4"},
 	}
 	chC = chord{
-		keys: [3]string{"G-4", "C-5", "E-5"},
-		pad: [2]string{"E-4", "G-4"},
+		keys: {"G-4", "C-5", "E-5"},
+		pad: {"E-4", "G-4"},
 		bass: "C-2",
 		fifth: "G-2",
 		sub: "C-1",
-		arp: [8]string{"G-4", "C-5", "E-5", "G-5", "E-5", "C-5", "G-4", "C-5"},
+		arp: {"G-4", "C-5", "E-5", "G-5", "E-5", "C-5", "G-4", "C-5"},
 	}
 	chAm7 = chord{
-		keys: [3]string{"G-4", "C-5", "E-5"},
-		pad: [2]string{"A-3", "E-4"},
+		keys: {"G-4", "C-5", "E-5"},
+		pad: {"A-3", "E-4"},
 		bass: "A-2",
 		fifth: "E-3",
 		sub: "A-1",
-		arp: [8]string{"A-4", "C-5", "E-5", "G-5", "E-5", "C-5", "A-4", "C-5"},
+		arp: {"A-4", "C-5", "E-5", "G-5", "E-5", "C-5", "A-4", "C-5"},
 	}
 	chBm7 = chord{
-		keys: [3]string{"F#4", "A-4", "D-5"},
-		pad: [2]string{"B-3", "F#4"},
+		keys: {"F#4", "A-4", "D-5"},
+		pad: {"B-3", "F#4"},
 		bass: "B-2",
 		fifth: "F#3",
 		sub: "B-1",
-		arp: [8]string{"B-4", "D-5", "F#5", "A-5", "F#5", "D-5", "B-4", "D-5"},
+		arp: {"B-4", "D-5", "F#5", "A-5", "F#5", "D-5", "B-4", "D-5"},
 	}
 
 	// the progressions

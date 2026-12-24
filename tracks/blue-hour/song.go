@@ -113,8 +113,8 @@ var (
 			chord: "Dm",
 			root: "D-2",
 			padOct: 3,
-			bass: [8]string{"D-2", "D-2", "D-3", "D-2", "A-2", "D-2", "D-2", "A-2"},
-			arp: [16]string{
+			bass: {"D-2", "D-2", "D-3", "D-2", "A-2", "D-2", "D-2", "A-2"},
+			arp: {
 				"D-4",
 				"F-4",
 				"A-4",
@@ -137,8 +137,8 @@ var (
 			chord: "A#",
 			root: "A#1",
 			padOct: 2,
-			bass: [8]string{"A#1", "A#1", "A#2", "A#1", "F-2", "A#1", "A#1", "F-2"},
-			arp: [16]string{
+			bass: {"A#1", "A#1", "A#2", "A#1", "F-2", "A#1", "A#1", "F-2"},
+			arp: {
 				"A#3",
 				"D-4",
 				"F-4",
@@ -161,8 +161,8 @@ var (
 			chord: "F",
 			root: "F-2",
 			padOct: 3,
-			bass: [8]string{"F-2", "F-2", "F-3", "F-2", "C-3", "F-2", "F-2", "C-3"},
-			arp: [16]string{
+			bass: {"F-2", "F-2", "F-3", "F-2", "C-3", "F-2", "F-2", "C-3"},
+			arp: {
 				"F-3",
 				"A-3",
 				"C-4",
@@ -185,8 +185,8 @@ var (
 			chord: "C",
 			root: "C-2",
 			padOct: 3,
-			bass: [8]string{"C-2", "C-2", "C-3", "C-2", "G-2", "C-2", "C-2", "G-2"},
-			arp: [16]string{
+			bass: {"C-2", "C-2", "C-3", "C-2", "G-2", "C-2", "C-2", "G-2"},
+			arp: {
 				"C-4",
 				"E-4",
 				"G-4",

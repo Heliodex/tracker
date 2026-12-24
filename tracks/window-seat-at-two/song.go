@@ -55,28 +55,28 @@ var (
 	bellRecipe = recipe.New(2048).Sine(recipe.Note(2048, "C-4"), 0.34).Sine(recipe.Note(2048, "C-5"), 0.15).Sine(recipe.Note(2048, "G-5"), 0.06)
 	progression = []chord{
 		{
-			pad: [3]string{"E-3", "G-3", "D-4"},
+			pad: {"E-3", "G-3", "D-4"},
 			bass: "E-2",
-			arp: [8]string{"E-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "B-4"},
-			melody: [6]string{"B-4", "D-5", "E-5", "G-5", "E-5", "D-5"},
+			arp: {"E-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "B-4"},
+			melody: {"B-4", "D-5", "E-5", "G-5", "E-5", "D-5"},
 		},
 		{
-			pad: [3]string{"C-3", "G-3", "B-3"},
+			pad: {"C-3", "G-3", "B-3"},
 			bass: "C-2",
-			arp: [8]string{"C-4", "G-4", "B-4", "E-5", "B-4", "G-4", "E-4", "G-4"},
-			melody: [6]string{"G-4", "B-4", "E-5", "D-5", "B-4", "G-4"},
+			arp: {"C-4", "G-4", "B-4", "E-5", "B-4", "G-4", "E-4", "G-4"},
+			melody: {"G-4", "B-4", "E-5", "D-5", "B-4", "G-4"},
 		},
 		{
-			pad: [3]string{"G-3", "B-3", "E-4"},
+			pad: {"G-3", "B-3", "E-4"},
 			bass: "G-2",
-			arp: [8]string{"G-4", "D-5", "E-5", "B-5", "E-5", "D-5", "B-4", "D-5"},
-			melody: [6]string{"D-5", "B-4", "G-4", "A-4", "B-4", "D-5"},
+			arp: {"G-4", "D-5", "E-5", "B-5", "E-5", "D-5", "B-4", "D-5"},
+			melody: {"D-5", "B-4", "G-4", "A-4", "B-4", "D-5"},
 		},
 		{
-			pad: [3]string{"D-3", "A-3", "E-4"},
+			pad: {"D-3", "A-3", "E-4"},
 			bass: "D-2",
-			arp: [8]string{"D-4", "A-4", "E-5", "F#5", "E-5", "A-4", "F#4", "A-4"},
-			melody: [6]string{"A-4", "F#4", "E-4", "D-5", "A-4", "F#4"},
+			arp: {"D-4", "A-4", "E-5", "F#5", "E-5", "A-4", "F#4", "A-4"},
+			melody: {"A-4", "F#4", "E-4", "D-5", "A-4", "F#4"},
 		},
 	}
 )

@@ -62,32 +62,32 @@ const (
 
 var (
 	aMin = chord{
-		pad: [3]string{"A-3", "C-4", "E-4"},
+		pad: {"A-3", "C-4", "E-4"},
 		bass: "A-1",
 		fifth: "E-2",
-		arp: [8]string{"A-3", "C-4", "E-4", "A-4", "E-4", "C-4", "A-4", "E-4"},
-		lead: [4]string{"A-4", "C-5", "E-5", "G-5"},
+		arp: {"A-3", "C-4", "E-4", "A-4", "E-4", "C-4", "A-4", "E-4"},
+		lead: {"A-4", "C-5", "E-5", "G-5"},
 	}
 	cMaj = chord{
-		pad: [3]string{"C-4", "E-4", "G-4"},
+		pad: {"C-4", "E-4", "G-4"},
 		bass: "C-2",
 		fifth: "G-2",
-		arp: [8]string{"C-4", "E-4", "G-4", "C-5", "G-4", "E-4", "C-5", "G-4"},
-		lead: [4]string{"C-5", "E-5", "G-5", "E-5"},
+		arp: {"C-4", "E-4", "G-4", "C-5", "G-4", "E-4", "C-5", "G-4"},
+		lead: {"C-5", "E-5", "G-5", "E-5"},
 	}
 	fMaj = chord{
-		pad: [3]string{"A-3", "C-4", "F-4"},
+		pad: {"A-3", "C-4", "F-4"},
 		bass: "F-2",
 		fifth: "C-3",
-		arp: [8]string{"F-3", "A-3", "C-4", "F-4", "C-4", "A-3", "F-4", "C-4"},
-		lead: [4]string{"A-4", "C-5", "F-5", "E-5"},
+		arp: {"F-3", "A-3", "C-4", "F-4", "C-4", "A-3", "F-4", "C-4"},
+		lead: {"A-4", "C-5", "F-5", "E-5"},
 	}
 	gMaj = chord{
-		pad: [3]string{"G-3", "B-3", "D-4"},
+		pad: {"G-3", "B-3", "D-4"},
 		bass: "G-1",
 		fifth: "D-2",
-		arp: [8]string{"G-3", "B-3", "D-4", "G-4", "D-4", "B-3", "G-4", "D-4"},
-		lead: [4]string{"G-4", "B-4", "D-5", "B-4"},
+		arp: {"G-3", "B-3", "D-4", "G-4", "D-4", "B-3", "G-4", "D-4"},
+		lead: {"G-4", "B-4", "D-5", "B-4"},
 	}
 	liftLoop = []chord{fMaj, gMaj, aMin, gMaj}
 	mainLoop = []chord{cMaj, aMin, fMaj, gMaj}

@@ -89,65 +89,65 @@ var (
 	// rate is the rate at which C-4 plays
 	rate = 8363.0
 	cm = chord{
-		pad: [3]string{"C-4", "D#4", "G-4"},
+		pad: {"C-4", "D#4", "G-4"},
 		bass: "C-2",
 		fifth: "G-2",
-		arp: [8]string{"C-5", "D#5", "G-5", "C-6", "G-5", "D#5", "C-5", "G-4"},
-		phrase: []event{{0, "G-4", false, 0}, {4, "C-5", false, 0}, {8, "D#5", false, 0}, {12, "D-5", true, -2}},
-		phraseAlt: []event{{4, "C-5", false, 0}, {6, "D#5", true, -2}, {11, "D-5", true, -2}},
+		arp: {"C-5", "D#5", "G-5", "C-6", "G-5", "D#5", "C-5", "G-4"},
+		phrase: {{0, "G-4", false, 0}, {4, "C-5", false, 0}, {8, "D#5", false, 0}, {12, "D-5", true, -2}},
+		phraseAlt: {{4, "C-5", false, 0}, {6, "D#5", true, -2}, {11, "D-5", true, -2}},
 		bell: "G-6",
 		minor: true,
 	}
 	ab = chord{
-		pad: [3]string{"G#3", "C-4", "D#4"},
+		pad: {"G#3", "C-4", "D#4"},
 		bass: "G#2",
 		fifth: "D#3",
-		arp: [8]string{"G#4", "C-5", "D#5", "G#5", "D#5", "C-5", "G#4", "D#4"},
-		phrase: []event{{0, "C-5", true, -2}, {6, "D#5", false, 0}, {10, "F-5", false, 0}, {12, "D#5", true, -2}},
-		phraseAlt: []event{{0, "C-5", true, -2}, {4, "G#4", false, 0}, {8, "C-5", false, 0}, {12, "D#5", false, 0}},
+		arp: {"G#4", "C-5", "D#5", "G#5", "D#5", "C-5", "G#4", "D#4"},
+		phrase: {{0, "C-5", true, -2}, {6, "D#5", false, 0}, {10, "F-5", false, 0}, {12, "D#5", true, -2}},
+		phraseAlt: {{0, "C-5", true, -2}, {4, "G#4", false, 0}, {8, "C-5", false, 0}, {12, "D#5", false, 0}},
 		bell: "D#6",
 	}
 	eb = chord{
-		pad: [3]string{"D#4", "G-4", "A#4"},
+		pad: {"D#4", "G-4", "A#4"},
 		bass: "D#2",
 		fifth: "A#2",
-		arp: [8]string{"D#5", "G-5", "A#5", "D#6", "A#5", "G-5", "D#5", "A#4"},
-		phrase: []event{{0, "D#5", false, 0}, {8, "D-5", true, -2}, {10, "C-5", true, -2}, {12, "A#4", true, -2}},
-		phraseAlt: []event{{0, "D#5", false, 0}, {6, "G-5", false, 0}, {10, "F-5", true, -2}},
+		arp: {"D#5", "G-5", "A#5", "D#6", "A#5", "G-5", "D#5", "A#4"},
+		phrase: {{0, "D#5", false, 0}, {8, "D-5", true, -2}, {10, "C-5", true, -2}, {12, "A#4", true, -2}},
+		phraseAlt: {{0, "D#5", false, 0}, {6, "G-5", false, 0}, {10, "F-5", true, -2}},
 		bell: "F#6",
 	}
 	bb = chord{
-		pad: [3]string{"A#3", "D-4", "F-4"},
+		pad: {"A#3", "D-4", "F-4"},
 		bass: "A#2",
 		fifth: "F-2",
-		arp: [8]string{"A#4", "D-5", "F-5", "A#5", "F-5", "D-5", "A#4", "F-4"},
-		phrase: []event{{0, "D-5", false, 0}, {4, "F-5", false, 0}, {6, "D#5", true, -2}, {8, "D-5", true, -2}},
-		phraseAlt: []event{{0, "D-5", false, 0}, {8, "F-5", false, 0}, {12, "D#5", true, -2}, {14, "D-5", true, -2}},
+		arp: {"A#4", "D-5", "F-5", "A#5", "F-5", "D-5", "A#4", "F-4"},
+		phrase: {{0, "D-5", false, 0}, {4, "F-5", false, 0}, {6, "D#5", true, -2}, {8, "D-5", true, -2}},
+		phraseAlt: {{0, "D-5", false, 0}, {8, "F-5", false, 0}, {12, "D#5", true, -2}, {14, "D-5", true, -2}},
 		bell: "G#6",
 	}
 	fm = chord{
-		pad: [3]string{"F-3", "G#3", "C-4"},
+		pad: {"F-3", "G#3", "C-4"},
 		bass: "F-2",
 		fifth: "C-3",
-		arp: [8]string{"F-4", "G#4", "C-5", "F-5", "C-5", "G#4", "F-4", "C-4"},
-		phrase: []event{{0, "C-5", false, 0}, {4, "F-5", false, 0}, {8, "D#5", true, -2}, {12, "D-5", true, -2}},
-		phraseAlt: []event{{0, "C-5", false, 0}, {6, "F-5", false, 0}, {12, "D#5", true, -2}},
+		arp: {"F-4", "G#4", "C-5", "F-5", "C-5", "G#4", "F-4", "C-4"},
+		phrase: {{0, "C-5", false, 0}, {4, "F-5", false, 0}, {8, "D#5", true, -2}, {12, "D-5", true, -2}},
+		phraseAlt: {{0, "C-5", false, 0}, {6, "F-5", false, 0}, {12, "D#5", true, -2}},
 		bell: "C-6",
 		minor: true,
 	}
 	gMaj = chord{
-		pad: [3]string{"G-3", "B-3", "D-4"},
+		pad: {"G-3", "B-3", "D-4"},
 		bass: "G-2",
 		fifth: "D-3",
-		arp: [8]string{"G-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "D-4"},
-		phrase: []event{
+		arp: {"G-4", "B-4", "D-5", "G-5", "D-5", "B-4", "G-4", "D-4"},
+		phrase: {
 			{0, "B-4", false, 0},
 			{4, "D-5", false, 0},
 			{8, "G-5", false, 0},
 			{12, "F#5", true, -2},
 			{14, "G-5", true, -2},
 		},
-		phraseAlt: []event{{0, "B-4", false, 0}, {6, "G-5", false, 0}, {12, "F#5", true, -2}, {14, "G-5", true, -2}},
+		phraseAlt: {{0, "B-4", false, 0}, {6, "G-5", false, 0}, {12, "F#5", true, -2}, {14, "G-5", true, -2}},
 		bell: "D-6",
 	}
 

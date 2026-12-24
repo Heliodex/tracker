@@ -119,9 +119,9 @@ var (
 			root: "F-2",
 			octave: "F-3",
 			fifth: "C-3",
-			pad: [3]string{"F-3", "G#3", "G-4"},
-			stab: [3]string{"F-4", "G#4", "C-5"},
-			arp: [16]string{
+			pad: {"F-3", "G#3", "G-4"},
+			stab: {"F-4", "G#4", "C-5"},
+			arp: {
 				"F-3",
 				"C-4",
 				"G#4",
@@ -145,9 +145,9 @@ var (
 			root: "C#2",
 			octave: "C#3",
 			fifth: "G#2",
-			pad: [3]string{"C#3", "F-3", "G#3"},
-			stab: [3]string{"C#4", "F-4", "G#4"},
-			arp: [16]string{
+			pad: {"C#3", "F-3", "G#3"},
+			stab: {"C#4", "F-4", "G#4"},
+			arp: {
 				"C#3",
 				"G#3",
 				"F-4",
@@ -171,9 +171,9 @@ var (
 			root: "G#2",
 			octave: "G#3",
 			fifth: "D#3",
-			pad: [3]string{"G#3", "C-4", "G-4"},
-			stab: [3]string{"D#4", "G#4", "C-5"},
-			arp: [16]string{
+			pad: {"G#3", "C-4", "G-4"},
+			stab: {"D#4", "G#4", "C-5"},
+			arp: {
 				"G#3",
 				"D#4",
 				"C-5",
@@ -197,9 +197,9 @@ var (
 			root: "D#2",
 			octave: "D#3",
 			fifth: "A#2",
-			pad: [3]string{"D#3", "G-3", "C#4"},
-			stab: [3]string{"C#4", "G-4", "A#4"},
-			arp: [16]string{
+			pad: {"D#3", "G-3", "C#4"},
+			stab: {"C#4", "G-4", "A#4"},
+			arp: {
 				"D#3",
 				"A#3",
 				"G-4",

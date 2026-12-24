@@ -304,7 +304,7 @@ func (tf *TextFormat) ToFile() (*types.File, error) {
 		}
 
 		f.Patterns = append(f.Patterns, types.Pattern{
-			Header: types.PatternHeader{
+			Header: {
 				PatternHeaderLength: 9,
 				PackingType: 0,
 				NumRows: uint16(len(pattern)),
