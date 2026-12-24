@@ -156,17 +156,17 @@ var (
 	// thirdBelow is the diatonic third under each lead note in A minor, so the counter moves with the lead
 	thirdBelow = map[string]string{
 		"A-4": "F-4",
+		"A-5": "F-5",
 		"B-4": "G-4",
+		"B-5": "G-5",
 		"C-5": "A-4",
+		"C-6": "A-5",
 		"D-5": "B-4",
 		"E-5": "C-5",
 		"F-5": "D-5",
+		"G#5": "E-5",
 		"G-4": "E-4",
 		"G-5": "E-5",
-		"A-5": "F-5",
-		"B-5": "G-5",
-		"C-6": "A-5",
-		"G#5": "E-5",
 	}
 )
 
@@ -280,21 +280,6 @@ func (w pattern) fill(b int) {
 	}
 }
 
-// stabs plays the top two chord tones as short plucks on the off-beats of the bar
-func (w pattern) stabs(b int, chord string, vol int) {
-	if vol == 0 {
-		return
-	}
-
-	notes := song.Triad(chord, 4)[1:]
-
-	for _, r := range []int{6, 14} {
-		for i, note := range notes {
-			w.p.HitBar(b, r, chStab+i, note, w.k.stab, song.VolPan(vol, 0x60+i*0x40))
-		}
-	}
-}
-
 // line plays a phrase on channel ch with instrument ins in bar b, each note held until the next, with any extra options
 func (w pattern) line(b, ch int, ins *song.Instrument, phrase []hit, vol int, extra ...song.Opt) {
 	if vol == 0 {
@@ -340,6 +325,21 @@ func (w pattern) pads(b int, chord string, vol int) {
 
 	for i, note := range song.Triad(chord, 3) {
 		w.p.HitBar(b, 0, chPad+i, note, w.k.pad, song.VolPan(vol, pans[i]))
+	}
+}
+
+// stabs plays the top two chord tones as short plucks on the off-beats of the bar
+func (w pattern) stabs(b int, chord string, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	notes := song.Triad(chord, 4)[1:]
+
+	for _, r := range []int{6, 14} {
+		for i, note := range notes {
+			w.p.HitBar(b, r, chStab+i, note, w.k.stab, song.VolPan(vol, 0x60+i*0x40))
+		}
 	}
 }
 
@@ -520,11 +520,9 @@ func main() {
 			Envelope: song.Points(0, 0, 44, 64, 52, 0),
 		}),
 	}
-
 	add := func(sec section) *song.Pattern {
 		return newSection(s, k, sec)
 	}
-
 	intro := add(section{
 		padVol: 0x28,
 	})
@@ -561,9 +559,9 @@ func main() {
 		stabVol: 0x2A,
 		phrase: chorus,
 		leadIns: k.glare,
+		fill: true,
 		harmony: true,
 		crash: true,
-		fill: true,
 	})
 	breakP := add(section{
 		padVol: 0x24,
@@ -610,9 +608,9 @@ func main() {
 		stabVol: 0x24,
 		chords: bridgeChords,
 		phrase: bridge,
+		fill: true,
 		harmony: true,
 		swell: true,
-		fill: true,
 	})
 	finalChorusP := add(section{
 		padVol: 0x32,
@@ -624,10 +622,10 @@ func main() {
 		stabVol: 0x2C,
 		phrase: chorus,
 		leadIns: k.glare,
+		fill: true,
 		harmony: true,
 		swapPan: true,
 		crash: true,
-		fill: true,
 	})
 	break2P := add(section{
 		padVol: 0x22,

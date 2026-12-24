@@ -18,8 +18,7 @@ type (
 		pad [3]string
 		bass string
 		arp [10]string
-		lead [5]string
-		ans [5]string
+		lead, ans [5]string
 	}
 
 	kit struct {
@@ -96,6 +95,24 @@ func at(bar, row int) int {
 
 func barChord(bar int) chord {
 	return progression[bar%len(progression)]
+}
+
+func ending(s *song.Song, k *kit) *song.Pattern {
+	p := s.Pattern(rowsPerBar)
+	c := progression[0]
+
+	for voice, note := range c.pad {
+		p.Hit(0, chPadLow+voice, note, k.pad, song.VolOpts(0x14, song.Pan(0x28+voice*0x58))...)
+	}
+
+	p.Hit(0, chBell, "E-5", k.bell, song.VolOpts(0x20, song.Pan(0xA8))...)
+	p.Hit(10, chLead, "C-5", k.mallet, song.VolOpts(0x26, song.Pan(0x90))...)
+
+	for voice := range 3 {
+		p.Hit(rowsPerBar-1, chPadLow+voice, "###", nil)
+	}
+
+	return p
 }
 
 func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
@@ -222,24 +239,6 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 				p.Hit(at(bar, row), chRim, "C-4", k.rim, song.VolOpts(0x20+i*6, song.Pan(0x60+i*0x18))...)
 			}
 		}
-	}
-
-	return p
-}
-
-func ending(s *song.Song, k *kit) *song.Pattern {
-	p := s.Pattern(rowsPerBar)
-	c := progression[0]
-
-	for voice, note := range c.pad {
-		p.Hit(0, chPadLow+voice, note, k.pad, song.VolOpts(0x14, song.Pan(0x28+voice*0x58))...)
-	}
-
-	p.Hit(0, chBell, "E-5", k.bell, song.VolOpts(0x20, song.Pan(0xA8))...)
-	p.Hit(10, chLead, "C-5", k.mallet, song.VolOpts(0x26, song.Pan(0x90))...)
-
-	for voice := range 3 {
-		p.Hit(rowsPerBar-1, chPadLow+voice, "###", nil)
 	}
 
 	return p

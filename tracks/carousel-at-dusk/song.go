@@ -42,8 +42,7 @@ type (
 	// fill rolls the brush into the next section, and release fades what is still sounding at the end.
 	section struct {
 		chords []string
-		padVol, bassVol, pahVol, leadVol, counterVol, bellVol, arpVol int
-		drumStyle, bassFrom, drumTo, padFrom, arpOctave int
+		padVol, bassVol, pahVol, leadVol, counterVol, bellVol, arpVol, drumStyle, bassFrom, drumTo, padFrom, arpOctave int
 		lead, counter, bell []string
 		leadOpts []song.Opt
 		leadIns *song.Instrument
@@ -72,7 +71,6 @@ const (
 
 	// barsPerPattern is the length of a section, so eight waltz bars
 	barsPerPattern = 8
-
 	speed = 6
 	tempo = 138
 )
@@ -109,16 +107,16 @@ var (
 
 	// chordTones is the pitch class of each chord tone, from the root up
 	chordTones = map[string][]string{
-		"Em": {"E", "G", "B"},
-		"C": {"C", "E", "G"},
-		"G": {"G", "B", "D"},
-		"B7": {"B", "D#", "F#", "A"},
 		"Am": {"A", "C", "E"},
-		"F": {"F", "A", "C"},
+		"B7": {"B", "D#", "F#", "A"},
+		"Bm": {"B", "D", "F#"},
+		"C": {"C", "E", "G"},
 		"D": {"D", "F#", "A"},
 		"Dm": {"D", "F", "A"},
 		"E7": {"E", "G#", "B", "D"},
-		"Bm": {"B", "D", "F#"},
+		"Em": {"E", "G", "B"},
+		"F": {"F", "A", "C"},
+		"G": {"G", "B", "D"},
 	}
 
 	// verseChords is i - VI - III - V7 in E minor, the waltz's main loop
@@ -245,18 +243,82 @@ var (
 	`)
 )
 
-// phrases splits a block of one-bar phrases into a line per bar
-func phrases(block string) []string {
-	var out []string
+// at returns the row of row r in bar b
+func at(bar, row int) int {
+	return bar*rowsPerBar + row
+}
 
-	for line := range strings.SplitSeq(block, "\n") {
-		line = strings.TrimSpace(line)
-		if line != "" {
-			out = append(out, line)
-		}
+// normalize scales samples so the loudest is at peak
+func normalize(samples []float64, peak float64) []float64 {
+	var loudest float64
+
+	for _, v := range samples {
+		loudest = max(loudest, math.Abs(v))
 	}
 
-	return out
+	if loudest == 0 {
+		return samples
+	}
+
+	for i := range samples {
+		samples[i] *= peak / loudest
+	}
+
+	return samples
+}
+
+// brushSample synthesises a brushed snare: band-limited noise with a soft attack and a short tail, at the tracker's base rate
+func brushSample() []float64 {
+	const (
+		rate = 8363
+		frames = 2091 // 0.25 seconds
+	)
+
+	samples := make([]float64, frames)
+
+	var lp float64
+
+	seed := uint32(0x2545f491)
+
+	for i := range samples {
+		t := float64(i) / rate
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+		lp += 0.2 * (noise - lp)
+		hp := noise - lp
+		env := (1 - math.Exp(-t/0.004)) * math.Exp(-t/0.055)
+		samples[i] = (0.7*hp + 0.3*lp) * env
+	}
+
+	return normalize(samples, 0.55)
+}
+
+// kickSample synthesises a soft waltz kick: a sine falling from 140 Hz to 45 Hz with a short click, at the tracker's base rate
+func kickSample() []float64 {
+	const (
+		rate = 8363
+		frames = 2509 // 0.3 seconds
+		fStart, fEnd = 140.0, 45.0
+		pitchTime = 0.045
+		ampTime = 0.22
+	)
+
+	samples := make([]float64, frames)
+
+	var phase float64
+
+	seed := uint32(0x9e3779b9)
+
+	for i := range samples {
+		t := float64(i) / rate
+		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
+		phase += 2 * math.Pi * freq / rate
+		seed = seed*1664525 + 1013904223
+		noise := float64(int32(seed)) / (1 << 31)
+		samples[i] = math.Sin(phase)*math.Exp(-t/ampTime) + noise*0.12*math.Exp(-t/0.004)
+	}
+
+	return normalize(samples, 0.9)
 }
 
 // noteAt parses a note name, failing on a bad one
@@ -269,39 +331,9 @@ func noteAt(name string) types.Note {
 	return n
 }
 
-// voice returns the chord's tones from octave up, each above the one before
-func voice(chord string, octave int) []string {
-	tones, ok := chordTones[chord]
-	if !ok {
-		log.Fatalf("unknown chord %q", chord)
-	}
-
-	out := make([]string, 0, len(tones))
-	prev := 0
-
-	for i, tone := range tones {
-		v := int(noteAt(tone + "-" + strconv.Itoa(octave)))
-
-		for i > 0 && v <= prev {
-			v += 12
-		}
-
-		if v > 96 {
-			log.Fatalf("chord %q is out of range at octave %d", chord, octave)
-		}
-
-		out = append(out, types.Note(v).String())
-		prev = v
-	}
-
-	return out
-}
-
 // phrase parses "E5:4 G5:4 B5:4" into hits at rows 0, 4 and 8. "r:4" is a rest, and the durations must fill the bar
-func phrase(text string) []hit {
-	var hits []hit
-
-	row := 0
+func phrase(text string) (hits []hit) {
+	var row int
 
 	for tok := range strings.FieldsSeq(text) {
 		name, durText, ok := strings.Cut(tok, ":")
@@ -325,73 +357,67 @@ func phrase(text string) []hit {
 		log.Fatalf("phrase %q fills %d rows, want %d", text, row, rowsPerBar)
 	}
 
-	return hits
+	return
 }
 
-// at returns the row of row r in bar b
-func at(bar, row int) int {
-	return bar*rowsPerBar + row
-}
+// phrases splits a block of one-bar phrases into a line per bar
+func phrases(block string) (out []string) {
+	for line := range strings.SplitSeq(block, "\n") {
+		line = strings.TrimSpace(line)
 
-// pads holds the chord of bar b on the pad voices, spread across the stereo field. A chord that repeats holds on rather than being struck again
-func (w waltz) pads(b int, chord string, vol int, prev string) {
-	if vol == 0 || chord == prev {
-		return
-	}
-
-	pans := [4]int{0x28, 0x70, 0xB0, 0xE8}
-
-	for i, note := range voice(chord, 3) {
-		w.p.Hit(at(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
-	}
-}
-
-// bass walks through the bar: the root on one, then the fifth and third softer, under the oom-pah-pah
-func (w waltz) bass(b int, chord string, vol int) {
-	if vol == 0 {
-		return
-	}
-
-	tones := voice(chord, 2)
-
-	for i, row := range []int{0, 4, 8} {
-		note := tones[0]
-
-		switch i {
-		case 1:
-			note = tones[2]
-		case 2:
-			note = tones[1]
-		}
-
-		w.p.Hit(at(b, row), chBass, note, w.k.bass, song.VolOpts(max(vol-(i*4), 0x10))...)
-	}
-}
-
-// pah plays the chord on the second and third beats, the pah-pah of the waltz
-func (w waltz) pah(b int, chord string, vol int) {
-	if vol == 0 {
-		return
-	}
-
-	tones := voice(chord, 4)
-
-	for _, row := range []int{4, 8} {
-		for i, note := range tones {
-			w.p.Hit(at(b, row), chPah+i, note, w.k.pah, song.VolOpts(vol, song.Pan(0x40+i*0x28))...)
+		if line != "" {
+			out = append(out, line)
 		}
 	}
+
+	return
 }
 
-// line plays a bar phrase on channel ch with instrument ins, each note held until the next
-func (w waltz) line(b, ch int, ins *song.Instrument, text string, vol int, extra ...song.Opt) {
-	if vol == 0 || text == "" {
-		return
+// toWAV encodes samples from -1 to 1 as a mono 16-bit WAV file
+func toWAV(samples []float64) []byte {
+	pcm := make([]byte, len(samples)*2)
+
+	for i, v := range samples {
+		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
+
+		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
 	}
 
-	for _, h := range phrase(text) {
-		w.p.Hit(at(b, h.row), ch, h.note, ins, song.VolOpts(vol, extra...)...)
+	file, err := wav.Encode(pcm, true)
+	if err != nil {
+		log.Fatal(err)
 	}
+
+	return file
+}
+
+// voice returns the chord's tones from octave up, each above the one before
+func voice(chord string, octave int) []string {
+	tones, ok := chordTones[chord]
+	if !ok {
+		log.Fatalf("unknown chord %q", chord)
+	}
+
+	out := make([]string, 0, len(tones))
+
+	var prev int
+
+	for i, tone := range tones {
+		v := int(noteAt(tone + "-" + strconv.Itoa(octave)))
+
+		for i > 0 && v <= prev {
+			v += 12
+		}
+
+		if v > 96 {
+			log.Fatalf("chord %q is out of range at octave %d", chord, octave)
+		}
+
+		out = append(out, types.Note(v).String())
+		prev = v
+	}
+
+	return out
 }
 
 // arp plays the chord of bar b as a music-box arpeggio, rising through root, fifth, third and octave
@@ -415,6 +441,28 @@ func (w waltz) arp(b int, chord string, octave, vol int) {
 	}
 }
 
+// bass walks through the bar: the root on one, then the fifth and third softer, under the oom-pah-pah
+func (w waltz) bass(b int, chord string, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	tones := voice(chord, 2)
+
+	for i, row := range []int{0, 4, 8} {
+		note := tones[0]
+
+		switch i {
+		case 1:
+			note = tones[2]
+		case 2:
+			note = tones[1]
+		}
+
+		w.p.Hit(at(b, row), chBass, note, w.k.bass, song.VolOpts(max(vol-i*4, 0x10))...)
+	}
+}
+
 // drums plays the waltz's percussion. Style 0 is silent, 1 is a soft kit, 2 adds the off-beat hats, 3 is the full chorus
 func (w waltz) drums(b, style int) {
 	if style == 0 {
@@ -422,6 +470,7 @@ func (w waltz) drums(b, style int) {
 	}
 
 	kicks := []int{0}
+
 	if style >= 3 {
 		kicks = append(kicks, 8)
 	}
@@ -430,6 +479,7 @@ func (w waltz) drums(b, style int) {
 
 	for _, row := range kicks {
 		v := kickVol
+
 		if row > 0 {
 			v -= 8
 		}
@@ -439,6 +489,7 @@ func (w waltz) drums(b, style int) {
 
 	for _, row := range []int{4, 8} {
 		vol := 0x34
+
 		if style >= 3 {
 			vol = 0x3C
 		}
@@ -447,12 +498,14 @@ func (w waltz) drums(b, style int) {
 	}
 
 	steps := []int{0, 4, 8}
+
 	if style >= 2 {
 		steps = []int{0, 2, 4, 6, 8, 10}
 	}
 
 	for _, row := range steps {
 		vol := 0x18
+
 		if row%4 == 0 {
 			vol = 0x20
 		}
@@ -472,6 +525,45 @@ func (w waltz) fill(b int) {
 	}
 }
 
+// line plays a bar phrase on channel ch with instrument ins, each note held until the next
+func (w waltz) line(b, ch int, ins *song.Instrument, text string, vol int, extra ...song.Opt) {
+	if vol == 0 || text == "" {
+		return
+	}
+
+	for _, h := range phrase(text) {
+		w.p.Hit(at(b, h.row), ch, h.note, ins, song.VolOpts(vol, extra...)...)
+	}
+}
+
+// pads holds the chord of bar b on the pad voices, spread across the stereo field. A chord that repeats holds on rather than being struck again
+func (w waltz) pads(b int, chord string, vol int, prev string) {
+	if vol == 0 || chord == prev {
+		return
+	}
+
+	pans := [4]int{0x28, 0x70, 0xB0, 0xE8}
+
+	for i, note := range voice(chord, 3) {
+		w.p.Hit(at(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
+	}
+}
+
+// pah plays the chord on the second and third beats, the pah-pah of the waltz
+func (w waltz) pah(b int, chord string, vol int) {
+	if vol == 0 {
+		return
+	}
+
+	tones := voice(chord, 4)
+
+	for _, row := range []int{4, 8} {
+		for i, note := range tones {
+			w.p.Hit(at(b, row), chPah+i, note, w.k.pah, song.VolOpts(vol, song.Pan(0x40+i*0x28))...)
+		}
+	}
+}
+
 // arrange lays out an eight-bar section
 func (w waltz) arrange(sec section) {
 	leadIns := w.k.lead
@@ -479,13 +571,15 @@ func (w waltz) arrange(sec section) {
 		leadIns = sec.leadIns
 	}
 
-	prev := ""
+	var prev string
 
 	for b, chord := range sec.chords {
 		if b >= sec.padFrom {
 			w.pads(b, chord, sec.padVol, prev)
 		}
+
 		w.pah(b, chord, sec.pahVol)
+
 		arpOctave := sec.arpOctave
 		if arpOctave == 0 {
 			arpOctave = 5
@@ -538,103 +632,6 @@ func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
 	w.arrange(sec)
 
 	return w.p
-}
-
-// toWAV encodes samples from -1 to 1 as a mono 16-bit WAV file
-func toWAV(samples []float64) []byte {
-	pcm := make([]byte, len(samples)*2)
-
-	for i, v := range samples {
-		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
-
-		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
-	}
-
-	file, err := wav.Encode(pcm, true)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	return file
-}
-
-// normalize scales samples so the loudest is at peak
-func normalize(samples []float64, peak float64) []float64 {
-	var loudest float64
-
-	for _, v := range samples {
-		loudest = max(loudest, math.Abs(v))
-	}
-
-	if loudest == 0 {
-		return samples
-	}
-
-	for i := range samples {
-		samples[i] *= peak / loudest
-	}
-
-	return samples
-}
-
-// kickSample synthesises a soft waltz kick: a sine falling from 140 Hz to 45 Hz with a short click, at the tracker's base rate
-func kickSample() []float64 {
-	const (
-		rate = 8363
-		frames = 2509 // 0.3 seconds
-		fStart, fEnd = 140.0, 45.0
-		pitchTime = 0.045
-		ampTime = 0.22
-	)
-
-	samples := make([]float64, frames)
-
-	var phase float64
-
-	seed := uint32(0x9e3779b9)
-
-	for i := range samples {
-		t := float64(i) / rate
-		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
-		phase += 2 * math.Pi * freq / rate
-
-		seed = seed*1664525 + 1013904223
-		noise := float64(int32(seed)) / (1 << 31)
-
-		samples[i] = math.Sin(phase)*math.Exp(-t/ampTime) + noise*0.12*math.Exp(-t/0.004)
-	}
-
-	return normalize(samples, 0.9)
-}
-
-// brushSample synthesises a brushed snare: band-limited noise with a soft attack and a short tail, at the tracker's base rate
-func brushSample() []float64 {
-	const (
-		rate = 8363
-		frames = 2091 // 0.25 seconds
-	)
-
-	samples := make([]float64, frames)
-
-	var lp float64
-
-	seed := uint32(0x2545f491)
-
-	for i := range samples {
-		t := float64(i) / rate
-
-		seed = seed*1664525 + 1013904223
-		noise := float64(int32(seed)) / (1 << 31)
-
-		lp += 0.2 * (noise - lp)
-		hp := noise - lp
-
-		env := (1 - math.Exp(-t/0.004)) * math.Exp(-t/0.055)
-
-		samples[i] = (0.7*hp + 0.3*lp) * env
-	}
-
-	return normalize(samples, 0.55)
 }
 
 func main() {
@@ -872,7 +869,6 @@ func main() {
 	// the crash rides the arp channel, which the choruses leave free
 	chorusB.Hit(0, chArp, "C-4", k.crash)
 	chorusC.Hit(0, chArp, "C-4", k.crash)
-
 	s.Play(intro, verseA, verseB, chorusA, chorusB, verseC, chorusA, chorusB, breakP, bridgeP, chorusA, chorusB, chorusC, outro)
 
 	if err := s.WriteBeside(); err != nil {
