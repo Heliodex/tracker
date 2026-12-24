@@ -467,7 +467,7 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "satin pad",
 			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.45).Triangle(recipe.Note(1024, "C-4"), 0.175).Sine(recipe.Note(1024, "G-4"), 0.10),
 			Loop: true,
@@ -475,53 +475,53 @@ func main() {
 			Envelope: song.Points(0, 0, 20, 64, 130, 48),
 			Fadeout: 3600,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "felt bass",
 			Builder: recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.70).Triangle(recipe.Note(512, "C-3"), 0.20),
 			Loop: true,
 			Volume: 54,
 			Envelope: song.Points(0, 0, 3, 64, 36, 42),
 		}),
-		kalimba: s.Instrument(song.Instrument{
+		kalimba: s.Instrument({
 			Name: "wood kalimba",
 			Builder: recipe.New(recipe.Frames(1.1)).Sine(261.625, 0.65).Sine(523.25, 0.225).Sine(1046.5, 0.075),
 			Volume: 42,
 			Envelope: song.Points(0, 64, 3, 42, 18, 0),
 			Fadeout: 9000,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "distant bell",
 			Builder: recipe.New(recipe.Frames(1.8)).Sine(261.625, 0.525).Sine(698.3, 0.175).Sine(1046.5, 0.075),
 			Volume: 38,
 			Envelope: song.Points(0, 64, 2, 48, 12, 0),
 			Fadeout: 11000,
 		}),
-		pluck: s.Instrument(song.Instrument{
+		pluck: s.Instrument({
 			Name: "glass pluck",
 			Builder: recipe.New(recipe.Frames(0.65)).Sine(261.625, 0.475).Sine(523.25, 0.175).Sine(784.875, 0.075),
 			Volume: 30,
 			Envelope: song.Points(0, 64, 2, 32, 7, 0),
 			Fadeout: 7000,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "low tide kick",
 			Builder: recipe.New(recipe.Frames(0.35)).Sine(82, 0.90).Sweep(42, 0.08).NoiseLevel(0.05),
 			Volume: 54,
 			Envelope: song.Points(0, 64, 9, 0),
 		}),
-		brush: s.Instrument(song.Instrument{
+		brush: s.Instrument({
 			Name: "brush hush",
 			Builder: recipe.New(recipe.Frames(0.20)).NoiseLevel(0.375).Sine(190, 0.175),
 			Volume: 38,
 			Envelope: song.Points(0, 64, 7, 0),
 		}),
-		shaker: s.Instrument(song.Instrument{
+		shaker: s.Instrument({
 			Name: "salt shaker",
 			Builder: recipe.New(recipe.Frames(0.09)).NoiseLevel(0.525),
 			Volume: 28,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
-		flute: s.Instrument(song.Instrument{
+		flute: s.Instrument({
 			Name: "hollow flute",
 			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.58).Sine(recipe.Note(1024, "C-5"), 0.14).Triangle(recipe.Note(1024, "G-4"), 0.10),
 			Loop: true,
@@ -529,14 +529,14 @@ func main() {
 			Envelope: song.Points(0, 0, 10, 64, 28, 52),
 			Fadeout: 1200,
 		}),
-		swell: s.Instrument(song.Instrument{
+		swell: s.Instrument({
 			Name: "tide swell",
 			Builder: recipe.New(recipe.Frames(4.0)).NoiseLevel(0.38),
 			Volume: 38,
 			Envelope: song.Points(0, 0, 72, 52, 144, 0),
 		}),
 	}
-	intro := section(s, k, sectionCfg{
+	intro := section(s, k, {
 		bars: 8,
 		prog: progA,
 		padVol: 0x12,
@@ -546,7 +546,7 @@ func main() {
 		density: 0,
 		build: true,
 	})
-	verse := section(s, k, sectionCfg{
+	verse := section(s, k, {
 		bars: 8,
 		prog: progA,
 		padVol: 0x17,
@@ -560,7 +560,7 @@ func main() {
 		bell: true,
 		pulseMode: 1,
 	})
-	refrain := section(s, k, sectionCfg{
+	refrain := section(s, k, {
 		bars: 8,
 		prog: progA,
 		padVol: 0x1B,
@@ -573,7 +573,7 @@ func main() {
 		bell: true,
 		pulseMode: 2,
 	})
-	lift := section(s, k, sectionCfg{
+	lift := section(s, k, {
 		bars: 8,
 		prog: progA,
 		padVol: 0x19,
@@ -586,7 +586,7 @@ func main() {
 		bell: true,
 		pulseMode: 2,
 	})
-	bridge := section(s, k, sectionCfg{
+	bridge := section(s, k, {
 		bars: 8,
 		prog: progB,
 		padVol: 0x17,
@@ -599,7 +599,7 @@ func main() {
 		fluteVol: 0x2E,
 		pulseMode: 3,
 	})
-	breakdown := section(s, k, sectionCfg{
+	breakdown := section(s, k, {
 		bars: 4,
 		prog: progA,
 		padVol: 0x13,
@@ -608,7 +608,7 @@ func main() {
 		kalimbaVol: 0x2C,
 		density: 0,
 	})
-	reprise := section(s, k, sectionCfg{
+	reprise := section(s, k, {
 		bars: 8,
 		prog: progA,
 		padVol: 0x1C,
@@ -622,7 +622,7 @@ func main() {
 		fluteVol: 0x24,
 		pulseMode: 2,
 	})
-	finale := section(s, k, sectionCfg{
+	finale := section(s, k, {
 		bars: 8,
 		prog: progA,
 		padVol: 0x1D,
@@ -636,7 +636,7 @@ func main() {
 		fluteVol: 0x26,
 		pulseMode: 4,
 	})
-	outro := section(s, k, sectionCfg{
+	outro := section(s, k, {
 		bars: 8,
 		prog: progB,
 		padVol: 0x12,

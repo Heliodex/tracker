@@ -347,7 +347,7 @@ func phrase(text string) (hits []hit) {
 		}
 
 		if name != "r" && name != "." {
-			hits = append(hits, hit{row, name})
+			hits = append(hits, {row, name})
 		}
 
 		row += d
@@ -643,7 +643,7 @@ func main() {
 	s.Gain(6.5)
 
 	k := &kit{
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "strings",
 			Builder: padRecipe,
 			Loop: true,
@@ -652,7 +652,7 @@ func main() {
 			Envelope: song.Points(0, 0, 8, 64),
 			Fadeout: 1024,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "bass",
 			Builder: bassRecipe,
 			Loop: true,
@@ -660,7 +660,7 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 0, 2, 64),
 		}),
-		pah: s.Instrument(song.Instrument{
+		pah: s.Instrument({
 			Name: "pah",
 			Builder: pahRecipe,
 			Loop: true,
@@ -669,7 +669,7 @@ func main() {
 			Envelope: song.Points(0, 64, 10, 0),
 			Fadeout: 512,
 		}),
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "lead",
 			Builder: leadRecipe,
 			Loop: true,
@@ -678,7 +678,7 @@ func main() {
 			Envelope: song.Points(0, 0, 3, 64, 24, 48),
 			Fadeout: 512,
 		}),
-		calliope: s.Instrument(song.Instrument{
+		calliope: s.Instrument({
 			Name: "calliope",
 			Builder: calliopeRecipe,
 			Loop: true,
@@ -687,7 +687,7 @@ func main() {
 			Envelope: song.Points(0, 0, 2, 64, 16, 52),
 			Fadeout: 512,
 		}),
-		counter: s.Instrument(song.Instrument{
+		counter: s.Instrument({
 			Name: "counter",
 			Builder: counterRecipe,
 			Loop: true,
@@ -696,42 +696,42 @@ func main() {
 			Envelope: song.Points(0, 0, 4, 64),
 			Fadeout: 768,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "music box",
 			Builder: bellRecipe,
 			Volume: 30,
 			Pan: 160,
 			Envelope: song.Points(0, 64, 48, 24, 96, 0),
 		}),
-		arp: s.Instrument(song.Instrument{
+		arp: s.Instrument({
 			Name: "sparkle",
 			Builder: bellRecipe,
 			Volume: 18,
 			Pan: 176,
 			Envelope: song.Points(0, 64, 20, 16, 48, 0),
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "kick",
 			WAV: toWAV(kickSample()),
 			Volume: 50,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 20, 0),
 		}),
-		brush: s.Instrument(song.Instrument{
+		brush: s.Instrument({
 			Name: "brush",
 			WAV: toWAV(brushSample()),
 			Volume: 36,
 			Pan: 112,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "hat",
 			Builder: hatRecipe,
 			Volume: 20,
 			Pan: 160,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
-		crash: s.Instrument(song.Instrument{
+		crash: s.Instrument({
 			Name: "crash",
 			Builder: crashRecipe,
 			Volume: 24,
@@ -742,7 +742,7 @@ func main() {
 	add := func(sec section) *song.Pattern {
 		return newSection(s, k, sec)
 	}
-	intro := add(section{
+	intro := add({
 		chords: verseChords,
 		padVol: 0x20,
 		bassVol: 0x24,
@@ -762,7 +762,7 @@ func main() {
 			D#5:12
 		`),
 	})
-	verseA := add(section{
+	verseA := add({
 		chords: verseChords,
 		padVol: 0x26,
 		bassVol: 0x28,
@@ -771,7 +771,7 @@ func main() {
 		drumStyle: 1,
 		lead: verseLead,
 	})
-	verseB := add(section{
+	verseB := add({
 		chords: verseChords,
 		padVol: 0x28,
 		bassVol: 0x2A,
@@ -783,7 +783,7 @@ func main() {
 		counter: counterVerse,
 		fill: true,
 	})
-	chorusA := add(section{
+	chorusA := add({
 		chords: chorusChords,
 		padVol: 0x2C,
 		bassVol: 0x2E,
@@ -791,10 +791,10 @@ func main() {
 		leadVol: 0x3A,
 		drumStyle: 2,
 		lead: chorusLead,
-		leadOpts: []song.Opt{song.Vibrato(3, 1)},
+		leadOpts: {song.Vibrato(3, 1)},
 		leadIns: k.calliope,
 	})
-	chorusB := add(section{
+	chorusB := add({
 		chords: chorusChords,
 		padVol: 0x2E,
 		bassVol: 0x30,
@@ -804,10 +804,10 @@ func main() {
 		drumStyle: 3,
 		lead: chorusLead2,
 		counter: counterChorus,
-		leadOpts: []song.Opt{song.Vibrato(3, 1)},
+		leadOpts: {song.Vibrato(3, 1)},
 		leadIns: k.calliope,
 	})
-	verseC := add(section{
+	verseC := add({
 		chords: verseChords,
 		padVol: 0x2A,
 		bassVol: 0x2C,
@@ -819,7 +819,7 @@ func main() {
 		counter: counterVerse,
 		fill: true,
 	})
-	breakP := add(section{
+	breakP := add({
 		chords: breakChords,
 		padVol: 0x20,
 		leadVol: 0x30,
@@ -828,7 +828,7 @@ func main() {
 		lead: breakLead,
 		leadIns: k.bell,
 	})
-	bridgeP := add(section{
+	bridgeP := add({
 		chords: bridgeChords,
 		padVol: 0x2A,
 		bassVol: 0x28,
@@ -839,7 +839,7 @@ func main() {
 		lead: bridgeLead,
 		fill: true,
 	})
-	chorusC := add(section{
+	chorusC := add({
 		chords: chorusChords,
 		padVol: 0x30,
 		bassVol: 0x32,
@@ -853,7 +853,7 @@ func main() {
 		bell: chorusLead,
 		leadIns: k.calliope,
 	})
-	outro := add(section{
+	outro := add({
 		chords: outroChords,
 		padVol: 0x22,
 		bassVol: 0x24,

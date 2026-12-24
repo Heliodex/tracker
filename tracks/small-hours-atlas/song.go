@@ -250,14 +250,14 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		mallet: s.Instrument(song.Instrument{
+		mallet: s.Instrument({
 			Name: "cedar mallet",
 			Builder: malletRecipe,
 			Volume: 42,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
-		arp: s.Instrument(song.Instrument{
+		arp: s.Instrument({
 			Name: "glass ticks",
 			Builder: arpRecipe,
 			Loop: true,
@@ -265,14 +265,14 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 64, 5, 0),
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "round bass",
 			Builder: bassRecipe,
 			Loop: true,
 			Volume: 48,
 			Pan: 128,
 		}),
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "felt chords",
 			Builder: padRecipe,
 			Loop: true,
@@ -281,28 +281,28 @@ func main() {
 			Envelope: song.Points(0, 0, 10, 64),
 			Fadeout: 1024,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "soft thump",
 			Builder: kickRecipe,
 			Volume: 54,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
-		rim: s.Instrument(song.Instrument{
+		rim: s.Instrument({
 			Name: "wood click",
 			Builder: rimRecipe,
 			Volume: 40,
 			Pan: 116,
 			Envelope: song.Points(0, 64, 7, 0),
 		}),
-		shaker: s.Instrument(song.Instrument{
+		shaker: s.Instrument({
 			Name: "paper shaker",
 			Builder: shakerRecipe,
 			Volume: 30,
 			Pan: 144,
 			Envelope: song.Points(0, 64, 4, 24, 6, 0),
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "distant bell",
 			Builder: bellRecipe,
 			Volume: 32,
@@ -310,48 +310,48 @@ func main() {
 			Envelope: song.Points(0, 64, 24, 0),
 		}),
 	}
-	intro := makeSection(s, k, arrangement{
+	intro := makeSection(s, k, {
 		energy: 0,
 		lead: true,
 		bell: true,
 	})
-	theme := makeSection(s, k, arrangement{
+	theme := makeSection(s, k, {
 		energy: 1,
 		lead: true,
 		bell: true,
 	})
-	interlock := makeSection(s, k, arrangement{
+	interlock := makeSection(s, k, {
 		energy: 2,
 		lead: true,
 		arpeggio: true,
 	})
-	breakdown := makeSection(s, k, arrangement{
+	breakdown := makeSection(s, k, {
 		energy: 0,
 		lead: true,
 		arpeggio: true,
 		bell: true,
 	})
-	build := makeSection(s, k, arrangement{
+	build := makeSection(s, k, {
 		energy: 2,
 		lateLead: true,
 		arpeggio: true,
 		lift: true,
 	})
-	finale := makeSection(s, k, arrangement{
+	finale := makeSection(s, k, {
 		energy: 3,
 		lead: true,
 		arpeggio: true,
 		bell: true,
 		lift: true,
 	})
-	ret := makeSection(s, k, arrangement{
+	ret := makeSection(s, k, {
 		energy: 2,
 		lead: true,
 		arpeggio: true,
 		bell: true,
 		lift: true,
 	})
-	outro := makeSection(s, k, arrangement{
+	outro := makeSection(s, k, {
 		energy: 0,
 		lead: true,
 		bell: true,

@@ -1338,7 +1338,7 @@ func main() {
 	choir := brighten(choirSample(8192), air, 0.15)
 	voxLead := voxLeadSample(1.6, 0xCAFE)
 	bell := bellSample(1.4)
-	vox := voxSample(1.0, [][3]float64{{700, 380, 1.25}, {1220, 520, 0.85}, {2600, 950, 0.45}}, 0xF00D)
+	vox := voxSample(1.0, {{700, 380, 1.25}, {1220, 520, 0.85}, {2600, 950, 0.45}}, 0xF00D)
 	bass := bassSample(4096)
 	kick := kickSample(0x1001)
 	snare := snareSample(0x2002)
@@ -1350,7 +1350,7 @@ func main() {
 	breakBuf := breakSample(kick, snare, hat, open)
 	chop := chopSample(breakBuf)
 	k := &kit{
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "detuned pad",
 			WAV: toWAV(pad),
 			Loop: true,
@@ -1359,7 +1359,7 @@ func main() {
 			Envelope: song.Points(0, 0, 6, 64),
 			Fadeout: 2048,
 		}),
-		choir: s.Instrument(song.Instrument{
+		choir: s.Instrument({
 			Name: "formant choir",
 			WAV: toWAV(choir),
 			Loop: true,
@@ -1368,7 +1368,7 @@ func main() {
 			Envelope: song.Points(0, 0, 10, 64),
 			Fadeout: 2048,
 		}),
-		air: s.Instrument(song.Instrument{
+		air: s.Instrument({
 			Name: "breath air",
 			WAV: toWAV(air),
 			Loop: true,
@@ -1377,26 +1377,26 @@ func main() {
 			Envelope: song.Points(0, 0, 16, 56),
 			Fadeout: 1024,
 		}),
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "ghost voice",
 			WAV: toWAV(voxLead),
 			Volume: 18,
 			Pan: 112,
 			Fadeout: 512,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "glass bell",
 			WAV: toWAV(bell),
 			Volume: 30,
 			Pan: 160,
 		}),
-		vox: s.Instrument(song.Instrument{
+		vox: s.Instrument({
 			Name: "marmelade voice",
 			WAV: toWAV(vox),
 			Volume: 40,
 			Pan: 148,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "reese bass",
 			WAV: toWAV(bass),
 			Loop: true,
@@ -1405,55 +1405,55 @@ func main() {
 			Envelope: song.Points(0, 0, 2, 64),
 			Fadeout: 512,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "deep kick",
 			WAV: toWAV(kick),
 			Volume: 54,
 			Pan: 128,
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "break snare",
 			WAV: toWAV(snare),
 			Volume: 48,
 			Pan: 136,
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "tight hat",
 			WAV: toWAV(hat),
 			Volume: 50,
 			Pan: 168,
 		}),
-		open: s.Instrument(song.Instrument{
+		open: s.Instrument({
 			Name: "open hat",
 			WAV: toWAV(open),
 			Volume: 48,
 			Pan: 96,
 		}),
-		chop: s.Instrument(song.Instrument{
+		chop: s.Instrument({
 			Name: "break chop",
 			WAV: toWAV(chop),
 			Volume: 46,
 			Pan: 128,
 		}),
-		breakLoop: s.Instrument(song.Instrument{
+		breakLoop: s.Instrument({
 			Name: "sampled break",
 			WAV: toWAV(breakBuf),
 			Volume: 36,
 			Pan: 128,
 		}),
-		crash: s.Instrument(song.Instrument{
+		crash: s.Instrument({
 			Name: "metal crash",
 			WAV: toWAV(crash),
 			Volume: 46,
 			Pan: 128,
 		}),
-		riser: s.Instrument(song.Instrument{
+		riser: s.Instrument({
 			Name: "reverse crash",
 			WAV: toWAV(riser),
 			Volume: 46,
 			Pan: 128,
 		}),
-		boom: s.Instrument(song.Instrument{
+		boom: s.Instrument({
 			Name: "sub boom",
 			WAV: toWAV(boom),
 			Volume: 34,

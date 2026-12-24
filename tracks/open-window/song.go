@@ -195,7 +195,7 @@ func (w pattern) stabs(b int, chord string, at []int, vol int) {
 func (w pattern) arrange(sec section) {
 	for b, chord := range progression {
 		w.pads(b, chord, sec.padVol)
-		w.stabs(b, chord, []int{6, 14}, sec.stabVol)
+		w.stabs(b, chord, {6, 14}, sec.stabVol)
 		w.bass(b, chord, sec.bassVol)
 		w.drums(b, sec.kickVol, sec.clapVol)
 
@@ -220,7 +220,7 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "lead",
 			Builder: leadRecipe,
 			Loop: true,
@@ -228,7 +228,7 @@ func main() {
 			Pan: 112,
 			Envelope: song.Points(0, 0, 2, 64),
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "bass",
 			Builder: bassRecipe,
 			Loop: true,
@@ -236,7 +236,7 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 0, 2, 64),
 		}),
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "pad",
 			Builder: padRecipe,
 			Loop: true,
@@ -245,7 +245,7 @@ func main() {
 			Envelope: song.Points(0, 0, 8, 64),
 			Fadeout: 1024,
 		}),
-		stab: s.Instrument(song.Instrument{
+		stab: s.Instrument({
 			Name: "stab",
 			Builder: stabRecipe,
 			Volume: 30,
@@ -253,21 +253,21 @@ func main() {
 			Envelope: song.Points(0, 64, 8, 20, 16, 0),
 			Fadeout: 512,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "kick",
 			Builder: kickRecipe,
 			Volume: 56,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 30, 0),
 		}),
-		clap: s.Instrument(song.Instrument{
+		clap: s.Instrument({
 			Name: "clap",
 			Builder: clapRecipe,
 			Volume: 40,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "hat",
 			Builder: hatRecipe,
 			Volume: 28,
@@ -275,11 +275,11 @@ func main() {
 			Envelope: song.Points(0, 64, 4, 0),
 		}),
 	}
-	introP := newSection(s, k, section{
+	introP := newSection(s, k, {
 		padVol: 0x2A,
 		bassVol: 0x30,
 	})
-	verseAP := newSection(s, k, section{
+	verseAP := newSection(s, k, {
 		padVol: 0x2E,
 		stabVol: 0x28,
 		bassVol: 0x36,
@@ -287,7 +287,7 @@ func main() {
 		leadVol: 0x3C,
 		phrase: verseA,
 	})
-	verseBP := newSection(s, k, section{
+	verseBP := newSection(s, k, {
 		padVol: 0x2E,
 		stabVol: 0x28,
 		bassVol: 0x36,
@@ -295,7 +295,7 @@ func main() {
 		leadVol: 0x3C,
 		phrase: verseB,
 	})
-	chorusAP := newSection(s, k, section{
+	chorusAP := newSection(s, k, {
 		padVol: 0x34,
 		stabVol: 0x2E,
 		bassVol: 0x3A,
@@ -304,7 +304,7 @@ func main() {
 		leadVol: 0x40,
 		phrase: chorusA,
 	})
-	chorusBP := newSection(s, k, section{
+	chorusBP := newSection(s, k, {
 		padVol: 0x34,
 		stabVol: 0x2E,
 		bassVol: 0x3A,
@@ -313,12 +313,12 @@ func main() {
 		leadVol: 0x40,
 		phrase: chorusB,
 	})
-	breakdownP := newSection(s, k, section{
+	breakdownP := newSection(s, k, {
 		padVol: 0x34,
 		leadVol: 0x3C,
 		phrase: verseA,
 	})
-	outroP := newSection(s, k, section{
+	outroP := newSection(s, k, {
 		padVol: 0x2A,
 		bassVol: 0x2C,
 		leadVol: 0x30,

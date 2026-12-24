@@ -322,7 +322,7 @@ func songOpusName(name, creator string) (string, error) {
 // renderSongOpus rebuilds a song from its source, so the creator comes from the song's own data, and renders the module to its file in outDir. It returns the path of the Opus file.
 func renderSongOpus(dir, outDir string, force bool, stdout, stderr io.Writer) (string, error) {
 	// the module is derived from the source, so replacing an older one is intended
-	if err := build([]string{"-no-opus", dir}, stdout, stderr); err != nil {
+	if err := build({"-no-opus", dir}, stdout, stderr); err != nil {
 		return "", err
 	}
 

@@ -1243,7 +1243,7 @@ func up(notes []hit) []hit {
 			panic(err)
 		}
 
-		out[i] = hit{
+		out[i] = {
 			row: n.row,
 			note: types.Note(int(id) + 12).String(),
 			vol: n.vol,
@@ -1304,14 +1304,14 @@ func main() {
 	ride := rideSample(0xF66)
 	swell := swellSample(2.6, 0x177)
 	k := &kit{
-		keys: s.Instrument(song.Instrument{
+		keys: s.Instrument({
 			Name: "felt keys",
 			WAV: toWAV(keys),
 			Volume: 50,
 			Pan: 128,
 			Fadeout: 12000,
 		}),
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "warm pad",
 			WAV: toWAV(pad),
 			Loop: true,
@@ -1320,7 +1320,7 @@ func main() {
 			Envelope: song.Points(0, 0, 28, 64, 150, 54),
 			Fadeout: 3500,
 		}),
-		air: s.Instrument(song.Instrument{
+		air: s.Instrument({
 			Name: "soft air",
 			WAV: toWAV(air),
 			Loop: true,
@@ -1329,7 +1329,7 @@ func main() {
 			Envelope: song.Points(0, 0, 80, 64),
 			Fadeout: 8000,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "round bass",
 			WAV: toWAV(bass),
 			Loop: true,
@@ -1338,7 +1338,7 @@ func main() {
 			Envelope: song.Points(0, 0, 8, 64, 200, 56),
 			Fadeout: 8000,
 		}),
-		sub: s.Instrument(song.Instrument{
+		sub: s.Instrument({
 			Name: "deep sub",
 			WAV: toWAV(sub),
 			Loop: true,
@@ -1347,7 +1347,7 @@ func main() {
 			Envelope: song.Points(0, 0, 12, 64, 200, 58),
 			Fadeout: 6000,
 		}),
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "felt lead",
 			WAV: toWAV(lead),
 			Volume: 46,
@@ -1355,45 +1355,45 @@ func main() {
 			Envelope: song.Points(0, 0, 1, 64),
 			Fadeout: 12000,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "music box",
 			WAV: toWAV(bell),
 			Volume: 36,
 			Pan: 128,
 			Fadeout: 16000,
 		}),
-		pluck: s.Instrument(song.Instrument{
+		pluck: s.Instrument({
 			Name: "glass pluck",
 			WAV: toWAV(pluck),
 			Volume: 28,
 			Pan: 128,
 			Fadeout: 16000,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "soft kick",
 			WAV: toWAV(kick),
 			Volume: 58,
 			Pan: 128,
 		}),
-		brush: s.Instrument(song.Instrument{
+		brush: s.Instrument({
 			Name: "brush",
 			WAV: toWAV(brush),
 			Volume: 38,
 			Pan: 128,
 		}),
-		shaker: s.Instrument(song.Instrument{
+		shaker: s.Instrument({
 			Name: "shaker",
 			WAV: toWAV(shaker),
 			Volume: 22,
 			Pan: 128,
 		}),
-		ride: s.Instrument(song.Instrument{
+		ride: s.Instrument({
 			Name: "soft ride",
 			WAV: toWAV(ride),
 			Volume: 18,
 			Pan: 128,
 		}),
-		swell: s.Instrument(song.Instrument{
+		swell: s.Instrument({
 			Name: "reverse swell",
 			WAV: toWAV(swell),
 			Volume: 28,

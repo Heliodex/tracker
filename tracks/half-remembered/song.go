@@ -240,7 +240,7 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "pad",
 			Builder: padRecipe,
 			Loop: true,
@@ -249,7 +249,7 @@ func main() {
 			Envelope: song.Points(0, 0, 24, 64),
 			Fadeout: 1024,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "bass",
 			Builder: bassRecipe,
 			Loop: true,
@@ -257,7 +257,7 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 0, 2, 64),
 		}),
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "lead",
 			Builder: leadRecipe,
 			Loop: true,
@@ -266,21 +266,21 @@ func main() {
 			Envelope: song.Points(0, 0, 2, 64),
 			Fadeout: 512,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "kick",
 			Builder: kickRecipe,
 			Volume: 64,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "snare",
 			Builder: snareRecipe,
 			Volume: 56,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "hat",
 			Builder: hatRecipe,
 			Volume: 44,
@@ -288,18 +288,18 @@ func main() {
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
 	}
-	intro := newSection(s, k, section{
+	intro := newSection(s, k, {
 		padVol: 0x22,
 		bassVol: 0x26,
 	})
-	groove := newSection(s, k, section{
+	groove := newSection(s, k, {
 		padVol: 0x24,
 		bassVol: 0x30,
 		drumStyle: 1,
 		leadVol: 0x34,
 		phrase: question,
 	})
-	groove2 := newSection(s, k, section{
+	groove2 := newSection(s, k, {
 		padVol: 0x28,
 		bassVol: 0x34,
 		drumStyle: 2,
@@ -307,12 +307,12 @@ func main() {
 		phrase: answer,
 		fill: true,
 	})
-	breakP := newSection(s, k, section{
+	breakP := newSection(s, k, {
 		padVol: 0x22,
 		leadVol: 0x2C,
 		phrase: sparse,
 	})
-	bridgeP := newSection(s, k, section{
+	bridgeP := newSection(s, k, {
 		padVol: 0x28,
 		bassVol: 0x30,
 		drumStyle: 2,
@@ -321,7 +321,7 @@ func main() {
 		phrase: bridge,
 		fill: true,
 	})
-	final := newSection(s, k, section{
+	final := newSection(s, k, {
 		padVol: 0x30,
 		bassVol: 0x38,
 		drumStyle: 2,
@@ -329,16 +329,16 @@ func main() {
 		phrase: question,
 		fill: true,
 	})
-	outro := newSection(s, k, section{
+	outro := newSection(s, k, {
 		padVol: 0x22,
 		bassVol: 0x26,
 		drumStyle: 1,
 		leadVol: 0x2A,
 		phrase: sparse,
 	})
-	tail := newSection(s, k, section{
+	tail := newSection(s, k, {
 		padVol: 0x1C,
-		chords: []string{"Am", "Am", "Am", "Am"},
+		chords: {"Am", "Am", "Am", "Am"},
 		release: true,
 	})
 

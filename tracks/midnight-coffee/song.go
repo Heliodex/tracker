@@ -367,7 +367,7 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "soft lead",
 			Builder: leadRecipe,
 			Loop: true,
@@ -375,7 +375,7 @@ func main() {
 			Pan: 120,
 			Envelope: song.Points(0, 0, 6, 64),
 		}),
-		keys: s.Instrument(song.Instrument{
+		keys: s.Instrument({
 			Name: "rhodes",
 			Builder: keysRecipe,
 			Loop: true,
@@ -383,35 +383,35 @@ func main() {
 			Pan: 128,
 			Fadeout: 1024,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "sub bass",
 			Builder: bassRecipe,
 			Loop: true,
 			Volume: 60,
 			Pan: 128,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "kick",
 			Builder: kickRecipe,
 			Volume: 60,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "snare",
 			Builder: snareRecipe,
 			Volume: 56,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "hat",
 			Builder: hatRecipe,
 			Volume: 32,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
-		openHat: s.Instrument(song.Instrument{
+		openHat: s.Instrument({
 			Name: "open hat",
 			Builder: openHatRecipe,
 			Volume: 30,

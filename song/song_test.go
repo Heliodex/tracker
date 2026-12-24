@@ -17,7 +17,7 @@ const squareRecipe = "Frames: 256\nLayer: square 261.34375 0.5\n"
 
 func TestBadNoteIsReported(t *testing.T) {
 	s := New("x", "", 1)
-	ins := s.Instrument(Instrument{
+	ins := s.Instrument({
 		Name: "a",
 		Recipe: squareRecipe,
 	})
@@ -34,7 +34,7 @@ func TestBadNoteIsReported(t *testing.T) {
 func TestBadRecipeIsReported(t *testing.T) {
 	s := New("x", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "a",
 		Recipe: "Frames: nope\n",
 	})
@@ -66,7 +66,7 @@ func TestBuildReportsEveryError(t *testing.T) {
 func TestBuilderAndRecipeTogetherAreReported(t *testing.T) {
 	s := New("x", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "a",
 		Recipe: squareRecipe,
 		Builder: recipe.New(256).Square(261.34375, 0.5),
@@ -79,12 +79,12 @@ func TestBuilderAndRecipeTogetherAreReported(t *testing.T) {
 
 func TestBuilderMatchesRecipeText(t *testing.T) {
 	s := New("x", "", 1)
-	fromBuilder := s.Instrument(Instrument{
+	fromBuilder := s.Instrument({
 		Name: "a",
 		Builder: recipe.New(256).Eight().Square(261.34375, 0.5),
 	})
 
-	if fromText := s.Instrument(Instrument{
+	if fromText := s.Instrument({
 		Name: "b",
 		Recipe: squareRecipe,
 	}); !reflect.DeepEqual(fromBuilder.pcm, fromText.pcm) || fromBuilder.sixteen != fromText.sixteen || fromBuilder.frames != fromText.frames {
@@ -108,7 +108,7 @@ func TestCreatorIsWritten(t *testing.T) {
 func TestEnvelopeLoopMustBeBetweenPoints(t *testing.T) {
 	s := New("demo", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "pad",
 		Recipe: squareRecipe,
 		EnvelopeLoop: true,
@@ -166,7 +166,7 @@ func TestHitBarOutOfRange(t *testing.T) {
 
 func TestHitReplacesTheCell(t *testing.T) {
 	s := New("x", "", 1)
-	ins := s.Instrument(Instrument{
+	ins := s.Instrument({
 		Name: "a",
 		Recipe: squareRecipe,
 	})
@@ -182,7 +182,7 @@ func TestHitReplacesTheCell(t *testing.T) {
 
 func TestInstrumentWithoutEnvelopeGetsFlatEnvelope(t *testing.T) {
 	s := New("x", "", 1)
-	ins := s.Instrument(Instrument{
+	ins := s.Instrument({
 		Name: "a",
 		Recipe: squareRecipe,
 	})
@@ -205,7 +205,7 @@ func TestLineErrorsNameTheSongLine(t *testing.T) {
 	s := New("x", "", 1)
 	p := s.Pattern(1)
 
-	p.Line(0, 0, 1, []string{"H-4"}, nil)
+	p.Line(0, 0, 1, {"H-4"}, nil)
 
 	_, err := s.Build()
 	if err == nil {
@@ -230,7 +230,7 @@ func TestLoopWithOffCycleLayerIsReported(t *testing.T) {
 
 	s := New("x", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "a",
 		Recipe: detuned,
 		Loop: true,
@@ -246,7 +246,7 @@ func TestOffCycleAllowsDetunedLoop(t *testing.T) {
 
 	s := New("x", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "a",
 		Recipe: detuned,
 		Loop: true,
@@ -263,7 +263,7 @@ func TestOneShotOffCycleIsAllowed(t *testing.T) {
 
 	s := New("x", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "a",
 		Recipe: detuned,
 	})
@@ -275,7 +275,7 @@ func TestOneShotOffCycleIsAllowed(t *testing.T) {
 
 func TestOutOfRangeHitIsReported(t *testing.T) {
 	s := New("x", "", 2)
-	ins := s.Instrument(Instrument{
+	ins := s.Instrument({
 		Name: "a",
 		Recipe: squareRecipe,
 	})
@@ -311,7 +311,7 @@ func TestPatternRowsAndChannels(t *testing.T) {
 func TestPingPongLoopMode(t *testing.T) {
 	s := New("demo", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "pad",
 		Recipe: squareRecipe,
 		Loop: true,
@@ -346,7 +346,7 @@ func TestPingPongLoopMode(t *testing.T) {
 func TestPingPongNeedsLoop(t *testing.T) {
 	s := New("demo", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "pad",
 		Recipe: squareRecipe,
 		PingPong: true,
@@ -360,28 +360,28 @@ func TestPingPongNeedsLoop(t *testing.T) {
 func TestRangeChecksAreReported(t *testing.T) {
 	tests := map[string]func(s *Song){
 		"volume too high": func(s *Song) {
-			s.Instrument(Instrument{
+			s.Instrument({
 				Name: "a",
 				Recipe: squareRecipe,
 				Volume: 65,
 			})
 		},
 		"pan too high": func(s *Song) {
-			s.Instrument(Instrument{
+			s.Instrument({
 				Name: "a",
 				Recipe: squareRecipe,
 				Pan: 256,
 			})
 		},
 		"fadeout negative": func(s *Song) {
-			s.Instrument(Instrument{
+			s.Instrument({
 				Name: "a",
 				Recipe: squareRecipe,
 				Fadeout: -1,
 			})
 		},
 		"vol column too high": func(s *Song) {
-			ins := s.Instrument(Instrument{
+			ins := s.Instrument({
 				Name: "a",
 				Recipe: squareRecipe,
 			})
@@ -389,7 +389,7 @@ func TestRangeChecksAreReported(t *testing.T) {
 			s.Pattern(2).Hit(0, 0, "C-4", ins, Vol(256))
 		},
 		"pan effect too high": func(s *Song) {
-			ins := s.Instrument(Instrument{
+			ins := s.Instrument({
 				Name: "a",
 				Recipe: squareRecipe,
 			})
@@ -397,7 +397,7 @@ func TestRangeChecksAreReported(t *testing.T) {
 			s.Pattern(2).Hit(0, 0, "C-4", ins, Pan(-1))
 		},
 		"vibrato too deep": func(s *Song) {
-			ins := s.Instrument(Instrument{
+			ins := s.Instrument({
 				Name: "a",
 				Recipe: squareRecipe,
 			})
@@ -422,7 +422,7 @@ func TestRangeChecksAreReported(t *testing.T) {
 func TestRecipeAndWAVTogetherAreReported(t *testing.T) {
 	s := New("x", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "a",
 		Recipe: squareRecipe,
 		WAV: []byte("RIFF"),
@@ -436,7 +436,7 @@ func TestRecipeAndWAVTogetherAreReported(t *testing.T) {
 func TestSampleAndEnvelopeLoops(t *testing.T) {
 	s := New("demo", "", 1)
 
-	s.Instrument(Instrument{
+	s.Instrument({
 		Name: "pad",
 		Recipe: squareRecipe,
 		Loop: true,
@@ -510,7 +510,7 @@ func TestWAVSampleIsUsed(t *testing.T) {
 	}
 
 	s := New("x", "", 1)
-	ins := s.Instrument(Instrument{
+	ins := s.Instrument({
 		Name: "a",
 		WAV: file,
 		Loop: true,
@@ -537,12 +537,12 @@ func TestWriteLoadsBack(t *testing.T) {
 
 	s.Timing(4, 150)
 
-	lead := s.Instrument(Instrument{
+	lead := s.Instrument({
 		Name: "lead",
 		Recipe: squareRecipe,
 		Loop: true,
 		Pan: 64,
-		Envelope: []Point{
+		Envelope: {
 			{
 				X: 0,
 				Y: 64,
@@ -553,7 +553,7 @@ func TestWriteLoadsBack(t *testing.T) {
 			},
 		},
 	})
-	kick := s.Instrument(Instrument{
+	kick := s.Instrument({
 		Name: "kick",
 		Recipe: "Frames: 100\nLayer: sine 55 1\n",
 	})

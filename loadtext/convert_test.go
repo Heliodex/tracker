@@ -32,7 +32,7 @@ func TestTrackerRoundTrip(t *testing.T) {
 		t.Fatalf("load.Read: %v", err)
 	}
 
-	f.Head.TrackerName = [20]uint8{}
+	f.Head.TrackerName = {}
 
 	copy(f.Head.TrackerName[:], "me")
 

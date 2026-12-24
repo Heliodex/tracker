@@ -21,7 +21,7 @@ func TestBuildRejectsTextSong(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"build", "-no-opus", in}, nil, &stdout, &stderr); err == nil {
+	if err := run({"build", "-no-opus", in}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error for a text song")
 	}
 }
@@ -32,7 +32,7 @@ func TestBuildSongGo(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"build", "-no-opus", dir}, nil, &stdout, &stderr); err != nil {
+	if err := run({"build", "-no-opus", dir}, nil, &stdout, &stderr); err != nil {
 		t.Fatalf("build: %v\n%s", err, stderr.String())
 	}
 
@@ -49,7 +49,7 @@ func TestBuildSongGo(t *testing.T) {
 func TestBuildSongGoRejectsOutput(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"build", "-no-opus", "-o", "x.xm", "../../tracks/midnight-coffee"}, nil, &stdout, &stderr); err == nil {
+	if err := run({"build", "-no-opus", "-o", "x.xm", "../../tracks/midnight-coffee"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
 	}
 }
@@ -59,7 +59,7 @@ func TestExportFolder(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"export", "-d", dir, "../../track3.xm"}, nil, &stdout, &stderr); err != nil {
+	if err := run({"export", "-d", dir, "../../track3.xm"}, nil, &stdout, &stderr); err != nil {
 		t.Fatalf("export: %v", err)
 	}
 
@@ -81,7 +81,7 @@ func TestExportFolderAcceptsOutputFolder(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"export", "-o", dir, "../../track3.xm"}, nil, &stdout, &stderr); err != nil {
+	if err := run({"export", "-o", dir, "../../track3.xm"}, nil, &stdout, &stderr); err != nil {
 		t.Fatalf("export: %v", err)
 	}
 
@@ -93,7 +93,7 @@ func TestExportFolderAcceptsOutputFolder(t *testing.T) {
 func TestExportFolderRejectsBothFlags(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"export", "-d", t.TempDir(), "-o", t.TempDir(), "../../track3.xm"}, nil, &stdout, &stderr); err == nil {
+	if err := run({"export", "-d", t.TempDir(), "-o", t.TempDir(), "../../track3.xm"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
 	}
 }
@@ -110,7 +110,7 @@ func TestExportTextOnlyToStdout(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"export", xm}, nil, &stdout, &stderr); err != nil {
+	if err := run({"export", xm}, nil, &stdout, &stderr); err != nil {
 		t.Fatalf("export: %v", err)
 	}
 
@@ -170,7 +170,7 @@ func main() {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"opus", "-tracks", root, "-out", out}, nil, &stdout, &stderr); err != nil {
+	if err := run({"opus", "-tracks", root, "-out", out}, nil, &stdout, &stderr); err != nil {
 		t.Fatalf("opus: %v\n%s", err, stderr.String())
 	}
 
@@ -194,7 +194,7 @@ func TestRenderNeedsWavOutput(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"render", "-o", filepath.Join(dir, "other.txt"), in}, nil, &stdout, &stderr); err == nil {
+	if err := run({"render", "-o", filepath.Join(dir, "other.txt"), in}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error for a non-WAV output")
 	}
 }
@@ -210,7 +210,7 @@ func TestRenderRecipe(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"render", "-o", out, in}, nil, &stdout, &stderr); err != nil {
+	if err := run({"render", "-o", out, in}, nil, &stdout, &stderr); err != nil {
 		t.Fatalf("render: %v", err)
 	}
 
@@ -234,7 +234,7 @@ func TestRenderRefusesBesideRecipe(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"render", "-o", filepath.Join(dir, "lead.wav"), in}, nil, &stdout, &stderr); err == nil {
+	if err := run({"render", "-o", filepath.Join(dir, "lead.wav"), in}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
 	}
 }
@@ -259,7 +259,7 @@ func TestSongOpusName(t *testing.T) {
 func TestUnknownCommand(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 
-	if err := run([]string{"bogus"}, nil, &stdout, &stderr); err == nil {
+	if err := run({"bogus"}, nil, &stdout, &stderr); err == nil {
 		t.Error("expected an error")
 	}
 }

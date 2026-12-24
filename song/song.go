@@ -222,7 +222,7 @@ func (s *Song) Instrument(ins Instrument) *Instrument {
 // toText converts the instrument to the form the text format and XM writer use
 func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	if ins.pcm == nil {
-		return loadtext.Instrument{}, fmt.Errorf("instrument %q has no sample", ins.Name)
+		return {}, fmt.Errorf("instrument %q has no sample", ins.Name)
 	}
 
 	volume, pan, fadeout := ins.Volume, ins.Pan, ins.Fadeout
@@ -247,7 +247,7 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	// the envelope is always on, so a note off fades out, as it does in the original trackers
 	points := ins.Envelope
 	if len(points) == 0 {
-		points = []Point{
+		points = {
 			{
 				X: 0,
 				Y: 64,
@@ -256,12 +256,12 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	}
 
 	if len(points) > 12 {
-		return loadtext.Instrument{}, fmt.Errorf("instrument %q has more than 12 envelope points", ins.Name)
+		return {}, fmt.Errorf("instrument %q has more than 12 envelope points", ins.Name)
 	}
 
 	for _, pt := range points {
 		if pt.X < 0 || pt.X > 65535 || pt.Y < 0 || pt.Y > 64 {
-			return loadtext.Instrument{}, fmt.Errorf("instrument %q: envelope point %v is out of range", ins.Name, pt)
+			return {}, fmt.Errorf("instrument %q: envelope point %v is out of range", ins.Name, pt)
 		}
 
 		li.VolPoints = append(li.VolPoints, types.EnvPoint{
@@ -275,7 +275,7 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	if ins.EnvelopeLoop {
 		start, end := ins.EnvelopeLoopStart, ins.EnvelopeLoopEnd
 		if start < 0 || end < start || end >= len(points) {
-			return loadtext.Instrument{}, fmt.Errorf("instrument %q: envelope loop %d to %d is not between two of its %d points", ins.Name, start, end, len(points))
+			return {}, fmt.Errorf("instrument %q: envelope loop %d to %d is not between two of its %d points", ins.Name, start, end, len(points))
 		}
 
 		li.VolFlags |= 4
@@ -291,7 +291,7 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	}
 
 	if ins.LoopStart < 0 || length < 1 || ins.LoopStart+length > ins.frames {
-		return loadtext.Instrument{}, fmt.Errorf("instrument %q: sample loop from %d for %d frames is outside its %d frames", ins.Name, ins.LoopStart, length, ins.frames)
+		return {}, fmt.Errorf("instrument %q: sample loop from %d for %d frames is outside its %d frames", ins.Name, ins.LoopStart, length, ins.frames)
 	}
 
 	sample := loadtext.Sample{

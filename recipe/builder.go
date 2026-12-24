@@ -33,7 +33,7 @@ func (b *Builder) Eight() *Builder {
 }
 
 func (b *Builder) layer(wave string, freq, amp float64) *Builder {
-	b.layers = append(b.layers, builderLayer{
+	b.layers = append(b.layers, {
 		wave: wave,
 		freq: freq,
 		amp: amp,
@@ -74,7 +74,7 @@ func (b *Builder) Triangle(freq, amp float64) *Builder {
 
 // New starts a recipe with the given length in frames, at 16 bits
 func New(frames int) *Builder {
-	return &Builder{
+	return {
 		frames: frames,
 		sixteen: true,
 	}

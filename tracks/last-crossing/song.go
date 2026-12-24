@@ -245,7 +245,7 @@ func main() {
 	s.Gain(4)
 
 	k := &kit{
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "pad",
 			Builder: padRecipe,
 			Loop: true,
@@ -253,7 +253,7 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 0, 24, 64),
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "bass",
 			Builder: bassRecipe,
 			Loop: true,
@@ -261,7 +261,7 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 0, 2, 64),
 		}),
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "lead",
 			Builder: leadRecipe,
 			Loop: true,
@@ -270,28 +270,28 @@ func main() {
 			Envelope: song.Points(0, 0, 2, 64),
 			Fadeout: 512,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "bell",
 			Builder: bellRecipe,
 			Volume: 40,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 48, 0),
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "kick",
 			Builder: kickRecipe,
 			Volume: 58,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "snare",
 			Builder: snareRecipe,
 			Volume: 44,
 			Pan: 112,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "hat",
 			Builder: hatRecipe,
 			Volume: 30,
@@ -302,32 +302,32 @@ func main() {
 	add := func(sec section) *song.Pattern {
 		return newSection(s, k, sec)
 	}
-	intro := add(section{
+	intro := add({
 		padVol: 0x34,
 		bellVol: 0x30,
 	})
-	verseP := add(section{
+	verseP := add({
 		padVol: 0x24,
 		bassVol: 0x30,
 		drumStyle: 1,
 		leadVol: 0x30,
 		phrase: verse,
 	})
-	chorusP := add(section{
+	chorusP := add({
 		padVol: 0x2A,
 		bassVol: 0x40,
 		drumStyle: 2,
 		leadVol: 0x40,
 		phrase: chorus,
 	})
-	verse2P := add(section{
+	verse2P := add({
 		padVol: 0x28,
 		bassVol: 0x3A,
 		drumStyle: 1,
 		leadVol: 0x38,
 		phrase: verse2,
 	})
-	bridgeP := add(section{
+	bridgeP := add({
 		padVol: 0x28,
 		bassVol: 0x3A,
 		drumStyle: 1,
@@ -336,7 +336,7 @@ func main() {
 		phrase: bridge,
 	})
 	// the question again, softer, so the hook can land a third time at full strength
-	repriseP := add(section{
+	repriseP := add({
 		padVol: 0x26,
 		bassVol: 0x32,
 		drumStyle: 1,
@@ -344,14 +344,14 @@ func main() {
 		phrase: verse,
 	})
 	// the hook note for note, played louder and fuller than any chorus before it
-	finalChorusP := add(section{
+	finalChorusP := add({
 		padVol: 0x30,
 		bassVol: 0x44,
 		drumStyle: 2,
 		leadVol: 0x46,
 		phrase: chorus,
 	})
-	outro := add(section{
+	outro := add({
 		padVol: 0x22,
 		bassVol: 0x26,
 		leadVol: 0x30,

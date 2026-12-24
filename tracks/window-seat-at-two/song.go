@@ -261,27 +261,27 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "soft reed",
 			Builder: leadRecipe,
 			Loop: true,
 			Volume: 42,
 			Envelope: song.Points(0, 0, 3, 64, 34, 48, 52, 0),
 		}),
-		pluck: s.Instrument(song.Instrument{
+		pluck: s.Instrument({
 			Name: "glass pluck",
 			Builder: pluckRecipe,
 			Loop: true,
 			Volume: 34,
 			Envelope: song.Points(0, 64, 6, 0),
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "round bass",
 			Builder: bassRecipe,
 			Loop: true,
 			Volume: 50,
 		}),
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "felt pad",
 			Builder: padRecipe,
 			Loop: true,
@@ -289,25 +289,25 @@ func main() {
 			Envelope: song.Points(0, 0, 14, 64),
 			Fadeout: 1024,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "low thump",
 			Builder: kickRecipe,
 			Volume: 54,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "brush snap",
 			Builder: snareRecipe,
 			Volume: 42,
 			Envelope: song.Points(0, 64, 8, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "paper hat",
 			Builder: hatRecipe,
 			Volume: 28,
 			Envelope: song.Points(0, 64, 4, 0),
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "distant bell",
 			Builder: bellRecipe,
 			Loop: true,

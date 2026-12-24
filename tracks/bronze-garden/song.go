@@ -966,7 +966,7 @@ func main() {
 	gangsa := func(name string, cents float64, seed uint64) *song.Instrument {
 		f0 := base * math.Pow(2, cents/1200)
 
-		return s.Instrument(song.Instrument{
+		return s.Instrument({
 			Name: name,
 			WAV: toWAV(ringSample(2.0, f0, gangsaPartials, seed)),
 			Volume: 34,
@@ -974,25 +974,25 @@ func main() {
 		})
 	}
 	k := &kit{
-		gong: s.Instrument(song.Instrument{
+		gong: s.Instrument({
 			Name: "gong agung",
 			WAV: toWAV(gongSample(5.0, 65.406, 0x601)),
 			Volume: 48,
 			Pan: 128,
 		}),
-		kempur: s.Instrument(song.Instrument{
+		kempur: s.Instrument({
 			Name: "kempur",
 			WAV: toWAV(gongSample(3.4, 97.999, 0x602)),
 			Volume: 42,
 			Pan: 128,
 		}),
-		kempyang: s.Instrument(song.Instrument{
+		kempyang: s.Instrument({
 			Name: "kempyang",
 			WAV: toWAV(ringSample(1.0, 523.251, trompongPartials, 0x603)),
 			Volume: 34,
 			Pan: 128,
 		}),
-		kemong: s.Instrument(song.Instrument{
+		kemong: s.Instrument({
 			Name: "kemong",
 			WAV: toWAV(ringSample(1.6, 391.995, trompongPartials, 0x604)),
 			Volume: 34,
@@ -1000,25 +1000,25 @@ func main() {
 		}),
 		gangsaPolos: gangsa("gangsa polos", -5, 0x605),
 		gangsaSangsih: gangsa("gangsa sangsih", 5, 0x606),
-		jublag: s.Instrument(song.Instrument{
+		jublag: s.Instrument({
 			Name: "jublag",
 			WAV: toWAV(ringSample(2.8, 130.813, jublagPartials, 0x607)),
 			Volume: 38,
 			Pan: 128,
 		}),
-		jegogan: s.Instrument(song.Instrument{
+		jegogan: s.Instrument({
 			Name: "jegogan",
 			WAV: toWAV(ringSample(2.8, 65.406, jublagPartials, 0x608)),
 			Volume: 46,
 			Pan: 128,
 		}),
-		reyong: s.Instrument(song.Instrument{
+		reyong: s.Instrument({
 			Name: "reyong",
 			WAV: toWAV(ringSample(1.5, 523.251, reyongPartials, 0x609)),
 			Volume: 32,
 			Pan: 128,
 		}),
-		suling: s.Instrument(song.Instrument{
+		suling: s.Instrument({
 			Name: "suling",
 			WAV: toWAV(sulingSample(8192)),
 			Loop: true,
@@ -1027,31 +1027,31 @@ func main() {
 			Envelope: song.Points(0, 0, 6, 64, 48, 54),
 			Fadeout: 2048,
 		}),
-		trompong: s.Instrument(song.Instrument{
+		trompong: s.Instrument({
 			Name: "trompong",
 			WAV: toWAV(ringSample(2.4, 261.626, trompongPartials, 0x60A)),
 			Volume: 32,
 			Pan: 128,
 		}),
-		kendang: s.Instrument(song.Instrument{
+		kendang: s.Instrument({
 			Name: "kendang",
 			WAV: toWAV(kendangSample(0x60B)),
 			Volume: 50,
 			Pan: 128,
 		}),
-		ceng: s.Instrument(song.Instrument{
+		ceng: s.Instrument({
 			Name: "ceng-ceng",
 			WAV: toWAV(cengSample(0x60C)),
 			Volume: 28,
 			Pan: 128,
 		}),
-		kajar: s.Instrument(song.Instrument{
+		kajar: s.Instrument({
 			Name: "kajar",
-			WAV: toWAV(ringSample(0.6, 1046.502, []partial{{1, 0.52, 6.0}, {2.01, 0.20, 8.0}, {2.90, 0.10, 10.0}}, 0x60D)),
+			WAV: toWAV(ringSample(0.6, 1046.502, {{1, 0.52, 6.0}, {2.01, 0.20, 8.0}, {2.90, 0.10, 10.0}}, 0x60D)),
 			Volume: 28,
 			Pan: 128,
 		}),
-		air: s.Instrument(song.Instrument{
+		air: s.Instrument({
 			Name: "night air",
 			WAV: toWAV(airSample(8192, 0x60E)),
 			Loop: true,
@@ -1062,7 +1062,7 @@ func main() {
 		}),
 	}
 	patterns := []*song.Pattern{
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeD,
 			tempo: 100,
 			roots: rootsF,
@@ -1073,7 +1073,7 @@ func main() {
 			slowGongs: true,
 			sulingFrom: 0,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeA,
 			tempo: 112,
 			roots: rootsC,
@@ -1089,7 +1089,7 @@ func main() {
 			air: 0,
 			sulingFrom: 4,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeA,
 			tempo: 130,
 			roots: rootsC,
@@ -1107,7 +1107,7 @@ func main() {
 			dense: true,
 			fill: true,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeA,
 			tempo: 132,
 			roots: rootsC,
@@ -1127,7 +1127,7 @@ func main() {
 			fill: true,
 			roll: true,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeB,
 			tempo: 136,
 			roots: rootsF,
@@ -1145,7 +1145,7 @@ func main() {
 			dense: true,
 			fill: true,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeH,
 			tempo: 104,
 			roots: rootsF,
@@ -1161,7 +1161,7 @@ func main() {
 			fill: true,
 		}),
 		buildSection(s, k),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeC,
 			tempo: 148,
 			roots: rootsC,
@@ -1179,7 +1179,7 @@ func main() {
 			dense: true,
 			fill: true,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeC,
 			tempo: 150,
 			roots: rootsC,
@@ -1199,7 +1199,7 @@ func main() {
 			fill: true,
 			roll: true,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeB,
 			tempo: 142,
 			roots: rootsF,
@@ -1217,7 +1217,7 @@ func main() {
 			dense: true,
 			fill: true,
 		}),
-		sectionPattern(s, k, section{
+		sectionPattern(s, k, {
 			theme: themeE,
 			tempo: 116,
 			roots: rootsC,

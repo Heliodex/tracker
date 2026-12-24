@@ -655,7 +655,7 @@ func main() {
 
 	s.Timing(speed, tempo)
 
-	pad := s.Instrument(song.Instrument{
+	pad := s.Instrument({
 		Name: "dusk pad",
 		WAV: toWAV(padSample(8192, 0x1801)),
 		Loop: true,
@@ -664,7 +664,7 @@ func main() {
 		Envelope: song.Points(0, 0, 20, 64, 160, 54),
 		Fadeout: 4500,
 	})
-	bass := s.Instrument(song.Instrument{
+	bass := s.Instrument({
 		Name: "round bass",
 		WAV: toWAV(bassSample(4096)),
 		Loop: true,
@@ -673,57 +673,57 @@ func main() {
 		Envelope: song.Points(0, 0, 4, 64, 180, 58),
 		Fadeout: 6000,
 	})
-	kick := s.Instrument(song.Instrument{
+	kick := s.Instrument({
 		Name: "soft kick",
 		WAV: toWAV(kickSample(0x1802)),
 		Volume: 56,
 		Pan: 128,
 	})
-	snare := s.Instrument(song.Instrument{
+	snare := s.Instrument({
 		Name: "dust snare",
 		WAV: toWAV(snareSample(0x1803)),
 		Volume: 48,
 		Pan: 128,
 	})
-	hat := s.Instrument(song.Instrument{
+	hat := s.Instrument({
 		Name: "closed hat",
 		WAV: toWAV(hatSample(0x1804, 0.10, 58)),
 		Volume: 40,
 		Pan: 128,
 	})
-	open := s.Instrument(song.Instrument{
+	open := s.Instrument({
 		Name: "open hat",
 		WAV: toWAV(hatSample(0x1805, 0.34, 15)),
 		Volume: 38,
 		Pan: 128,
 	})
-	rim := s.Instrument(song.Instrument{
+	rim := s.Instrument({
 		Name: "wood click",
 		WAV: toWAV(rimSample()),
 		Volume: 32,
 		Pan: 128,
 	})
-	lead := s.Instrument(song.Instrument{
+	lead := s.Instrument({
 		Name: "tape keys",
 		WAV: toWAV(pluckSample(1.0, 0.075)),
 		Volume: 40,
 		Pan: 128,
 		Fadeout: 12000,
 	})
-	pluck := s.Instrument(song.Instrument{
+	pluck := s.Instrument({
 		Name: "glass pluck",
 		WAV: toWAV(pluckSample(0.55, 0.16)),
 		Volume: 32,
 		Pan: 128,
 		Fadeout: 10000,
 	})
-	crash := s.Instrument(song.Instrument{
+	crash := s.Instrument({
 		Name: "soft crash",
 		WAV: toWAV(crashSample(2.4, 0x1806, false)),
 		Volume: 34,
 		Pan: 128,
 	})
-	rise := s.Instrument(song.Instrument{
+	rise := s.Instrument({
 		Name: "reverse wash",
 		WAV: toWAV(crashSample(2.4, 0x1807, true)),
 		Volume: 30,

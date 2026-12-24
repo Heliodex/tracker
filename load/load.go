@@ -40,7 +40,7 @@ func ConvertSample8Bit(data []uint8) []uint8 {
 }
 
 func readHeaderPartial(r *bytes.Buffer) (xmh *ModuleHeader, err error) {
-	xmh = &ModuleHeader{}
+	xmh = {}
 
 	var sz uint32
 
@@ -143,7 +143,7 @@ func readHeader(r *bytes.Buffer) (xmh *ModuleHeader, err error) {
 
 func readInstrumentHeaderPartial(r *bytes.Buffer) (ih *InstrumentHeader, err error) {
 	// var ih InstrumentHeader
-	ih = &InstrumentHeader{}
+	ih = {}
 
 	var sz uint32
 
@@ -384,7 +384,7 @@ func readInstrumentHeader(r *bytes.Buffer) (ih *InstrumentHeader, err error) {
 }
 
 func readPatternHeaderPartial(r *bytes.Buffer) (ph *PatternHeader, err error) {
-	ph = &PatternHeader{}
+	ph = {}
 
 	var sz uint32
 
@@ -446,7 +446,7 @@ func Read(r *bytes.Buffer) (f *File, err error) {
 	}
 
 	// fmt.Println("reading0", bufoffset(r))
-	f = &File{
+	f = {
 		Head: *xmh,
 	}
 

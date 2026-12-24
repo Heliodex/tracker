@@ -1,3 +1,3 @@
 module github.com/Heliodex/tracker
 
-go 1.27.4
+go 1.28rc1

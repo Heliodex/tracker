@@ -70,7 +70,7 @@ func (p *Pattern) hit(row, ch int, note string, ins *Instrument, opts ...Opt) {
 	}
 
 	c := &p.rows[row][ch]
-	*c = loadtext.ChannelData{
+	*c = {
 		Note: uint8(n),
 	}
 

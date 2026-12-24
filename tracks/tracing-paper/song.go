@@ -560,7 +560,7 @@ func volume(row int) []song.Opt {
 		return nil
 	}
 
-	return []song.Opt{song.Vol(0x10 + 1 + (leadLevel-1)*row/(fadeRows-1))}
+	return {song.Vol(0x10 + 1 + (leadLevel-1)*row/(fadeRows-1))}
 }
 
 func main() {
@@ -590,7 +590,7 @@ func main() {
 	// the mix has headroom, but the original is much louder, so the render is raised by 6 dB
 	s.Gain(6)
 
-	lead := s.Instrument(song.Instrument{
+	lead := s.Instrument({
 		Name: "pluck",
 		Volume: leadLevel,
 		Builder: pluckRecipe,
@@ -598,7 +598,7 @@ func main() {
 		Pan: 176,
 		Envelope: song.Points(0, 64, 4, 40, 10, 0),
 	})
-	bass := s.Instrument(song.Instrument{
+	bass := s.Instrument({
 		Name: "sub",
 		Builder: bassRecipe,
 		Loop: true,
@@ -606,7 +606,7 @@ func main() {
 		Volume: otherLevel,
 		Pan: 128,
 	})
-	synth := s.Instrument(song.Instrument{
+	synth := s.Instrument({
 		Name: "synth",
 		Volume: synthLevel,
 		Builder: synthRecipe,
@@ -615,14 +615,14 @@ func main() {
 		// each chord, two bars long, swells in, holds, then fades out before the next one
 		Envelope: song.Points(0, 0, 24, 64, 120, 60, 180, 0),
 	})
-	snare := s.Instrument(song.Instrument{
+	snare := s.Instrument({
 		Name: "snare",
 		Volume: otherLevel,
 		Builder: snareRecipe,
 		Pan: 150,
 		Envelope: song.Points(0, 64, 2, 40, 12, 0),
 	})
-	melody := s.Instrument(song.Instrument{
+	melody := s.Instrument({
 		Name: "melody",
 		Volume: otherLevel,
 		Builder: melodyRecipe,
@@ -630,7 +630,7 @@ func main() {
 		Envelope: song.Points(0, 64, 48, 40, 96, 16, 144, 0),
 	})
 	// a saw and square with a sine octave, for the synth lead in the chorus the chorus melody sits between the pluck and the guitar
-	chorus := s.Instrument(song.Instrument{
+	chorus := s.Instrument({
 		Name: "chorus",
 		Volume: 32,
 		Builder: chorusRecipe,
@@ -638,11 +638,11 @@ func main() {
 		Pan: 80,
 		Envelope: song.Points(0, 64, 6, 56, 40, 40, 80, 0),
 	})
-	clap := s.Instrument(song.Instrument{
+	clap := s.Instrument({
 		Name: "clap",
 		WAV: toWAV(clapSample()),
 	})
-	guitar := s.Instrument(song.Instrument{
+	guitar := s.Instrument({
 		Name: "guitar",
 		// a little under full volume, holding full level for as long as possible, then fading out to silence over the last two seconds of the sample
 		WAV: toWAV(guitarSample()),
@@ -650,13 +650,13 @@ func main() {
 		Pan: 128,
 		Envelope: song.Points(0, 64, 96, 64, 192, 0),
 	})
-	kick := s.Instrument(song.Instrument{
+	kick := s.Instrument({
 		Name: "kick",
 		// the main percussion, at full volume, in the style of a MilkySynth kick
 		WAV: toWAV(kickSample()),
 		Pan: 128,
 	})
-	hat := s.Instrument(song.Instrument{
+	hat := s.Instrument({
 		Name: "hat",
 		Builder: hatRecipe,
 		// layered on top of the kick, at full volume
@@ -664,7 +664,7 @@ func main() {
 		Pan: 200,
 		Envelope: song.Points(0, 64, 3, 0),
 	})
-	pad := s.Instrument(song.Instrument{
+	pad := s.Instrument({
 		Name: "pad",
 		Builder: padRecipe,
 		Loop: true,
@@ -674,7 +674,7 @@ func main() {
 		Envelope: song.Points(0, 0, 8, 44, 30, 52),
 	})
 	// from pattern 6 row 0x60 on, the sub, pad and synth are these airy copies, which fade in once and then stay level
-	subLoud := s.Instrument(song.Instrument{
+	subLoud := s.Instrument({
 		Name: "sub loud",
 		Volume: 4,
 		Builder: airySubRecipe,
@@ -682,7 +682,7 @@ func main() {
 		Pan: 128,
 		Envelope: song.Points(0, 0, 48, 64),
 	})
-	padLoud := s.Instrument(song.Instrument{
+	padLoud := s.Instrument({
 		Name: "pad loud",
 		Volume: 3,
 		Builder: airyPadRecipe,
@@ -690,7 +690,7 @@ func main() {
 		Pan: 80,
 		Envelope: song.Points(0, 0, 48, 64),
 	})
-	synthLoud := s.Instrument(song.Instrument{
+	synthLoud := s.Instrument({
 		Name: "synth loud",
 		Volume: 4,
 		Builder: airySynthRecipe,
@@ -763,7 +763,7 @@ func main() {
 	copy(guitarNotes[9*barsPerPattern*song.RowsPerBar+0x70:10*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
 
 	// pattern 9 ends the chorus with C5, a rest, C#5 and a rest, two rows each, from row 0x78
-	copy(chorusNotes[9*barsPerPattern*song.RowsPerBar+120:10*barsPerPattern*song.RowsPerBar], []string{"C5", "C5", ".", ".", "C#5", "C#5", ".", "."})
+	copy(chorusNotes[9*barsPerPattern*song.RowsPerBar+120:10*barsPerPattern*song.RowsPerBar], {"C5", "C5", ".", ".", "C#5", "C#5", ".", "."})
 
 	// pattern 10 is the second pass of pattern 7, a copy of it on every channel without the guitar's first note
 	for _, c := range channels {

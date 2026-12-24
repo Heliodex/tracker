@@ -729,7 +729,7 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "saw lead",
 			Builder: leadRecipe,
 			OffCycle: true,
@@ -739,14 +739,14 @@ func main() {
 			Envelope: song.Points(0, 0, 1, 64),
 			Fadeout: 512,
 		}),
-		arp: s.Instrument(song.Instrument{
+		arp: s.Instrument({
 			Name: "arp",
 			Builder: arpRecipe,
 			Volume: 34,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 5, 0),
 		}),
-		pluck: s.Instrument(song.Instrument{
+		pluck: s.Instrument({
 			Name: "pluck",
 			Builder: pluckRecipe,
 			Volume: 32,
@@ -754,7 +754,7 @@ func main() {
 			Envelope: song.Points(0, 64, 10, 0),
 			Fadeout: 512,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "rolling bass",
 			Builder: bassRecipe,
 			OffCycle: true,
@@ -763,7 +763,7 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 0, 2, 64),
 		}),
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "wide pad",
 			Builder: padRecipe,
 			OffCycle: true,
@@ -773,42 +773,42 @@ func main() {
 			Envelope: song.Points(0, 0, 20, 64),
 			Fadeout: 1024,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "kick",
 			Builder: kickRecipe,
 			Volume: 58,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "clap",
 			Builder: snareRecipe,
 			Volume: 42,
 			Pan: 136,
 			Envelope: song.Points(0, 64, 16, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "closed hat",
 			Builder: hatRecipe,
 			Volume: 30,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
-		openHat: s.Instrument(song.Instrument{
+		openHat: s.Instrument({
 			Name: "open hat",
 			Builder: openHatRecipe,
 			Volume: 26,
 			Pan: 208,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
-		crash: s.Instrument(song.Instrument{
+		crash: s.Instrument({
 			Name: "crash",
 			Builder: crashRecipe,
 			Volume: 26,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 64, 0),
 		}),
-		riser: s.Instrument(song.Instrument{
+		riser: s.Instrument({
 			Name: "riser",
 			Builder: riserRecipe,
 			Volume: 22,

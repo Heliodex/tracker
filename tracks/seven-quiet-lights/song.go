@@ -255,27 +255,27 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "night signal",
 			Builder: recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.34).Saw(recipe.Note(1024, "C-5"), 0.10).Sine(recipe.Note(1024, "C-3"), 0.08),
 			Loop: true,
 			Volume: 42,
 			Envelope: song.Points(0, 0, 3, 64, 34, 48, 52, 0),
 		}),
-		pluck: s.Instrument(song.Instrument{
+		pluck: s.Instrument({
 			Name: "glass pulse",
 			Builder: recipe.New(256).Square(recipe.Note(256, "C-4"), 0.20).Duty(0.25).Sine(recipe.Note(256, "C-5"), 0.10),
 			Loop: true,
 			Volume: 34,
 			Envelope: song.Points(0, 64, 6, 0),
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "deep current",
 			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.52).Triangle(recipe.Note(1024, "C-3"), 0.18),
 			Loop: true,
 			Volume: 50,
 		}),
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "blue haze",
 			Builder: recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.18).Sine(recipe.Note(1024, "C-3"), 0.12).Saw(recipe.Note(1024, "C-5"), 0.04),
 			Loop: true,
@@ -283,26 +283,26 @@ func main() {
 			Envelope: song.Points(0, 0, 14, 64),
 			Fadeout: 1024,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "far beacon",
 			Builder: recipe.New(2048).Sine(recipe.Note(2048, "C-4"), 0.34).Sine(recipe.Note(2048, "C-5"), 0.15).Sine(recipe.Note(2048, "G-5"), 0.06),
 			Loop: true,
 			Volume: 30,
 			Envelope: song.Points(0, 64, 18, 0),
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "soft thud",
 			Builder: recipe.New(recipe.Frames(0.32)).Sine(135, 0.75).Sine(270, 0.16).NoiseLevel(0.08),
 			Volume: 54,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
-		rim: s.Instrument(song.Instrument{
+		rim: s.Instrument({
 			Name: "wood click",
 			Builder: recipe.New(recipe.Frames(0.20)).NoiseLevel(0.46).Triangle(190, 0.18),
 			Volume: 42,
 			Envelope: song.Points(0, 64, 8, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "paper hiss",
 			Builder: recipe.New(recipe.Frames(0.07)).NoiseLevel(0.62),
 			Volume: 28,

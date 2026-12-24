@@ -214,7 +214,7 @@ func (w pattern) bass(b int, cb chordBar, notes []string, vol int) {
 func chorusBass(cb chordBar) []string {
 	oct := octaveUp(cb.bass)
 
-	return []string{cb.bass, oct, cb.bass, oct, cb.bass, fifthUp(cb.bass), oct, cb.bass}
+	return {cb.bass, oct, cb.bass, oct, cb.bass, fifthUp(cb.bass), oct, cb.bass}
 }
 
 // crash plays a crash on the fx channel
@@ -424,7 +424,7 @@ func verseBass(cb chordBar) []string {
 	oct := octaveUp(cb.bass)
 	fifth := fifthUp(cb.bass)
 
-	return []string{cb.bass, cb.bass, oct, cb.bass, cb.bass, fifth, oct, cb.bass}
+	return {cb.bass, cb.bass, oct, cb.bass, cb.bass, fifth, oct, cb.bass}
 }
 
 // breakdownClose leads back into verse 1: the arp swells, the bass returns, hats come back and a snare pickup rolls into the verse
@@ -613,14 +613,14 @@ func main() {
 	s.Timing(speed, tempo)
 
 	k := &kit{
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "pulse lead",
 			Builder: leadRecipe,
 			Loop: true,
 			Volume: 48,
 			Pan: 112,
 		}),
-		arp: s.Instrument(song.Instrument{
+		arp: s.Instrument({
 			Name: "arp",
 			Builder: arpRecipe,
 			Loop: true,
@@ -628,21 +628,21 @@ func main() {
 			Pan: 184,
 			Envelope: song.Points(0, 64, 5, 18),
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "triangle bass",
 			Builder: bassRecipe,
 			Loop: true,
 			Volume: 60,
 			Pan: 80,
 		}),
-		harm: s.Instrument(song.Instrument{
+		harm: s.Instrument({
 			Name: "pulse harm",
 			Builder: harmRecipe,
 			Loop: true,
 			Volume: 44,
 			Pan: 48,
 		}),
-		mellow: s.Instrument(song.Instrument{
+		mellow: s.Instrument({
 			Name: "mellow lead",
 			Builder: mellowRecipe,
 			Loop: true,
@@ -650,35 +650,35 @@ func main() {
 			Pan: 120,
 			Envelope: song.Points(0, 0, 4, 56),
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "kick",
 			Builder: kickRecipe,
 			Volume: 64,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 10, 0),
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "snare",
 			Builder: snareRecipe,
 			Volume: 52,
 			Pan: 176,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "hat",
 			Builder: hatRecipe,
 			Volume: 36,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 3, 0),
 		}),
-		openHat: s.Instrument(song.Instrument{
+		openHat: s.Instrument({
 			Name: "open hat",
 			Builder: openHatRecipe,
 			Volume: 32,
 			Pan: 128,
 			Envelope: song.Points(0, 64, 14, 0),
 		}),
-		crash: s.Instrument(song.Instrument{
+		crash: s.Instrument({
 			Name: "crash",
 			Builder: crashRecipe,
 			// looped, so the noise keeps sounding while the envelope decays to zero at about 1.6 seconds
@@ -687,7 +687,7 @@ func main() {
 			Pan: 128,
 			Envelope: song.Points(0, 64, 24, 30, 96, 0),
 		}),
-		tom: s.Instrument(song.Instrument{
+		tom: s.Instrument({
 			Name: "tom",
 			Builder: tomRecipe,
 			Volume: 48,

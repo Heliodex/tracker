@@ -223,11 +223,11 @@ func (c *conv) channelPans(tf *loadtext.TextFormat, hdr []byte) {
 func (c *conv) envelope(off int, what string) (envelope, error) {
 	b, err := get(c.d, off, envLen)
 	if err != nil {
-		return envelope{}, err
+		return {}, err
 	}
 
 	if b[0]&1 == 0 {
-		return envelope{}, nil
+		return {}, nil
 	}
 
 	env := envelope{
@@ -453,7 +453,7 @@ func (c *conv) sample(n int, instPan byte) (loadtext.Sample, [4]uint8, bool, err
 
 	copy(s.Name[:], h[0x14:0x14+22])
 
-	vib = [4]uint8{h[0x4C], h[0x4D], h[0x4E], h[0x4F]}
+	vib = {h[0x4C], h[0x4D], h[0x4E], h[0x4F]}
 
 	return s, vib, true, nil
 }
@@ -494,8 +494,8 @@ func (c *conv) instrument(off int) (loadtext.Instrument, error) {
 
 	if vol.flags == 0 {
 		// with no volume envelope, a flat one is kept on, which lets a note off fade out
-		vol = envelope{
-			points: []types.EnvPoint{
+		vol = {
+			points: {
 				{
 					X: 0,
 					Y: 64,

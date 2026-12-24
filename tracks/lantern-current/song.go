@@ -331,7 +331,7 @@ func main() {
 
 	s.Timing(speed, tempo)
 
-	pad := s.Instrument(song.Instrument{
+	pad := s.Instrument({
 		Name: "blue hour pad",
 		Builder: recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.42).Triangle(recipe.Note(512, "C-5"), 0.18).Sine(recipe.Note(512, "G-5"), 0.07),
 		Loop: true,
@@ -339,7 +339,7 @@ func main() {
 		Envelope: song.Points(0, 0, 18, 64, 160, 50),
 		Fadeout: 3600,
 	})
-	bass := s.Instrument(song.Instrument{
+	bass := s.Instrument({
 		Name: "felt bass",
 		Builder: recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.7).Triangle(recipe.Note(512, "C-3"), 0.2),
 		Loop: true,
@@ -347,39 +347,39 @@ func main() {
 		Envelope: song.Points(0, 0, 3, 64, 120, 52),
 		Fadeout: 5000,
 	})
-	kick := s.Instrument(song.Instrument{
+	kick := s.Instrument({
 		Name: "low thump",
 		Builder: recipe.New(recipe.Frames(0.42)).Sine(100, 0.62).Sweep(43, 0.045).Sine(200, 0.14).Sweep(92, 0.04).Triangle(50, 0.16).NoiseLevel(0.08),
 		Volume: 52,
 		Envelope: song.Points(0, 64, 8, 0),
 	})
-	snare := s.Instrument(song.Instrument{
+	snare := s.Instrument({
 		Name: "brush snare",
 		Builder: recipe.New(recipe.Frames(0.32)).NoiseLevel(0.46).Sine(185, 0.28).Sweep(135, 0.06).Sine(340, 0.10).Sweep(255, 0.05).Triangle(95, 0.16),
 		Volume: 44,
 		Envelope: song.Points(0, 64, 6, 0),
 	})
-	hat := s.Instrument(song.Instrument{
+	hat := s.Instrument({
 		Name: "soft shaker",
 		Builder: recipe.New(recipe.Frames(0.24)).NoiseLevel(0.55).Sine(3100, 0.10).Triangle(2400, 0.08).Sine(3900, 0.06),
 		Volume: 40,
 		Envelope: song.Points(0, 64, 5, 30, 9, 0),
 	})
-	bell := s.Instrument(song.Instrument{
+	bell := s.Instrument({
 		Name: "tin bell",
 		Builder: recipe.New(recipe.Frames(0.72)).Sine(261.625, 0.62).Sine(698.3, 0.19).Sine(1021.7, 0.08),
 		Volume: 42,
 		Envelope: song.Points(0, 64, 2, 46, 7, 0),
 		Fadeout: 9000,
 	})
-	pluck := s.Instrument(song.Instrument{
+	pluck := s.Instrument({
 		Name: "felt pluck",
 		Builder: recipe.New(recipe.Frames(0.48)).Sine(261.625, 0.66).Sine(523.25, 0.17).Sine(784.875, 0.06),
 		Volume: 38,
 		Envelope: song.Points(0, 64, 2, 42, 5, 0),
 		Fadeout: 7000,
 	})
-	wash := s.Instrument(song.Instrument{
+	wash := s.Instrument({
 		Name: "rain wash",
 		Builder: recipe.New(recipe.Frames(1.8)).NoiseLevel(0.30).Sine(55, 0.10).Triangle(110, 0.05),
 		Volume: 30,

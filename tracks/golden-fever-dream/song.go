@@ -1192,14 +1192,14 @@ func main() {
 	cym := cymbalSample(1.8, 0x5005)
 	rim := rimSample()
 	arp := arpSample(0.8, 0x6006)
-	stabMaj := stabSample(0.7, []float64{1, 1.1892, 1.4983})
-	stabMin := stabSample(0.7, []float64{1, 1.1225, 1.4983})
+	stabMaj := stabSample(0.7, {1, 1.1892, 1.4983})
+	stabMin := stabSample(0.7, {1, 1.1225, 1.4983})
 	lead := leadSample(1.5, 0xCAFE)
 	bell := bellSample(1.4)
 	riser := reverseSamples(cymbalSample(60.0/float64(tempo)*8, 0x7007))
 	boom := boomSample()
 	k := &kit{
-		pad: s.Instrument(song.Instrument{
+		pad: s.Instrument({
 			Name: "drifting pad",
 			WAV: toWAV(pad),
 			Loop: true,
@@ -1208,7 +1208,7 @@ func main() {
 			Envelope: song.Points(0, 0, 6, 64),
 			Fadeout: 2048,
 		}),
-		warm: s.Instrument(song.Instrument{
+		warm: s.Instrument({
 			Name: "warm vowel pad",
 			WAV: toWAV(voicePad),
 			Loop: true,
@@ -1217,7 +1217,7 @@ func main() {
 			Envelope: song.Points(0, 0, 8, 64),
 			Fadeout: 2048,
 		}),
-		air: s.Instrument(song.Instrument{
+		air: s.Instrument({
 			Name: "night air",
 			WAV: toWAV(air),
 			Loop: true,
@@ -1226,20 +1226,20 @@ func main() {
 			Envelope: song.Points(0, 0, 16, 56),
 			Fadeout: 1024,
 		}),
-		lead: s.Instrument(song.Instrument{
+		lead: s.Instrument({
 			Name: "golden voice",
 			WAV: toWAV(lead),
 			Volume: 18,
 			Pan: 112,
 			Fadeout: 512,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "glass bell",
 			WAV: toWAV(bell),
 			Volume: 26,
 			Pan: 156,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "round bass",
 			WAV: toWAV(bass),
 			Loop: true,
@@ -1248,67 +1248,67 @@ func main() {
 			Envelope: song.Points(0, 0, 2, 64),
 			Fadeout: 512,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "deep kick",
 			WAV: toWAV(kick),
 			Volume: 52,
 			Pan: 128,
 		}),
-		snare: s.Instrument(song.Instrument{
+		snare: s.Instrument({
 			Name: "soft snare",
 			WAV: toWAV(snare),
 			Volume: 42,
 			Pan: 136,
 		}),
-		hat: s.Instrument(song.Instrument{
+		hat: s.Instrument({
 			Name: "closed hat",
 			WAV: toWAV(hat),
 			Volume: 44,
 			Pan: 168,
 		}),
-		open: s.Instrument(song.Instrument{
+		open: s.Instrument({
 			Name: "open hat",
 			WAV: toWAV(open),
 			Volume: 40,
 			Pan: 96,
 		}),
-		cym: s.Instrument(song.Instrument{
+		cym: s.Instrument({
 			Name: "soft cymbal",
 			WAV: toWAV(cym),
 			Volume: 38,
 			Pan: 128,
 		}),
-		rim: s.Instrument(song.Instrument{
+		rim: s.Instrument({
 			Name: "rim click",
 			WAV: toWAV(rim),
 			Volume: 36,
 			Pan: 152,
 		}),
-		arp: s.Instrument(song.Instrument{
+		arp: s.Instrument({
 			Name: "plucked arp",
 			WAV: toWAV(arp),
 			Volume: 38,
 			Pan: 128,
 		}),
-		stabMaj: s.Instrument(song.Instrument{
+		stabMaj: s.Instrument({
 			Name: "major stab",
 			WAV: toWAV(stabMaj),
 			Volume: 36,
 			Pan: 128,
 		}),
-		stabMin: s.Instrument(song.Instrument{
+		stabMin: s.Instrument({
 			Name: "minor stab",
 			WAV: toWAV(stabMin),
 			Volume: 36,
 			Pan: 128,
 		}),
-		riser: s.Instrument(song.Instrument{
+		riser: s.Instrument({
 			Name: "reverse wash",
 			WAV: toWAV(riser),
 			Volume: 40,
 			Pan: 128,
 		}),
-		boom: s.Instrument(song.Instrument{
+		boom: s.Instrument({
 			Name: "sub boom",
 			WAV: toWAV(boom),
 			Volume: 34,

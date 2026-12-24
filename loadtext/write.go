@@ -31,7 +31,7 @@ func formatCell(c ChannelData) (string, error) {
 		return "", fmt.Errorf("note outside range: %d", c.Note)
 	}
 
-	return strings.Join([]string{
+	return strings.Join({
 		types.Note(c.Note).String(),
 		formatHex(c.Instrument),
 		formatHex(c.Volume),

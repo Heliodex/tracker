@@ -4,7 +4,7 @@ import "fmt"
 
 func ExamplePattern_HitBar() {
 	s := New("demo", "me", 1)
-	lead := s.Instrument(Instrument{
+	lead := s.Instrument({
 		Name: "lead",
 		Recipe: "Frames: 256\nLayer: square 261.34375 0.5\n",
 	})
@@ -22,7 +22,7 @@ func ExampleTryTriad() {
 
 func ExampleVolPan() {
 	s := New("demo", "me", 1)
-	lead := s.Instrument(Instrument{
+	lead := s.Instrument({
 		Name: "lead",
 		Recipe: "Frames: 256\nLayer: square 261.34375 0.5\n",
 	})

@@ -260,8 +260,8 @@ func keysBar(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 }
 
 func makeKit(s *song.Song) *kit {
-	return &kit{
-		pad: s.Instrument(song.Instrument{
+	return {
+		pad: s.Instrument({
 			Name: "moss pad",
 			Builder: recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.32).Triangle(recipe.Note(512, "C-4"), 0.20).Sine(recipe.Note(512, "G-4"), 0.08),
 			Loop: true,
@@ -269,13 +269,13 @@ func makeKit(s *song.Song) *kit {
 			Envelope: song.Points(0, 0, 24, 64, 150, 52),
 			Fadeout: 3600,
 		}),
-		keys: s.Instrument(song.Instrument{
+		keys: s.Instrument({
 			Name: "felt piano",
 			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.38).Sine(recipe.Note(1024, "C-5"), 0.12).Triangle(recipe.Note(1024, "C-4"), 0.10),
 			Volume: 45,
 			Fadeout: 9000,
 		}),
-		bass: s.Instrument(song.Instrument{
+		bass: s.Instrument({
 			Name: "round bass",
 			Builder: recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.58).Triangle(recipe.Note(512, "C-3"), 0.16),
 			Loop: true,
@@ -283,33 +283,33 @@ func makeKit(s *song.Song) *kit {
 			Envelope: song.Points(0, 0, 3, 64, 120, 48),
 			Fadeout: 6500,
 		}),
-		bell: s.Instrument(song.Instrument{
+		bell: s.Instrument({
 			Name: "wood bell",
 			Builder: recipe.New(recipe.Frames(1.6)).Sine(261.625, 0.52).Sine(698.3, 0.16).Sine(1046.5, 0.07),
 			Volume: 37,
 			Envelope: song.Points(0, 64, 2, 48, 7, 0),
 			Fadeout: 11000,
 		}),
-		pluck: s.Instrument(song.Instrument{
+		pluck: s.Instrument({
 			Name: "soft pluck",
 			Builder: recipe.New(recipe.Frames(0.55)).Sine(261.625, 0.56).Sine(523.25, 0.16).Sine(784.875, 0.07),
 			Volume: 34,
 			Envelope: song.Points(0, 64, 2, 36, 5, 0),
 			Fadeout: 8000,
 		}),
-		kick: s.Instrument(song.Instrument{
+		kick: s.Instrument({
 			Name: "soft kick",
 			Builder: recipe.New(recipe.Frames(0.45)).Sine(80, 0.78).Sweep(38, 0.06),
 			Volume: 52,
 			Envelope: song.Points(0, 64, 8, 0),
 		}),
-		brush: s.Instrument(song.Instrument{
+		brush: s.Instrument({
 			Name: "brush tap",
 			Builder: recipe.New(recipe.Frames(0.20)).NoiseLevel(0.35).Sine(190, 0.10),
 			Volume: 38,
 			Envelope: song.Points(0, 64, 5, 0),
 		}),
-		shaker: s.Instrument(song.Instrument{
+		shaker: s.Instrument({
 			Name: "quiet shaker",
 			Builder: recipe.New(recipe.Frames(0.10)).NoiseLevel(0.48),
 			Volume: 24,

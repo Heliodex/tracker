@@ -85,25 +85,25 @@ func (l layer) cycles(t float64) float64 {
 func parseLayer(value string) (layer, error) {
 	fields := strings.Fields(value)
 	if len(fields) < 2 {
-		return layer{}, fmt.Errorf("layer needs a wave, frequency and amplitude, got %q", value)
+		return {}, fmt.Errorf("layer needs a wave, frequency and amplitude, got %q", value)
 	}
 
 	var l layer
 
 	w, ok := waveNames[fields[0]]
 	if !ok {
-		return layer{}, fmt.Errorf("unknown wave %q", fields[0])
+		return {}, fmt.Errorf("unknown wave %q", fields[0])
 	}
 
 	l.wave = w
 
 	if w == noise && len(fields) == 2 {
 		// noise has no pitch, so the frequency is optional in text. Keep a safe one for the layer record.
-		fields = []string{fields[0], "1000", fields[1]}
+		fields = {fields[0], "1000", fields[1]}
 	}
 
 	if len(fields) < 3 {
-		return layer{}, fmt.Errorf("layer needs a wave, frequency and amplitude, got %q", value)
+		return {}, fmt.Errorf("layer needs a wave, frequency and amplitude, got %q", value)
 	}
 
 	if w == noise {
@@ -112,7 +112,7 @@ func parseLayer(value string) (layer, error) {
 	} else {
 		freq, err := strconv.ParseFloat(fields[1], 64)
 		if err != nil || freq <= 0 || freq > MaxFrequency {
-			return layer{}, fmt.Errorf("frequency must be above 0 and at most %d Hz (Rate / 2), got %q", MaxFrequency, fields[1])
+			return {}, fmt.Errorf("frequency must be above 0 and at most %d Hz (Rate / 2), got %q", MaxFrequency, fields[1])
 		}
 
 		l.freq = freq
@@ -120,7 +120,7 @@ func parseLayer(value string) (layer, error) {
 
 	amp, err := strconv.ParseFloat(fields[2], 64)
 	if err != nil || amp < 0 || amp > 1 {
-		return layer{}, fmt.Errorf("amplitude must be between 0 and 1, got %q", fields[2])
+		return {}, fmt.Errorf("amplitude must be between 0 and 1, got %q", fields[2])
 	}
 
 	l.amp = amp
@@ -129,22 +129,22 @@ func parseLayer(value string) (layer, error) {
 	for _, opt := range fields[3:] {
 		key, v, ok := strings.Cut(opt, "=")
 		if !ok {
-			return layer{}, fmt.Errorf("expected option 'key=value', got %q", opt)
+			return {}, fmt.Errorf("expected option 'key=value', got %q", opt)
 		}
 
 		f, err := strconv.ParseFloat(v, 64)
 		if err != nil {
-			return layer{}, fmt.Errorf("invalid %s value %q", key, v)
+			return {}, fmt.Errorf("invalid %s value %q", key, v)
 		}
 
 		switch key {
 		case "duty":
 			if w != square {
-				return layer{}, errors.New("duty only applies to square waves")
+				return {}, errors.New("duty only applies to square waves")
 			}
 
 			if f < 0 || f > 1 {
-				return layer{}, fmt.Errorf("duty must be between 0 and 1, got %q", v)
+				return {}, fmt.Errorf("duty must be between 0 and 1, got %q", v)
 			}
 
 			l.duty = f
@@ -152,27 +152,27 @@ func parseLayer(value string) (layer, error) {
 			l.phase = f
 		case "sweep":
 			if w == noise {
-				return layer{}, errors.New("sweep only applies to pitched waves")
+				return {}, errors.New("sweep only applies to pitched waves")
 			}
 
 			if f <= 0 || f > MaxFrequency {
-				return layer{}, fmt.Errorf("sweep must be above 0 and at most %d Hz (Rate / 2), got %q", MaxFrequency, v)
+				return {}, fmt.Errorf("sweep must be above 0 and at most %d Hz (Rate / 2), got %q", MaxFrequency, v)
 			}
 
 			l.sweepTo = f
 		case "sweep_time":
 			if f <= 0 {
-				return layer{}, fmt.Errorf("sweep_time must be above 0, got %q", v)
+				return {}, fmt.Errorf("sweep_time must be above 0, got %q", v)
 			}
 
 			l.sweepTime = f
 		default:
-			return layer{}, fmt.Errorf("unknown option %q", key)
+			return {}, fmt.Errorf("unknown option %q", key)
 		}
 	}
 
 	if l.sweepTo == 0 != (l.sweepTime == 0) {
-		return layer{}, errors.New("sweep and sweep_time must be given together")
+		return {}, errors.New("sweep and sweep_time must be given together")
 	}
 
 	return l, nil

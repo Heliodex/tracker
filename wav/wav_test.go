@@ -12,7 +12,7 @@ func TestDecodeRejectsNonWAV(t *testing.T) {
 }
 
 func TestDecodeRejectsStereo(t *testing.T) {
-	file, err := Encode([]uint8{1, 2}, false)
+	file, err := Encode({1, 2}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +27,7 @@ func TestDecodeRejectsStereo(t *testing.T) {
 
 func TestEightBitIsUnsignedInFile(t *testing.T) {
 	// XM value -128 (0x80) is the lowest sample, which is 0 in unsigned WAV
-	file, err := Encode([]uint8{0x80}, false)
+	file, err := Encode({0x80}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func TestEightBitIsUnsignedInFile(t *testing.T) {
 }
 
 func TestOdd16BitRejected(t *testing.T) {
-	if _, err := Encode([]uint8{1, 2, 3}, true); err == nil {
+	if _, err := Encode({1, 2, 3}, true); err == nil {
 		t.Error("expected an error")
 	}
 }

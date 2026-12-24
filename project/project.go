@@ -105,7 +105,7 @@ func Export(f *types.File, dir string, force bool) error {
 				return fmt.Errorf("instrument %d sample %d: %w", i, s, err)
 			}
 
-			wavs = append(wavs, outFile{base + ".wav", data})
+			wavs = append(wavs, {base + ".wav", data})
 		}
 	}
 

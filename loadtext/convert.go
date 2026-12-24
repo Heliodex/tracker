@@ -21,7 +21,7 @@ const (
 // sampleFromXM converts an XM sample header to a sample, with loop points converted from bytes to frames
 func sampleFromXM(sh *types.SampleHeader) (Sample, error) {
 	if sh.Flags&types.SampleFlagStereo != 0 {
-		return Sample{}, errors.New("stereo samples are not supported")
+		return {}, errors.New("stereo samples are not supported")
 	}
 
 	var bytesPerFrame uint32 = 1
@@ -32,10 +32,10 @@ func sampleFromXM(sh *types.SampleHeader) (Sample, error) {
 	}
 
 	if sh.LoopStart%bytesPerFrame != 0 || sh.LoopLength%bytesPerFrame != 0 {
-		return Sample{}, errors.New("loop point is not aligned to a sample frame")
+		return {}, errors.New("loop point is not aligned to a sample frame")
 	}
 
-	return Sample{
+	return {
 		Name: sh.Name,
 		Volume: sh.Volume,
 		Finetune: sh.Finetune,
@@ -52,7 +52,7 @@ func sampleFromXM(sh *types.SampleHeader) (Sample, error) {
 // instrumentFromXM converts an XM instrument header to an instrument
 func instrumentFromXM(ih *types.InstrumentHeader) (Instrument, error) {
 	if ih.VolPoints > maxEnvPoints || ih.PanPoints > maxEnvPoints {
-		return Instrument{}, fmt.Errorf("more than %d envelope points", maxEnvPoints)
+		return {}, fmt.Errorf("more than %d envelope points", maxEnvPoints)
 	}
 
 	ins := Instrument{
@@ -114,7 +114,7 @@ func FromFile(f *types.File) (*TextFormat, error) {
 			cells := make([]ChannelData, len(row))
 
 			for c, cd := range row {
-				cells[c] = ChannelData{
+				cells[c] = {
 					Note: uint8(cd.Note),
 					Instrument: cd.Instrument,
 					Volume: cd.Volume,
@@ -152,11 +152,11 @@ func sampleToXM(s *Sample) (types.SampleHeader, error) {
 		flags |= types.SampleFlag16Bit
 
 		if len(s.Data)%2 != 0 {
-			return types.SampleHeader{}, errors.New("16-bit sample data has an odd length")
+			return {}, errors.New("16-bit sample data has an odd length")
 		}
 	}
 
-	return types.SampleHeader{
+	return {
 		Length: uint32(len(s.Data)),
 		LoopStart: s.LoopStart * bytesPerFrame,
 		LoopLength: s.LoopLength * bytesPerFrame,
@@ -290,7 +290,7 @@ func (tf *TextFormat) ToFile() (*types.File, error) {
 			cells := make(types.PatternRow, len(row))
 
 			for c, cd := range row {
-				cells[c] = types.ChannelData{
+				cells[c] = {
 					ChannelFlags: xmCellFlags(cd),
 					Note: types.Note(cd.Note),
 					Instrument: cd.Instrument,

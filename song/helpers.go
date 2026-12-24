@@ -22,7 +22,7 @@ func Points(ticksAndVolumes ...int) []Point {
 	points := make([]Point, 0, len(ticksAndVolumes)/2)
 
 	for i := 0; i < len(ticksAndVolumes); i += 2 {
-		points = append(points, Point{
+		points = append(points, {
 			X: ticksAndVolumes[i],
 			Y: ticksAndVolumes[i+1],
 		})
