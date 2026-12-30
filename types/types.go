@@ -155,33 +155,33 @@ var (
 )
 
 // HasEffect returns true when the channel includes effect data
-func (c ChannelFlags) HasEffect() bool {
-	return c&ChannelFlagHasEffect != 0
+func (f ChannelFlags) HasEffect() bool {
+	return f&ChannelFlagHasEffect != 0
 }
 
 // HasEffectParameter returns true when the channel includes effect parameter data
-func (c ChannelFlags) HasEffectParameter() bool {
-	return c&ChannelFlagHasEffectParameter != 0
+func (f ChannelFlags) HasEffectParameter() bool {
+	return f&ChannelFlagHasEffectParameter != 0
 }
 
 // HasInstrument returns true when the channel includes instrument data
-func (c ChannelFlags) HasInstrument() bool {
-	return c&ChannelFlagHasInstrument != 0
+func (f ChannelFlags) HasInstrument() bool {
+	return f&ChannelFlagHasInstrument != 0
 }
 
 // HasNote returns true when the channel includes note data
-func (c ChannelFlags) HasNote() bool {
-	return c&ChannelFlagHasNote != 0
+func (f ChannelFlags) HasNote() bool {
+	return f&ChannelFlagHasNote != 0
 }
 
 // HasVolume returns true when the channel includes volume data
-func (c ChannelFlags) HasVolume() bool {
-	return c&ChannelFlagHasVolume != 0
+func (f ChannelFlags) HasVolume() bool {
+	return f&ChannelFlagHasVolume != 0
 }
 
 // IsValid returns true when the channel flags are valid
-func (c ChannelFlags) IsValid() bool {
-	return c&ChannelFlagValid != 0
+func (f ChannelFlags) IsValid() bool {
+	return f&ChannelFlagValid != 0
 }
 
 func (n Note) String() string {
@@ -428,52 +428,52 @@ func indent(s string, level int) string {
 	return strings.Join(parts, "\n")
 }
 
-func (m *ModuleHeader1) String() string {
+func (h *ModuleHeader1) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("IDText: ")
-	b.WriteString(string(m.IDText[:]))
+	b.WriteString(string(h.IDText[:]))
 	b.WriteString("\nName: ")
-	b.WriteString(string(m.Name[:]))
+	b.WriteString(string(h.Name[:]))
 	b.WriteString("\nReserved1A: ")
-	b.WriteString(string(m.Reserved1A))
+	b.WriteString(string(h.Reserved1A))
 	b.WriteString("\nTrackerName: ")
-	b.WriteString(string(m.TrackerName[:]))
+	b.WriteString(string(h.TrackerName[:]))
 	b.WriteString("\nVersionNumber: ")
-	b.WriteString(strconv.Itoa(int(m.VersionNumber)))
+	b.WriteString(strconv.Itoa(int(h.VersionNumber)))
 	b.WriteString("\nHeaderSize: ")
-	b.WriteString(strconv.Itoa(int(m.HeaderSize)))
+	b.WriteString(strconv.Itoa(int(h.HeaderSize)))
 	b.WriteString("\nSongLength: ")
-	b.WriteString(strconv.Itoa(int(m.SongLength)))
+	b.WriteString(strconv.Itoa(int(h.SongLength)))
 
 	return fmt.Sprintf("ModuleHeader1 {\n%s\n}", indent(b.String(), 1))
 }
 
-func (m *ModuleHeader) String() string {
+func (h *ModuleHeader) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("ModuleHeader1: ")
-	b.WriteString(m.ModuleHeader1.String())
+	b.WriteString(h.ModuleHeader1.String())
 	b.WriteString("\nRestartPosition: ")
-	b.WriteString(strconv.Itoa(int(m.RestartPosition)))
+	b.WriteString(strconv.Itoa(int(h.RestartPosition)))
 	b.WriteString("\nNumChannels: ")
-	b.WriteString(strconv.Itoa(int(m.NumChannels)))
+	b.WriteString(strconv.Itoa(int(h.NumChannels)))
 	b.WriteString("\nNumPatterns: ")
-	b.WriteString(strconv.Itoa(int(m.NumPatterns)))
+	b.WriteString(strconv.Itoa(int(h.NumPatterns)))
 	b.WriteString("\nNumInstruments: ")
-	b.WriteString(strconv.Itoa(int(m.NumInstruments)))
+	b.WriteString(strconv.Itoa(int(h.NumInstruments)))
 	b.WriteString("\nFlags: ")
-	b.WriteString(strconv.Itoa(int(m.Flags)))
+	b.WriteString(strconv.Itoa(int(h.Flags)))
 	b.WriteString("\nDefaultSpeed: ")
-	b.WriteString(strconv.Itoa(int(m.DefaultSpeed)))
+	b.WriteString(strconv.Itoa(int(h.DefaultSpeed)))
 	b.WriteString("\nDefaultTempo: ")
-	b.WriteString(strconv.Itoa(int(m.DefaultTempo)))
+	b.WriteString(strconv.Itoa(int(h.DefaultTempo)))
 	b.WriteString("\nOrderTable: ")
 
-	for i := range m.SongLength {
-		b.WriteString(strconv.Itoa(int(m.OrderTable[i])))
+	for i := range h.SongLength {
+		b.WriteString(strconv.Itoa(int(h.OrderTable[i])))
 
-		if i < m.SongLength-1 {
+		if i < h.SongLength-1 {
 			b.WriteString(", ")
 		}
 	}
@@ -481,41 +481,41 @@ func (m *ModuleHeader) String() string {
 	return fmt.Sprintf("ModuleHeader {\n%s\n}", indent(b.String(), 1))
 }
 
-func (c *ChannelData) String() string {
-	return fmt.Sprintf("%s %02X %02X %02X %02X", c.Note.String(), c.Instrument, c.Volume, c.Effect, c.EffectParameter)
+func (d *ChannelData) String() string {
+	return fmt.Sprintf("%s %02X %02X %02X %02X", d.Note.String(), d.Instrument, d.Volume, d.Effect, d.EffectParameter)
 }
 
-func (p *PatternHeader) String() string {
+func (h *PatternHeader) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("PatternHeaderLength: ")
-	b.WriteString(strconv.Itoa(int(p.PatternHeaderLength)))
+	b.WriteString(strconv.Itoa(int(h.PatternHeaderLength)))
 	b.WriteString("\nPackingType: ")
-	b.WriteString(strconv.Itoa(int(p.PackingType)))
+	b.WriteString(strconv.Itoa(int(h.PackingType)))
 	b.WriteString("\nNumRows: ")
-	b.WriteString(strconv.Itoa(int(p.NumRows)))
+	b.WriteString(strconv.Itoa(int(h.NumRows)))
 	b.WriteString("\nPackedPatternDataSize: ")
-	b.WriteString(strconv.Itoa(int(p.PackedPatternDataSize)))
+	b.WriteString(strconv.Itoa(int(h.PackedPatternDataSize)))
 
 	return fmt.Sprintf("PatternHeader {\n%s\n}", indent(b.String(), 1))
 }
 
-func (p *PatternFileFormat) String() string {
+func (f *PatternFileFormat) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("Header: ")
-	b.WriteString(p.Header.String())
+	b.WriteString(f.Header.String())
 
 	return fmt.Sprintf("PatternFileFormat {\n%s\n}", indent(b.String(), 1))
 }
 
-func (p PatternRow) String() string {
+func (r PatternRow) String() string {
 	var b bytes.Buffer
 
-	for i := range p {
-		b.WriteString(p[i].String())
+	for i := range r {
+		b.WriteString(r[i].String())
 
-		if i < len(p)-1 {
+		if i < len(r)-1 {
 			b.WriteString(" | ")
 		}
 	}
@@ -544,55 +544,55 @@ func (p *Pattern) String() string {
 	return fmt.Sprintf("Pattern {\n%s\n}", indent(b.String(), 1))
 }
 
-func (e *EnvPoint) String() string {
+func (p *EnvPoint) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("X: ")
-	b.WriteString(strconv.Itoa(int(e.X)))
+	b.WriteString(strconv.Itoa(int(p.X)))
 	b.WriteString("\nY: ")
-	b.WriteString(strconv.Itoa(int(e.Y)))
+	b.WriteString(strconv.Itoa(int(p.Y)))
 
 	return fmt.Sprintf("EnvPoint {\n%s\n}", indent(b.String(), 1))
 }
 
-func (s *SampleHeader1) String() string {
+func (h *SampleHeader1) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("Length: ")
-	b.WriteString(strconv.Itoa(int(s.Length)))
+	b.WriteString(strconv.Itoa(int(h.Length)))
 	b.WriteString("\nLoopStart: ")
-	b.WriteString(strconv.Itoa(int(s.LoopStart)))
+	b.WriteString(strconv.Itoa(int(h.LoopStart)))
 	b.WriteString("\nLoopLength: ")
-	b.WriteString(strconv.Itoa(int(s.LoopLength)))
+	b.WriteString(strconv.Itoa(int(h.LoopLength)))
 	b.WriteString("\nVolume: ")
-	b.WriteString(strconv.Itoa(int(s.Volume)))
+	b.WriteString(strconv.Itoa(int(h.Volume)))
 	b.WriteString("\nFinetune: ")
-	b.WriteString(strconv.Itoa(int(s.Finetune)))
+	b.WriteString(strconv.Itoa(int(h.Finetune)))
 	b.WriteString("\nFlags: ")
-	b.WriteString(strconv.Itoa(int(s.Flags)))
+	b.WriteString(strconv.Itoa(int(h.Flags)))
 	b.WriteString("\nPanning: ")
-	b.WriteString(strconv.Itoa(int(s.Panning)))
+	b.WriteString(strconv.Itoa(int(h.Panning)))
 	b.WriteString("\nRelativeNoteNumber: ")
-	b.WriteString(strconv.Itoa(int(s.RelativeNoteNumber)))
+	b.WriteString(strconv.Itoa(int(h.RelativeNoteNumber)))
 	b.WriteString("\nReservedP17: ")
-	b.WriteString(strconv.Itoa(int(s.ReservedP17)))
+	b.WriteString(strconv.Itoa(int(h.ReservedP17)))
 	b.WriteString("\nName: ")
-	b.WriteString(string(s.Name[:]))
+	b.WriteString(string(h.Name[:]))
 
 	return fmt.Sprintf("SampleHeader1 {\n%s\n}", indent(b.String(), 1))
 }
 
-func (s *SampleHeader) String() string {
+func (h *SampleHeader) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("SampleHeader1: ")
-	b.WriteString(s.SampleHeader1.String())
+	b.WriteString(h.SampleHeader1.String())
 	b.WriteString("\nSampleData: [")
 
-	for i := range s.SampleData {
-		b.WriteString(strconv.Itoa(int(s.SampleData[i])))
+	for i := range h.SampleData {
+		b.WriteString(strconv.Itoa(int(h.SampleData[i])))
 
-		if i < len(s.SampleData)-1 {
+		if i < len(h.SampleData)-1 {
 			b.WriteString(", ")
 		}
 	}
@@ -602,104 +602,104 @@ func (s *SampleHeader) String() string {
 	return fmt.Sprintf("SampleHeader {\n%s\n}", indent(b.String(), 1))
 }
 
-func (i *InstrumentHeader1) String() string {
+func (h *InstrumentHeader1) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("Size: ")
-	b.WriteString(strconv.Itoa(int(i.Size)))
+	b.WriteString(strconv.Itoa(int(h.Size)))
 	b.WriteString("\nName: ")
-	b.WriteString(string(i.Name[:]))
+	b.WriteString(string(h.Name[:]))
 	b.WriteString("\nType: ")
-	b.WriteString(strconv.Itoa(int(i.Type)))
+	b.WriteString(strconv.Itoa(int(h.Type)))
 	b.WriteString("\nSamplesCount: ")
-	b.WriteString(strconv.Itoa(int(i.SamplesCount)))
+	b.WriteString(strconv.Itoa(int(h.SamplesCount)))
 
 	return fmt.Sprintf("InstrumentHeader1 {\n%s\n}", indent(b.String(), 1))
 }
 
-func (i *InstrumentHeader) String() string {
+func (h *InstrumentHeader) String() string {
 	var b bytes.Buffer
 
 	b.WriteString("InstrumentHeader1: ")
-	b.WriteString(i.InstrumentHeader1.String())
+	b.WriteString(h.InstrumentHeader1.String())
 	b.WriteString("\nSampleHeaderSize: ")
-	b.WriteString(strconv.Itoa(int(i.SampleHeaderSize)))
+	b.WriteString(strconv.Itoa(int(h.SampleHeaderSize)))
 	b.WriteString("\nSampleNumber: [")
 
-	for j := range i.SampleNumber {
-		b.WriteString(strconv.Itoa(int(i.SampleNumber[j])))
+	for j := range h.SampleNumber {
+		b.WriteString(strconv.Itoa(int(h.SampleNumber[j])))
 
-		if j < len(i.SampleNumber)-1 {
+		if j < len(h.SampleNumber)-1 {
 			b.WriteString(", ")
 		}
 	}
 
 	b.WriteString("]\nVolEnv: [")
 
-	for j := range i.VolEnv {
-		b.WriteString(i.VolEnv[j].String())
+	for j := range h.VolEnv {
+		b.WriteString(h.VolEnv[j].String())
 
-		if j < len(i.VolEnv)-1 {
+		if j < len(h.VolEnv)-1 {
 			b.WriteString(", ")
 		}
 	}
 
 	b.WriteString("]\nPanEnv: [")
 
-	for j := range i.PanEnv {
-		b.WriteString(i.PanEnv[j].String())
+	for j := range h.PanEnv {
+		b.WriteString(h.PanEnv[j].String())
 
-		if j < len(i.PanEnv)-1 {
+		if j < len(h.PanEnv)-1 {
 			b.WriteString(", ")
 		}
 	}
 
 	b.WriteString("]\nVolPoints: ")
-	b.WriteString(strconv.Itoa(int(i.VolPoints)))
+	b.WriteString(strconv.Itoa(int(h.VolPoints)))
 	b.WriteString("\nPanPoints: ")
-	b.WriteString(strconv.Itoa(int(i.PanPoints)))
+	b.WriteString(strconv.Itoa(int(h.PanPoints)))
 	b.WriteString("\nVolSustainPoint: ")
-	b.WriteString(strconv.Itoa(int(i.VolSustainPoint)))
+	b.WriteString(strconv.Itoa(int(h.VolSustainPoint)))
 	b.WriteString("\nVolLoopStartPoint: ")
-	b.WriteString(strconv.Itoa(int(i.VolLoopStartPoint)))
+	b.WriteString(strconv.Itoa(int(h.VolLoopStartPoint)))
 	b.WriteString("\nVolLoopEndPoint: ")
-	b.WriteString(strconv.Itoa(int(i.VolLoopEndPoint)))
+	b.WriteString(strconv.Itoa(int(h.VolLoopEndPoint)))
 	b.WriteString("\nPanSustainPoint: ")
-	b.WriteString(strconv.Itoa(int(i.PanSustainPoint)))
+	b.WriteString(strconv.Itoa(int(h.PanSustainPoint)))
 	b.WriteString("\nPanLoopStartPoint: ")
-	b.WriteString(strconv.Itoa(int(i.PanLoopStartPoint)))
+	b.WriteString(strconv.Itoa(int(h.PanLoopStartPoint)))
 	b.WriteString("\nPanLoopEndPoint: ")
-	b.WriteString(strconv.Itoa(int(i.PanLoopEndPoint)))
+	b.WriteString(strconv.Itoa(int(h.PanLoopEndPoint)))
 	b.WriteString("\nVolFlags: ")
-	b.WriteString(strconv.Itoa(int(i.VolFlags)))
+	b.WriteString(strconv.Itoa(int(h.VolFlags)))
 	b.WriteString("\nPanFlags: ")
-	b.WriteString(strconv.Itoa(int(i.PanFlags)))
+	b.WriteString(strconv.Itoa(int(h.PanFlags)))
 	b.WriteString("\nVibratoType: ")
-	b.WriteString(strconv.Itoa(int(i.VibratoType)))
+	b.WriteString(strconv.Itoa(int(h.VibratoType)))
 	b.WriteString("\nVibratoSweep: ")
-	b.WriteString(strconv.Itoa(int(i.VibratoSweep)))
+	b.WriteString(strconv.Itoa(int(h.VibratoSweep)))
 	b.WriteString("\nVibratoDepth: ")
-	b.WriteString(strconv.Itoa(int(i.VibratoDepth)))
+	b.WriteString(strconv.Itoa(int(h.VibratoDepth)))
 	b.WriteString("\nVibratoRate: ")
-	b.WriteString(strconv.Itoa(int(i.VibratoRate)))
+	b.WriteString(strconv.Itoa(int(h.VibratoRate)))
 	b.WriteString("\nVolumeFadeout: ")
-	b.WriteString(strconv.Itoa(int(i.VolumeFadeout)))
+	b.WriteString(strconv.Itoa(int(h.VolumeFadeout)))
 	b.WriteString("\nReservedP241: [")
 
-	for j := range i.ReservedP241 {
-		b.WriteString(strconv.Itoa(int(i.ReservedP241[j])))
+	for j := range h.ReservedP241 {
+		b.WriteString(strconv.Itoa(int(h.ReservedP241[j])))
 
-		if j < len(i.ReservedP241)-1 {
+		if j < len(h.ReservedP241)-1 {
 			b.WriteString(", ")
 		}
 	}
 
 	b.WriteString("]\nSamples: [")
 
-	for j := range i.Samples {
-		b.WriteString(i.Samples[j].String())
+	for j := range h.Samples {
+		b.WriteString(h.Samples[j].String())
 
-		if j < len(i.Samples)-1 {
+		if j < len(h.Samples)-1 {
 			b.WriteString(", ")
 		}
 	}

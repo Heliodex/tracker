@@ -569,12 +569,7 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 	for bar := range 8 {
 		c := prog[bar%len(prog)]
 
-		var (
-			arpVolume int
-			bassVolume int
-			drumLevel int
-			leadVolume int
-		)
+		var arpVolume, bassVolume, drumLevel, leadVolume int
 
 		padVolume, keysVolume := 0x12, 0x10
 
