@@ -502,7 +502,7 @@ func TestTriadPanicsOnBadChord(t *testing.T) {
 
 func TestWAVSampleIsUsed(t *testing.T) {
 	// two 16-bit frames, 0x4000 and -0x4000 in little-endian signed form
-	pcm := []uint8{0x00, 0x40, 0x00, 0xC0}
+	pcm := []uint8{0x00, 0x40, 0x00, 0xc0}
 
 	file, err := wav.Encode(pcm, true)
 	if err != nil {

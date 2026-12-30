@@ -68,7 +68,6 @@ const (
 const (
 	// rowsPerBar is a waltz bar: three beats of four rows, rather than song.RowsPerBar for common time
 	rowsPerBar = 12
-
 	// barsPerPattern is the length of a section, so eight waltz bars
 	barsPerPattern = 8
 	speed = 6
@@ -80,31 +79,22 @@ var (
 
 	// warm strings: two saws a phase apart for thickness, a triangle above and a sine body below
 	padRecipe = recipe.New(512).Saw(recipe.Note(512, "C-4"), 0.16).Saw(recipe.Note(512, "C-4"), 0.1).Phase(0.1).Triangle(recipe.Note(512, "C-5"), 0.05).Sine(recipe.Note(512, "C-3"), 0.12)
-
 	// round bass of a triangle with a sine under it
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.55).Sine(recipe.Note(256, "C-4"), 0.3).Sine(recipe.Note(256, "C-3"), 0.15)
-
 	// soft pluck for the oom-pah-pah chords
 	pahRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.3).Sine(recipe.Note(256, "C-5"), 0.1)
-
 	// glass flute for the verse: a sine with a triangle edge
 	leadRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.5).Triangle(recipe.Note(256, "C-5"), 0.12).Sine(recipe.Note(256, "C-5"), 0.08)
-
 	// calliope for the chorus: a warm square with a triangle body and a bright sine on top
 	calliopeRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.16).Duty(0.3).Triangle(recipe.Note(256, "C-4"), 0.24).Sine(recipe.Note(256, "C-5"), 0.16)
-
 	// mellow horn that answers the lead
 	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.3).Sine(recipe.Note(256, "C-5"), 0.14).Square(recipe.Note(256, "C-4"), 0.04)
-
 	// music box: a bright sine with two upper partials
-	bellRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.4).Sine(recipe.Note(512, "C-5"), 0.16).Sine(recipe.Note(512, "G-5"), 0.06).Sine(1647, 0.035)
-
+	bellRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.4).Sine(recipe.Note(512, "C-5"), 0.16).Sine(recipe.Note(512, "G-5"), 0.06).Sine(1_647, 0.035)
 	// short bright closed hat
 	hatRecipe = recipe.New(300).NoiseLevel(0.5)
-
 	// long noise swell for a crash at the big choruses
-	crashRecipe = recipe.New(8000).NoiseLevel(0.4)
-
+	crashRecipe = recipe.New(8_000).NoiseLevel(0.4)
 	// chordTones is the pitch class of each chord tone, from the root up
 	chordTones = map[string][]string{
 		"Am": {"A", "C", "E"},
@@ -118,22 +108,16 @@ var (
 		"F": {"F", "A", "C"},
 		"G": {"G", "B", "D"},
 	}
-
 	// verseChords is i - VI - III - V7 in E minor, the waltz's main loop
 	verseChords = []string{"Em", "C", "G", "B7", "Em", "C", "G", "B7"}
-
 	// chorusChords is IV - V - I - vi in G major, twice, with V7 to turn back
 	chorusChords = []string{"C", "D", "G", "Em", "C", "D", "G", "B7"}
-
 	// breakChords moves to A minor for the music-box solo
 	breakChords = []string{"Am", "Am", "F", "F", "C", "C", "E7", "E7"}
-
 	// bridgeChords opens in A minor and turns home through B7
 	bridgeChords = []string{"Am", "F", "C", "G", "Am", "F", "Dm", "B7"}
-
 	// outroChords closes the waltz on the tonic
 	outroChords = []string{"Em", "C", "G", "B7", "Em", "C", "B7", "Em"}
-
 	// verseLead is the first verse: a question in the first four bars and its answer in the next four
 	verseLead = phrases(`
 		B4:6 E5:2 G5:4
@@ -145,7 +129,6 @@ var (
 		B4:6 D5:2 G5:4
 		A5:8 F#5:4
 	`)
-
 	// verseLead2 develops the theme: it opens with quicker notes and climbs to the top of the verse
 	verseLead2 = phrases(`
 		B4:2 E5:2 G5:4 B5:4
@@ -157,7 +140,6 @@ var (
 		A5:4 B5:4 D6:4
 		A5:6 F#5:2 D#5:4
 	`)
-
 	// chorusLead is the hook: long notes that climb to E6 and fall back
 	chorusLead = phrases(`
 		E5:8 G5:4
@@ -169,7 +151,6 @@ var (
 		G5:8 B5:4
 		D#6:4 B5:8
 	`)
-
 	// chorusLead2 answers the hook from higher up
 	chorusLead2 = phrases(`
 		G5:4 C6:4 E6:4
@@ -181,7 +162,6 @@ var (
 		D6:4 B5:4 G5:4
 		A5:6 F#5:2 D#5:4
 	`)
-
 	// breakLead is the music box alone over A minor
 	breakLead = phrases(`
 		A5:6 C6:2 E6:4
@@ -193,7 +173,6 @@ var (
 		B5:6 G#5:2 E5:4
 		B5:8 G#5:4
 	`)
-
 	// bridgeLead starts low and climbs to the last chorus
 	bridgeLead = phrases(`
 		E5:6 C5:2 E5:4
@@ -205,7 +184,6 @@ var (
 		D6:6 A5:2 F5:4
 		F#5:8 D#5:4
 	`)
-
 	// outroLead is the music box winding down
 	outroLead = phrases(`
 		B4:6 E5:2 G5:4
@@ -217,7 +195,6 @@ var (
 		F#5:6 A5:2 B5:4
 		E5:12
 	`)
-
 	// counterVerse holds a chord tone under each bar of the verse
 	counterVerse = phrases(`
 		G4:12
@@ -229,7 +206,6 @@ var (
 		B4:12
 		A4:12
 	`)
-
 	// counterChorus moves in half notes under the chorus
 	counterChorus = phrases(`
 		G4:6 E4:6
@@ -270,19 +246,19 @@ func normalize(samples []float64, peak float64) []float64 {
 // brushSample synthesises a brushed snare: band-limited noise with a soft attack and a short tail, at the tracker's base rate
 func brushSample() []float64 {
 	const (
-		rate = 8363
-		frames = 2091 // 0.25 seconds
+		rate = 8_363
+		frames = 2_091 // 0.25 seconds
 	)
 
 	samples := make([]float64, frames)
 
 	var lp float64
 
-	seed := uint32(0x2545f491)
+	seed := uint32(0x2545_f491)
 
 	for i := range samples {
 		t := float64(i) / rate
-		seed = seed*1664525 + 1013904223
+		seed = seed*1_664_525 + 1_013_904_223
 		noise := float64(int32(seed)) / (1 << 31)
 		lp += 0.2 * (noise - lp)
 		hp := noise - lp
@@ -296,8 +272,8 @@ func brushSample() []float64 {
 // kickSample synthesises a soft waltz kick: a sine falling from 140 Hz to 45 Hz with a short click, at the tracker's base rate
 func kickSample() []float64 {
 	const (
-		rate = 8363
-		frames = 2509 // 0.3 seconds
+		rate = 8_363
+		frames = 2_509 // 0.3 seconds
 		fStart, fEnd = 140.0, 45.0
 		pitchTime = 0.045
 		ampTime = 0.22
@@ -307,13 +283,13 @@ func kickSample() []float64 {
 
 	var phase float64
 
-	seed := uint32(0x9e3779b9)
+	seed := uint32(0x9e37_79b9)
 
 	for i := range samples {
 		t := float64(i) / rate
 		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
 		phase += 2 * math.Pi * freq / rate
-		seed = seed*1664525 + 1013904223
+		seed = seed*1_664_525 + 1_013_904_223
 		noise := float64(int32(seed)) / (1 << 31)
 		samples[i] = math.Sin(phase)*math.Exp(-t/ampTime) + noise*0.12*math.Exp(-t/0.004)
 	}
@@ -347,7 +323,10 @@ func phrase(text string) (hits []hit) {
 		}
 
 		if name != "r" && name != "." {
-			hits = append(hits, {row, name})
+			hits = append(hits, {
+				row: row,
+				note: name,
+			})
 		}
 
 		row += d
@@ -378,7 +357,7 @@ func toWAV(samples []float64) []byte {
 	pcm := make([]byte, len(samples)*2)
 
 	for i, v := range samples {
-		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
+		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32_767))
 
 		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
 	}
@@ -437,7 +416,7 @@ func (w waltz) arp(b int, chord string, octave, vol int) {
 	notes := []string{tones[0], tones[1], tones[2], types.Note(top).String()}
 
 	for i, row := range []int{0, 2, 4, 6, 8, 10} {
-		w.p.Hit(at(b, row), chArp, notes[seq[i]], w.k.arp, song.VolOpts(vol, song.Pan(0x60+i*0x0C))...)
+		w.p.Hit(at(b, row), chArp, notes[seq[i]], w.k.arp, song.VolOpts(vol, song.Pan(0x60+i*0x0c))...)
 	}
 }
 
@@ -491,7 +470,7 @@ func (w waltz) drums(b, style int) {
 		vol := 0x34
 
 		if style >= 3 {
-			vol = 0x3C
+			vol = 0x3c
 		}
 
 		w.p.Hit(at(b, row), chBrush, "C-4", w.k.brush, song.VolOpts(vol)...)
@@ -514,7 +493,7 @@ func (w waltz) drums(b, style int) {
 			vol += 4
 		}
 
-		w.p.Hit(at(b, row), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(0xA0))...)
+		w.p.Hit(at(b, row), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(0xa0))...)
 	}
 }
 
@@ -542,7 +521,7 @@ func (w waltz) pads(b int, chord string, vol int, prev string) {
 		return
 	}
 
-	pans := [4]int{0x28, 0x70, 0xB0, 0xE8}
+	pans := [4]int{0x28, 0x70, 0xb0, 0xe8}
 
 	for i, note := range voice(chord, 3) {
 		w.p.Hit(at(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
@@ -627,7 +606,10 @@ func (w waltz) arrange(sec section) {
 
 // newSection starts a pattern of eight waltz bars and lays the section out in it
 func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
-	w := waltz{s.Pattern(barsPerPattern * rowsPerBar), k}
+	w := waltz{
+		p: s.Pattern(barsPerPattern * rowsPerBar),
+		k: k,
+	}
 
 	w.arrange(sec)
 
@@ -638,7 +620,6 @@ func main() {
 	s := song.New("carousel at dusk", "SubQ Savant 1.4", numChannels)
 
 	s.Timing(speed, tempo)
-
 	// the mix has headroom, so the render is raised to sit beside the other songs
 	s.Gain(6.5)
 
@@ -650,7 +631,7 @@ func main() {
 			Volume: 26,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 8, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		bass: s.Instrument({
 			Name: "bass",
@@ -766,7 +747,7 @@ func main() {
 		chords: verseChords,
 		padVol: 0x26,
 		bassVol: 0x28,
-		pahVol: 0x1D,
+		pahVol: 0x1d,
 		leadVol: 0x34,
 		drumStyle: 1,
 		lead: verseLead,
@@ -774,8 +755,8 @@ func main() {
 	verseB := add({
 		chords: verseChords,
 		padVol: 0x28,
-		bassVol: 0x2A,
-		pahVol: 0x1F,
+		bassVol: 0x2a,
+		pahVol: 0x1f,
 		leadVol: 0x36,
 		counterVol: 0x29,
 		drumStyle: 2,
@@ -785,10 +766,10 @@ func main() {
 	})
 	chorusA := add({
 		chords: chorusChords,
-		padVol: 0x2C,
-		bassVol: 0x2E,
+		padVol: 0x2c,
+		bassVol: 0x2e,
 		pahVol: 0x23,
-		leadVol: 0x3A,
+		leadVol: 0x3a,
 		drumStyle: 2,
 		lead: chorusLead,
 		leadOpts: {song.Vibrato(3, 1)},
@@ -796,11 +777,11 @@ func main() {
 	})
 	chorusB := add({
 		chords: chorusChords,
-		padVol: 0x2E,
+		padVol: 0x2e,
 		bassVol: 0x30,
 		pahVol: 0x25,
-		leadVol: 0x3C,
-		counterVol: 0x2B,
+		leadVol: 0x3c,
+		counterVol: 0x2b,
 		drumStyle: 3,
 		lead: chorusLead2,
 		counter: counterChorus,
@@ -809,11 +790,11 @@ func main() {
 	})
 	verseC := add({
 		chords: verseChords,
-		padVol: 0x2A,
-		bassVol: 0x2C,
+		padVol: 0x2a,
+		bassVol: 0x2c,
 		pahVol: 0x21,
 		leadVol: 0x38,
-		counterVol: 0x2B,
+		counterVol: 0x2b,
 		drumStyle: 2,
 		lead: verseLead,
 		counter: counterVerse,
@@ -830,7 +811,7 @@ func main() {
 	})
 	bridgeP := add({
 		chords: bridgeChords,
-		padVol: 0x2A,
+		padVol: 0x2a,
 		bassVol: 0x28,
 		pahVol: 0x21,
 		leadVol: 0x38,
@@ -845,7 +826,7 @@ func main() {
 		bassVol: 0x32,
 		pahVol: 0x27,
 		leadVol: 0x42,
-		counterVol: 0x2D,
+		counterVol: 0x2d,
 		bellVol: 0x19,
 		drumStyle: 3,
 		lead: chorusLead,

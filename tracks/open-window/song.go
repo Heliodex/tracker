@@ -60,57 +60,359 @@ const (
 var (
 	padCh = [3]int{chPad1, chPad2, chPad3}
 	stabCh = [2]int{chStab1, chStab2}
-
 	// A soft, warm lead of a triangle with a little sine on top
 	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.9).Sine(recipe.Note(256, "C-5"), 0.2).Square(recipe.Note(256, "C-4"), 0.07)
-
 	// A round sine and saw bass, pitched to C-4 and played two octaves down
 	bassRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Sine(recipe.Note(256, "C-4"), 0.9)
-
 	// A soft, wide pad of a triangle over a sine an octave below
-	padRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.45).Sine(recipe.Note(1024, "C-3"), 0.3).Triangle(recipe.Note(1024, "C-5"), 0.1)
-
+	padRecipe = recipe.New(1_024).Triangle(recipe.Note(1_024, "C-4"), 0.45).Sine(recipe.Note(1_024, "C-3"), 0.3).Triangle(recipe.Note(1_024, "C-5"), 0.1)
 	// A bright, plucky stab of a square with a sine an octave up
-	stabRecipe = recipe.New(1024).Square(recipe.Note(1024, "C-4"), 0.24).Sine(recipe.Note(1024, "C-5"), 0.37).Triangle(recipe.Note(1024, "C-4"), 0.3)
-
+	stabRecipe = recipe.New(1_024).Square(recipe.Note(1_024, "C-4"), 0.24).Sine(recipe.Note(1_024, "C-5"), 0.37).Triangle(recipe.Note(1_024, "C-4"), 0.3)
 	// A punchy sub kick, one-shot, played at C-4 so its 60 Hz sine sounds at its own pitch
-	kickRecipe = recipe.New(3000).Sine(60, 0.95).Sine(120, 0.12).NoiseLevel(0.06)
-
+	kickRecipe = recipe.New(3_000).Sine(60, 0.95).Sine(120, 0.12).NoiseLevel(0.06)
 	// A dry clap made of two noise bursts
-	clapRecipe = recipe.New(2400).NoiseLevel(0.9).Triangle(190, 0.22)
-
+	clapRecipe = recipe.New(2_400).NoiseLevel(0.9).Triangle(190, 0.22)
 	// A short bright closed hat
 	hatRecipe = recipe.New(500).NoiseLevel(0.9)
-
 	// progression is the four-bar loop F - G - Am - G in C major
 	progression = []string{"F", "G", "Am", "G"}
-
 	// verseA is the question, and verseB its answer, both over the progression
 	verseA = [][]hit{
-		{{0, "C-5"}, {4, "A-4"}, {8, "C-5"}, {10, "G-5"}, {12, "C-5"}, {14, "B-4"}},
-		{{0, "G-4"}, {4, "B-4"}, {8, "D-5"}, {12, "G-5"}},
-		{{0, "E-5"}, {4, "C-5"}, {8, "A-4"}, {12, "C-5"}, {14, "E-5"}},
-		{{0, "D-5"}, {4, "G-4"}, {6, "B-4"}, {8, "G-5"}, {12, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 10,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+			{
+				row: 14,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-4",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+			{
+				row: 14,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "G-4",
+			},
+			{
+				row: 6,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
 	}
 	verseB = [][]hit{
-		{{0, "A-4"}, {4, "C-5"}, {6, "E-5"}, {8, "F-5"}, {12, "E-5"}},
-		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}, {14, "D-5"}},
-		{{0, "C-5"}, {4, "A-4"}, {8, "C-5"}, {12, "E-5"}},
-		{{0, "G-5"}, {4, "D-5"}, {8, "B-4"}, {12, "G-4"}, {14, "B-4"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 6,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "F-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+			{
+				row: 14,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "G-4",
+			},
+			{
+				row: 14,
+				note: "B-4",
+			},
+		},
 	}
-
 	// chorusA is the hook, climbing above the chords; chorusB is its higher answer
 	chorusA = [][]hit{
-		{{0, "A-5"}, {4, "F-5"}, {8, "C-5"}, {12, "A-4"}, {14, "C-5"}},
-		{{0, "D-5"}, {4, "G-5"}, {8, "B-4"}, {12, "D-5"}},
-		{{0, "C-5"}, {4, "E-5"}, {8, "A-5"}, {12, "E-5"}},
-		{{0, "B-4"}, {4, "D-5"}, {8, "G-5"}, {12, "F-5"}, {14, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "A-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "A-4",
+			},
+			{
+				row: 14,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "F-5",
+			},
+			{
+				row: 14,
+				note: "D-5",
+			},
+		},
 	}
 	chorusB = [][]hit{
-		{{0, "C-6"}, {4, "A-5"}, {8, "F-5"}, {12, "C-5"}},
-		{{0, "G-5"}, {4, "D-5"}, {8, "B-5"}, {12, "G-5"}, {14, "D-5"}},
-		{{0, "E-5"}, {4, "A-5"}, {8, "C-6"}, {12, "A-5"}},
-		{{0, "D-5"}, {4, "G-5"}, {8, "F-5"}, {12, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "C-6",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "F-5",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+			{
+				row: 14,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "C-6",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "F-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
 	}
 )
 
@@ -169,7 +471,7 @@ func (w pattern) pads(b int, chord string, vol int) {
 		return
 	}
 
-	pans := [3]int{0x40, 0x80, 0xC0}
+	pans := [3]int{0x40, 0x80, 0xc0}
 
 	for i, note := range song.Triad(chord, 3) {
 		w.p.Hit(song.At(b, 0), padCh[i], note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
@@ -192,22 +494,25 @@ func (w pattern) stabs(b int, chord string, at []int, vol int) {
 }
 
 // arrange lays down the layers of a section over the progression
-func (w pattern) arrange(sec section) {
+func (p pattern) arrange(sec section) {
 	for b, chord := range progression {
-		w.pads(b, chord, sec.padVol)
-		w.stabs(b, chord, {6, 14}, sec.stabVol)
-		w.bass(b, chord, sec.bassVol)
-		w.drums(b, sec.kickVol, sec.clapVol)
+		p.pads(b, chord, sec.padVol)
+		p.stabs(b, chord, {6, 14}, sec.stabVol)
+		p.bass(b, chord, sec.bassVol)
+		p.drums(b, sec.kickVol, sec.clapVol)
 
 		if sec.phrase != nil {
-			w.melody(b, sec.phrase[b], sec.leadVol)
+			p.melody(b, sec.phrase[b], sec.leadVol)
 		}
 	}
 }
 
 // newSection builds a pattern of the given section
 func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.arrange(sec)
 
@@ -243,7 +548,7 @@ func main() {
 			Volume: 24,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 8, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		stab: s.Instrument({
 			Name: "stab",
@@ -276,57 +581,56 @@ func main() {
 		}),
 	}
 	introP := newSection(s, k, {
-		padVol: 0x2A,
+		padVol: 0x2a,
 		bassVol: 0x30,
 	})
 	verseAP := newSection(s, k, {
-		padVol: 0x2E,
+		padVol: 0x2e,
 		stabVol: 0x28,
 		bassVol: 0x36,
-		kickVol: 0x3A,
-		leadVol: 0x3C,
+		kickVol: 0x3a,
+		leadVol: 0x3c,
 		phrase: verseA,
 	})
 	verseBP := newSection(s, k, {
-		padVol: 0x2E,
+		padVol: 0x2e,
 		stabVol: 0x28,
 		bassVol: 0x36,
-		kickVol: 0x3A,
-		leadVol: 0x3C,
+		kickVol: 0x3a,
+		leadVol: 0x3c,
 		phrase: verseB,
 	})
 	chorusAP := newSection(s, k, {
 		padVol: 0x34,
-		stabVol: 0x2E,
-		bassVol: 0x3A,
+		stabVol: 0x2e,
+		bassVol: 0x3a,
 		kickVol: 0x40,
-		clapVol: 0x3C,
+		clapVol: 0x3c,
 		leadVol: 0x40,
 		phrase: chorusA,
 	})
 	chorusBP := newSection(s, k, {
 		padVol: 0x34,
-		stabVol: 0x2E,
-		bassVol: 0x3A,
+		stabVol: 0x2e,
+		bassVol: 0x3a,
 		kickVol: 0x40,
-		clapVol: 0x3C,
+		clapVol: 0x3c,
 		leadVol: 0x40,
 		phrase: chorusB,
 	})
 	breakdownP := newSection(s, k, {
 		padVol: 0x34,
-		leadVol: 0x3C,
+		leadVol: 0x3c,
 		phrase: verseA,
 	})
 	outroP := newSection(s, k, {
-		padVol: 0x2A,
-		bassVol: 0x2C,
+		padVol: 0x2a,
+		bassVol: 0x2c,
 		leadVol: 0x30,
 		phrase: verseB,
 	})
 
 	s.Play(introP, verseAP, verseBP, chorusAP, chorusBP, breakdownP, verseAP, verseBP, chorusAP, chorusBP, breakdownP, chorusAP, chorusBP, chorusAP, chorusBP, verseAP, verseBP, chorusAP, chorusBP, chorusAP, chorusBP, outroP)
-
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)

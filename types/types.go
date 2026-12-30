@@ -139,10 +139,8 @@ const (
 	ChannelFlagHasEffectParameter = ChannelFlags(0x10)
 	// ChannelFlagValid signifies that the channel flags are valid
 	ChannelFlagValid = ChannelFlags(0x80)
-
 	// ChannelFlagsAll is all channel flags at once
-	ChannelFlagsAll = ChannelFlags(0xFF)
-
+	ChannelFlagsAll = ChannelFlags(0xff)
 	// sampleFlagLoopModeMask is the mask to pull the loop mode from the sample flags
 	sampleFlagLoopModeMask = SampleFlags(0x03)
 	// SampleFlag16Bit designates that the sample is 16-bit
@@ -157,33 +155,33 @@ var (
 )
 
 // HasEffect returns true when the channel includes effect data
-func (f ChannelFlags) HasEffect() bool {
-	return f&ChannelFlagHasEffect != 0
+func (c ChannelFlags) HasEffect() bool {
+	return c&ChannelFlagHasEffect != 0
 }
 
 // HasEffectParameter returns true when the channel includes effect parameter data
-func (f ChannelFlags) HasEffectParameter() bool {
-	return f&ChannelFlagHasEffectParameter != 0
+func (c ChannelFlags) HasEffectParameter() bool {
+	return c&ChannelFlagHasEffectParameter != 0
 }
 
 // HasInstrument returns true when the channel includes instrument data
-func (f ChannelFlags) HasInstrument() bool {
-	return f&ChannelFlagHasInstrument != 0
+func (c ChannelFlags) HasInstrument() bool {
+	return c&ChannelFlagHasInstrument != 0
 }
 
 // HasNote returns true when the channel includes note data
-func (f ChannelFlags) HasNote() bool {
-	return f&ChannelFlagHasNote != 0
+func (c ChannelFlags) HasNote() bool {
+	return c&ChannelFlagHasNote != 0
 }
 
 // HasVolume returns true when the channel includes volume data
-func (f ChannelFlags) HasVolume() bool {
-	return f&ChannelFlagHasVolume != 0
+func (c ChannelFlags) HasVolume() bool {
+	return c&ChannelFlagHasVolume != 0
 }
 
 // IsValid returns true when the channel flags are valid
-func (f ChannelFlags) IsValid() bool {
-	return f&ChannelFlagValid != 0
+func (c ChannelFlags) IsValid() bool {
+	return c&ChannelFlagValid != 0
 }
 
 func (n Note) String() string {

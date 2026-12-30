@@ -62,108 +62,774 @@ var (
 
 	// thin pulse lead for the melody
 	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.1725).Duty(0.25).Square(recipe.Note(256, "C-5"), 0.05175).Duty(0.25).Sine(recipe.Note(256, "C-3"), 0.05175)
-
 	// bright pulse arpeggio
 	arpRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.15525).Duty(0.125).Sine(recipe.Note(256, "C-5"), 0.0345)
-
 	// triangle bass with a little body
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-4"), 0.1035).Square(recipe.Note(256, "C-5"), 0.02875)
-
 	// fat pulse for harmony lines and stabs
 	harmRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.1725).Duty(0.5).Square(recipe.Note(256, "C-5"), 0.0414).Duty(0.5)
-
 	// soft triangle lead for the bridge
 	mellowRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.18975).Sine(recipe.Note(256, "C-5"), 0.05175)
-
 	// low sine thump with a little click the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
-	kickRecipe = recipe.New(2000).Sine(240, 0.345).Sine(480, 0.0805).Noise(4000, 0.023)
-
+	kickRecipe = recipe.New(2_000).Sine(240, 0.345).Sine(480, 0.0805).Noise(4_000, 0.023)
 	// noise snare with a little body
-	snareRecipe = recipe.New(3000).Noise(1500, 0.2415).Triangle(185, 0.1035)
-
+	snareRecipe = recipe.New(3_000).Noise(1_500, 0.2415).Triangle(185, 0.1035)
 	// short closed hat
-	hatRecipe = recipe.New(800).Noise(1, 0.3105).Square(4100, 0.0345)
-
+	hatRecipe = recipe.New(800).Noise(1, 0.3105).Square(4_100, 0.0345)
 	// open hat, longer tail
-	openHatRecipe = recipe.New(2000).Noise(1, 0.3105).Square(4100, 0.0345)
-
+	openHatRecipe = recipe.New(2_000).Noise(1, 0.3105).Square(4_100, 0.0345)
 	// long bright noise crash
-	crashRecipe = recipe.New(8000).Noise(1, 0.2415).Noise(3000, 0.09775)
-
+	crashRecipe = recipe.New(8_000).Noise(1, 0.2415).Noise(3_000, 0.09775)
 	// tom, a low sine with a short decay
-	tomRecipe = recipe.New(1200).Sine(110, 0.2645).Sine(165, 0.0805)
-
+	tomRecipe = recipe.New(1_200).Sine(110, 0.2645).Sine(165, 0.0805)
 	// Progressions: verse Em C G D, chorus G D Em C, bridge Am Em C D
-
-	verseChords = []chordBar{{"Em", "E-2"}, {"C", "C-2"}, {"G", "G-2"}, {"D", "D-2"}}
-	chorusChords = []chordBar{{"G", "G-2"}, {"D", "D-2"}, {"Em", "E-2"}, {"C", "C-2"}}
-	outroChords = []chordBar{{"Em", "E-2"}, {"C", "C-2"}, {"G", "G-2"}, {"Em", "E-2"}}
-	bridgeChords = []chordBar{{"Am", "A-2"}, {"Em", "E-2"}, {"C", "C-2"}, {"D", "D-2"}}
-
+	verseChords = []chordBar{
+		{
+			chord: "Em",
+			bass: "E-2",
+		},
+		{
+			chord: "C",
+			bass: "C-2",
+		},
+		{
+			chord: "G",
+			bass: "G-2",
+		},
+		{
+			chord: "D",
+			bass: "D-2",
+		},
+	}
+	chorusChords = []chordBar{
+		{
+			chord: "G",
+			bass: "G-2",
+		},
+		{
+			chord: "D",
+			bass: "D-2",
+		},
+		{
+			chord: "Em",
+			bass: "E-2",
+		},
+		{
+			chord: "C",
+			bass: "C-2",
+		},
+	}
+	outroChords = []chordBar{
+		{
+			chord: "Em",
+			bass: "E-2",
+		},
+		{
+			chord: "C",
+			bass: "C-2",
+		},
+		{
+			chord: "G",
+			bass: "G-2",
+		},
+		{
+			chord: "Em",
+			bass: "E-2",
+		},
+	}
+	bridgeChords = []chordBar{
+		{
+			chord: "Am",
+			bass: "A-2",
+		},
+		{
+			chord: "Em",
+			bass: "E-2",
+		},
+		{
+			chord: "C",
+			bass: "C-2",
+		},
+		{
+			chord: "D",
+			bass: "D-2",
+		},
+	}
 	// Melodies, one []hit per bar of the progression
-
 	verse1Lead = [][]hit{
-		{{0, "B-4"}, {6, "G-4"}, {8, "A-4"}, {12, "B-4"}},
-		{{0, "C-5"}, {6, "B-4"}, {8, "A-4"}, {12, "G-4"}},
-		{{0, "G-4"}, {4, "A-4"}, {8, "B-4"}, {12, "D-5"}},
-		{{0, "A-4"}, {6, "F#4"}, {8, "A-4"}, {12, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 6,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 6,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "G-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-4",
+			},
+			{
+				row: 4,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 6,
+				note: "F#4",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
 	}
 	verse2Lead = [][]hit{
-		{{0, "E-5"}, {2, "D-5"}, {4, "B-4"}, {8, "G-4"}, {10, "A-4"}, {12, "B-4"}},
-		{{0, "C-5"}, {4, "E-5"}, {8, "D-5"}, {10, "C-5"}, {12, "B-4"}},
-		{{0, "D-5"}, {4, "B-4"}, {6, "D-5"}, {8, "G-5"}, {12, "D-5"}},
-		{{0, "F#5"}, {4, "E-5"}, {6, "D-5"}, {8, "A-4"}, {12, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 2,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 10,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 10,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 6,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F#5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 6,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
 	}
 	chorus1Lead = [][]hit{
-		{{0, "B-4"}, {4, "D-5"}, {8, "G-5"}},
-		{{0, "F#5"}, {6, "E-5"}, {8, "D-5"}},
-		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {14, "D-5"}},
-		{{0, "C-5"}, {6, "D-5"}, {8, "E-5"}},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F#5",
+			},
+			{
+				row: 6,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 14,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 6,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+		},
 	}
 	chorus1Harm = [][]hit{
-		{{0, "G-4"}, {4, "B-4"}, {8, "D-5"}},
-		{{0, "D-5"}, {6, "A-4"}, {8, "A-4"}},
-		{{0, "B-4"}, {4, "G-4"}, {8, "G-4"}, {14, "B-4"}},
-		{{0, "E-4"}, {6, "G-4"}, {8, "C-5"}},
+		{
+			{
+				row: 0,
+				note: "G-4",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 6,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 4,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 14,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-4",
+			},
+			{
+				row: 6,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+		},
 	}
 	chorus2Lead = [][]hit{
-		{{0, "B-4"}, {4, "D-5"}, {8, "G-5"}},
-		{{0, "F#5"}, {6, "E-5"}, {8, "D-5"}},
-		{{0, "G-5"}, {4, "F#5"}, {8, "E-5"}, {12, "D-5"}},
-		{{0, "E-5"}, {4, "D-5"}, {8, "C-5"}, {14, "B-4"}},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F#5",
+			},
+			{
+				row: 6,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "F#5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 14,
+				note: "B-4",
+			},
+		},
 	}
 	chorus2Harm = [][]hit{
-		{{0, "G-4"}, {4, "B-4"}, {8, "D-5"}},
-		{{0, "D-5"}, {6, "A-4"}, {8, "A-4"}},
-		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "B-4"}},
-		{{0, "C-5"}, {4, "G-4"}, {8, "E-4"}, {14, "G-4"}},
+		{
+			{
+				row: 0,
+				note: "G-4",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 6,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "E-4",
+			},
+			{
+				row: 14,
+				note: "G-4",
+			},
+		},
 	}
 	bridgeLead = [][]hit{
-		{{0, "A-4"}, {8, "C-5"}},
-		{{0, "B-4"}, {8, "G-4"}},
-		{{0, "E-5"}, {8, "D-5"}},
-		{{0, "A-4"}, {4, "B-4"}, {8, "C-5"}, {12, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
 	}
 	// second bridge lead, higher and more agitated than bridgeLead
 	bridgeLead2 = [][]hit{
-		{{0, "E-5"}, {4, "C-5"}, {8, "A-4"}, {12, "C-5"}},
-		{{0, "G-5"}, {8, "E-5"}, {12, "B-4"}},
-		{{0, "C-5"}, {4, "E-5"}, {8, "G-5"}, {12, "E-5"}},
-		{{0, "F#5"}, {4, "D-5"}, {8, "A-4"}, {14, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F#5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 14,
+				note: "D-5",
+			},
+		},
 	}
 	// closing breakdown lead: a rising line that settles on the D chord, leaning into verse 1
 	breakLead = [][]hit{
-		{{0, "E-4"}, {4, "G-4"}, {8, "B-4"}, {12, "E-5"}},
-		{{0, "G-5"}, {6, "E-5"}, {8, "C-5"}, {12, "E-5"}},
-		{{0, "D-5"}, {4, "G-4"}, {8, "B-4"}, {12, "D-5"}},
-		{{0, "F#4"}, {4, "A-4"}, {8, "D-5"}, {12, "F#5"}},
+		{
+			{
+				row: 0,
+				note: "E-4",
+			},
+			{
+				row: 4,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 6,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F#4",
+			},
+			{
+				row: 4,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 12,
+				note: "F#5",
+			},
+		},
 	}
 	// outro lead, reusing the verse phrase then a final E
 	outroLead = [][]hit{
-		{{0, "B-4"}, {6, "G-4"}, {8, "A-4"}, {12, "B-4"}},
-		{{0, "C-5"}, {6, "B-4"}, {8, "A-4"}, {12, "G-4"}},
-		{{0, "G-4"}, {8, "B-4"}},
-		{{0, "E-5"}},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 6,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 6,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "G-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+		},
 	}
 )
 
@@ -173,7 +839,7 @@ func alternatingPan(i int) int {
 		return 0x30
 	}
 
-	return 0xD0
+	return 0xd0
 }
 
 // fifthUp returns the fifth above the root note, such as E-2 to B-2
@@ -251,7 +917,7 @@ func (w pattern) hats(b, step, baseVol, accentVol int) {
 // openHats plays open hats on the offbeat eighths, alternating panning
 func (w pattern) openHats(b int) {
 	for i, r := range []int{2, 6, 10, 14} {
-		w.p.Hit(song.At(b, r), chOpen, "C-5", w.k.openHat, song.VolOpts(0x2C, song.Pan(alternatingPan(i)))...)
+		w.p.Hit(song.At(b, r), chOpen, "C-5", w.k.openHat, song.VolOpts(0x2c, song.Pan(alternatingPan(i)))...)
 	}
 }
 
@@ -299,19 +965,20 @@ func (w pattern) arp(b int, cb chordBar, step, vol int) {
 
 // bridge drops to a half-time feel with a soft lead line
 func bridge(s *song.Song, k *kit, lead [][]hit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.crash(0, 0x30)
-
 	// the chorus harmony rings no further
 	w.p.Hit(0, chHarm, "###", nil)
 
 	for b, cb := range bridgeChords {
-		w.arp(b, cb, 2, 0x2C)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3C)...)
-		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x3C)...)
+		w.arp(b, cb, 2, 0x2c)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x3c)...)
+		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), k.bass, song.VolOpts(0x3c)...)
 		w.play(chLead, b, lead[b], k.mellow, 0x34)
-
 		// half-time drums: kick on one, snare on three, hats joining halfway
 		w.p.Hit(song.At(b, 0), chKick, "C-3", k.kick)
 
@@ -334,15 +1001,18 @@ func bridge(s *song.Song, k *kit, lead [][]hit) *song.Pattern {
 
 // chorus plays the anthemic melody with harmony beneath it
 func chorus(s *song.Song, k *kit, lead, harm [][]hit, big bool) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 	volLead, volHarm, volArp, bassVol := 0x44, 0x30, 0x30, 0x50
 
 	if big {
-		volLead, volHarm, volArp, bassVol = 0x4C, 0x38, 0x34, 0x4C
+		volLead, volHarm, volArp, bassVol = 0x4c, 0x38, 0x34, 0x4c
 	}
 
 	w.crash(0, 0x40)
-	w.crash(2, 0x1C)
+	w.crash(2, 0x1c)
 
 	for b, cb := range chorusChords {
 		w.arp(b, cb, 1, volArp)
@@ -363,12 +1033,15 @@ func chorus(s *song.Song, k *kit, lead, harm [][]hit, big bool) *song.Pattern {
 
 // intro opens with the arpeggio alone, hats joining halfway
 func intro(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.crash(0, 0x30)
 
 	for b, cb := range verseChords {
-		w.arp(b, cb, 1, 0x2C)
+		w.arp(b, cb, 1, 0x2c)
 
 		if b >= 2 {
 			w.hats(b, 2, 0x20, 0x28)
@@ -386,18 +1059,21 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 // halfTime thins the groove to the arp, the mellow lead and a half-time bass, over the verse chords
 func (w pattern) halfTime(lead [][]hit) {
 	for b, cb := range verseChords {
-		w.arp(b, cb, 2, 0x2C)
+		w.arp(b, cb, 2, 0x2c)
 		w.play(chLead, b, lead[b], w.k.mellow, 0x34)
-		w.p.Hit(song.At(b, 0), chBass, cb.bass, w.k.bass, song.VolOpts(0x3C)...)
+		w.p.Hit(song.At(b, 0), chBass, cb.bass, w.k.bass, song.VolOpts(0x3c)...)
 		w.p.Hit(song.At(b, 8), chBass, fifthUp(cb.bass), w.k.bass, song.VolOpts(0x38)...)
 	}
 }
 
 // breakdown strips the groove back to the arp, the mellow lead and a half-time bass
 func breakdown(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
-	w.crash(0, 0x2C)
+	w.crash(0, 0x2c)
 	w.halfTime(verse1Lead)
 
 	return w.p
@@ -405,13 +1081,15 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 
 // breakdownOpen follows the big chorus: it cuts the harmony that rings on from the chorus, then thins to the arp and a half-time bass
 func breakdownOpen(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	// a loud crash, snare and kick mark the drop out of the final chorus
 	w.crash(0, 0x40)
 	w.p.Hit(song.At(0, 0), chSnare, "C-4", w.k.snare, song.VolOpts(0x40)...)
 	w.p.Hit(song.At(0, 0), chKick, "C-3", w.k.kick, song.VolOpts(0x50)...)
-
 	// the chorus harmony is not played here, so a note off on its first row cuts the ringing chord
 	w.p.Hit(0, chHarm, "###", nil)
 	w.halfTime(verse1Lead)
@@ -429,7 +1107,10 @@ func verseBass(cb chordBar) []string {
 
 // breakdownClose leads back into verse 1: the arp swells, the bass returns, hats come back and a snare pickup rolls into the verse
 func breakdownClose(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	for b, cb := range verseChords {
 		w.arp(b, cb, 2, 0x28+b*8)
@@ -455,7 +1136,10 @@ func breakdownClose(s *song.Song, k *kit) *song.Pattern {
 
 // build ramps up: full drums, then a rising scale over a snare roll with the bass dropped out
 func build(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	// the bridge's lead rings no further
 	w.p.Hit(0, chLead, "###", nil)
@@ -468,7 +1152,7 @@ func build(s *song.Song, k *kit) *song.Pattern {
 
 		switch {
 		case b < 2:
-			w.bass(b, cb, verseBass(cb), 0x4C)
+			w.bass(b, cb, verseBass(cb), 0x4c)
 			w.drums(b, false)
 		case b == 2:
 			// eighths of the snare build, over a 16th bass
@@ -493,7 +1177,6 @@ func build(s *song.Song, k *kit) *song.Pattern {
 	for i, note := range []string{"E-5", "F#5", "G-5"} {
 		w.p.Hit(song.At(3, i*4), chLead, note, k.lead, song.VolOpts(0x44+i*4)...)
 	}
-
 	// the last bar: a snare roll with no bass, then a tom fill
 	w.p.Hit(song.At(3, 0), chBass, "###", nil)
 
@@ -503,7 +1186,6 @@ func build(s *song.Song, k *kit) *song.Pattern {
 
 	w.p.Hit(song.At(3, 0), chKick, "C-3", k.kick)
 	w.tomFill(3, 12)
-
 	// the arpeggio swells through the roll
 	for i, r := range song.Steps(0, song.RowsPerBar, 1) {
 		w.p.Hit(song.At(3, r), chArp, triadOctave(verseChords[3].chord, 4)[i%4], k.arp, song.VolOpts(0x20+i*3)...)
@@ -514,14 +1196,17 @@ func build(s *song.Song, k *kit) *song.Pattern {
 
 // intro2 brings in the bass and kick, then the full backbeat
 func intro2(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	for b, cb := range verseChords {
 		w.arp(b, cb, 1, 0x30)
 		w.bass(b, cb, verseBass(cb), 0x40)
 
 		if b >= 1 {
-			w.hats(b, 2, 0x24, 0x2C)
+			w.hats(b, 2, 0x24, 0x2c)
 		}
 
 		if b >= 2 {
@@ -534,31 +1219,33 @@ func intro2(s *song.Song, k *kit) *song.Pattern {
 
 // outro thins out and ends on a held E
 func outro(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.crash(0, 0x38)
-
 	// the chorus harmony rings no further
 	w.p.Hit(0, chHarm, "###", nil)
 
 	for b, cb := range outroChords {
-		w.play(chLead, b, outroLead[b], k.lead, 0x3C)
+		w.play(chLead, b, outroLead[b], k.lead, 0x3c)
 
 		switch b {
 		case 0, 1:
-			w.arp(b, cb, 1, 0x2C)
+			w.arp(b, cb, 1, 0x2c)
 			w.bass(b, cb, verseBass(cb), 0x48)
 			w.hats(b, 2, 0x20, 0x28)
 			w.drums(b, false)
 		case 2:
-			w.arp(b, cb, 1, 0x2C)
+			w.arp(b, cb, 1, 0x2c)
 			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x40)...)
-			w.hats(b, 2, 0x1C, 0x24)
+			w.hats(b, 2, 0x1c, 0x24)
 			w.p.Hit(song.At(b, 0), chKick, "C-3", k.kick)
 		case 3:
 			// the final hit, ringing out
 			w.arp(b, cb, 2, 0x28)
-			w.p.Hit(song.At(b, 0), chHarm, "B-4", k.harm, song.VolOpts(0x2C)...)
+			w.p.Hit(song.At(b, 0), chHarm, "B-4", k.harm, song.VolOpts(0x2c)...)
 			w.p.Hit(song.At(b, 0), chBass, cb.bass, k.bass, song.VolOpts(0x44)...)
 			w.p.Hit(song.At(b, 0), chKick, "C-3", k.kick, song.VolOpts(0x50)...)
 			w.p.Hit(song.At(b, 0), chSnare, "C-4", k.snare, song.VolOpts(0x34)...)
@@ -575,7 +1262,10 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 
 // verse is the first verse: melody over the full groove
 func verse1(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.crash(0, 0x30)
 
@@ -585,7 +1275,7 @@ func verse1(s *song.Song, k *kit) *song.Pattern {
 		w.hats(b, 2, 0x24, 0x30)
 		w.stabs(b, cb, 0x24)
 		w.drums(b, b == 3)
-		w.play(chLead, b, verse1Lead[b], k.lead, 0x3C)
+		w.play(chLead, b, verse1Lead[b], k.lead, 0x3c)
 	}
 
 	return w.p
@@ -593,12 +1283,15 @@ func verse1(s *song.Song, k *kit) *song.Pattern {
 
 // verse2 continues with a busier melody and 16th hats
 func verse2(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	for b, cb := range verseChords {
-		w.arp(b, cb, 1, 0x2C)
-		w.bass(b, cb, verseBass(cb), 0x4C)
-		w.hats(b, 1, 0x1C, 0x2C)
+		w.arp(b, cb, 1, 0x2c)
+		w.bass(b, cb, verseBass(cb), 0x4c)
+		w.hats(b, 1, 0x1c, 0x2c)
 		w.stabs(b, cb, 0x28)
 		w.drums(b, b == 3)
 		w.play(chLead, b, verse2Lead[b], k.lead, 0x40)
@@ -713,7 +1406,6 @@ func main() {
 
 	// verses lead into chorus pairs, and the bridge, build and breakdown sit only between those pairs
 	s.Play(introP, intro2P, verse1P, verse2P, chorus1P, chorus2P, verse1P, verse2P, chorus1P, chorus2P, bridgeP, bridge2P, breakP, buildP, finalP, final2P, breakOpenP, breakCloseP, verse1P, verse2P, chorus1P, chorus2P, verse1P, verse2P, finalP, final2P, outroP)
-
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)

@@ -46,11 +46,9 @@ type (
 
 const (
 	// Rate is the sample rate of every rendered sample. XM stores no sample rate, so this is the rate at which C-4 plays
-	Rate = 8363
-
+	Rate = 8_363
 	// MaxFrequency is the highest frequency a layer may use, Rate / 2. A higher frequency aliases instead of sounding higher
 	MaxFrequency = Rate / 2
-
 	// maxFrames is the longest sample a recipe may describe, about two minutes
 	maxFrames = 1 << 20
 )
@@ -108,7 +106,7 @@ func parseLayer(value string) (layer, error) {
 
 	if w == noise {
 		// the frequency is unused when rendering noise, so do not reject a bright-sounding value above Nyquist
-		l.freq = 1000
+		l.freq = 1_000
 	} else {
 		freq, err := strconv.ParseFloat(fields[1], 64)
 		if err != nil || freq <= 0 || freq > MaxFrequency {
@@ -280,11 +278,11 @@ func waveAt(w wave, p, duty float64, rng *xorshift) float64 {
 }
 
 // Render returns the sample data in XM form: signed 8-bit samples, or signed little-endian 16-bit samples
-func (rc *Recipe) Render() []uint8 {
-	sum := make([]float64, rc.Frames)
+func (r *Recipe) Render() []uint8 {
+	sum := make([]float64, r.Frames)
 
-	for li, l := range rc.Layers {
-		rng := xorshift(uint32(li)*2654435761 + 1)
+	for li, l := range r.Layers {
+		rng := xorshift(uint32(li)*2_654_435_761 + 1)
 
 		for i := range sum {
 			t := float64(i) / Rate
@@ -306,15 +304,15 @@ func (rc *Recipe) Render() []uint8 {
 
 	bytesPerFrame := 1
 
-	if rc.Sixteen {
+	if r.Sixteen {
 		bytesPerFrame = 2
 	}
 
-	pcm := make([]uint8, 0, rc.Frames*bytesPerFrame)
+	pcm := make([]uint8, 0, r.Frames*bytesPerFrame)
 
 	for _, s := range sum {
-		if v := s * scale; rc.Sixteen {
-			n := int16(math.Round(v * 32767))
+		if v := s * scale; r.Sixteen {
+			n := int16(math.Round(v * 32_767))
 			pcm = append(pcm, uint8(n), uint8(uint16(n)>>8))
 		} else {
 			pcm = append(pcm, uint8(int8(math.Round(v*127))))

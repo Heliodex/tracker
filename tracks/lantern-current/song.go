@@ -88,7 +88,7 @@ func arpeggio(p *song.Pattern, k *kit, bar, volume int, dense bool) {
 		ch, pan := chArpL, 0x28
 
 		if i%2 == 1 {
-			ch, pan = chArpR, 0xD8
+			ch, pan = chArpR, 0xd8
 		}
 
 		p.Hit(at(bar, i*2), ch, note, k.pluck, song.VolOpts(volume, song.Pan(pan))...)
@@ -139,13 +139,13 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 		volume := 0x11
 
 		if i%2 == 1 {
-			volume = 0x0C
+			volume = 0x0c
 		}
 
 		pan := 0x40
 
 		if i%2 == 1 {
-			pan = 0xC0
+			pan = 0xc0
 		}
 
 		p.Hit(at(bar, row), chHat, "C-4", k.hat, song.VolOpts(volume, song.Pan(pan))...)
@@ -154,11 +154,11 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	if energy >= 2 {
 		switch phase {
 		case 1:
-			p.Hit(at(bar, 3), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0xD0))...)
+			p.Hit(at(bar, 3), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0xd0))...)
 			p.Hit(at(bar, 11), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0x30))...)
 			p.Hit(at(bar, 14), chKick, "C-4", k.kick, song.VolOpts(0x16)...)
 		case 3:
-			p.Hit(at(bar, 3), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0xD0))...)
+			p.Hit(at(bar, 3), chHat, "C-4", k.hat, song.VolOpts(0x09, song.Pan(0xd0))...)
 			p.Hit(at(bar, 7), chSnare, "C-4", k.snare, song.VolOpts(0x16, song.Pan(0x78))...)
 			p.Hit(at(bar, 14), chKick, "C-4", k.kick, song.VolOpts(0x16)...)
 		}
@@ -167,13 +167,13 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	if energy >= 3 {
 		switch phase {
 		case 0:
-			p.Hit(at(bar, 0), chHat, "C-4", k.hat, song.VolOpts(0x0C, song.Pan(0x60))...)
+			p.Hit(at(bar, 0), chHat, "C-4", k.hat, song.VolOpts(0x0c, song.Pan(0x60))...)
 		case 2:
 			p.Hit(at(bar, 10), chKick, "C-4", k.kick, song.VolOpts(0x14)...)
-			p.Hit(at(bar, 11), chSnare, "C-4", k.snare, song.VolOpts(0x14, song.Pan(0xA8))...)
+			p.Hit(at(bar, 11), chSnare, "C-4", k.snare, song.VolOpts(0x14, song.Pan(0xa8))...)
 		case 3:
-			p.Hit(at(bar, 14), chSnare, "C-4", k.snare, song.VolOpts(0x16, song.Pan(0xB8))...)
-			p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x1C, song.Pan(0xD0))...)
+			p.Hit(at(bar, 14), chSnare, "C-4", k.snare, song.VolOpts(0x16, song.Pan(0xb8))...)
+			p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x1c, song.Pan(0xd0))...)
 		}
 	}
 }
@@ -181,10 +181,10 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 func ending(s *song.Song, k *kit) *song.Pattern {
 	p := s.Pattern(2 * song.RowsPerBar)
 	c := chordAt(0)
-	pans := [3]int{0x18, 0x80, 0xE8}
+	pans := [3]int{0x18, 0x80, 0xe8}
 
 	for i, note := range c.pad {
-		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x0C, song.Pan(pans[i]))...)
+		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x0c, song.Pan(pans[i]))...)
 		p.Hit(20, chPadL+i, "###", nil)
 	}
 
@@ -214,7 +214,7 @@ func melody(p *song.Pattern, k *kit, bar, volume, phrase int) {
 }
 
 func pads(p *song.Pattern, k *kit, bar, volume int) {
-	pans := [3]int{0x18, 0x80, 0xE8}
+	pans := [3]int{0x18, 0x80, 0xe8}
 	c := chordAt(bar)
 
 	for i, note := range c.pad {
@@ -259,7 +259,7 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 		}
 
 		if energy >= 3 {
-			padVolume = 0x1D
+			padVolume = 0x1d
 		}
 
 		if section == 7 {
@@ -269,7 +269,7 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 		pads(p, k, bar, padVolume)
 
 		if energy > 0 {
-			bassVolume := 0x2A
+			bassVolume := 0x2a
 
 			if energy >= 3 {
 				bassVolume = 0x34
@@ -315,10 +315,10 @@ func makePattern(s *song.Song, k *kit, section int) *song.Pattern {
 		}
 
 		if section == 5 && bar >= 4 {
-			p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x12+(bar-4)*3, song.Pan(0xC0))...)
+			p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x12+(bar-4)*3, song.Pan(0xc0))...)
 
 			if bar == 7 {
-				p.Hit(at(bar, 14), chSnare, "C-4", k.snare, song.VolOpts(0x20, song.Pan(0xB8))...)
+				p.Hit(at(bar, 14), chSnare, "C-4", k.snare, song.VolOpts(0x20, song.Pan(0xb8))...)
 			}
 		}
 	}
@@ -337,7 +337,7 @@ func main() {
 		Loop: true,
 		Volume: 25,
 		Envelope: song.Points(0, 0, 18, 64, 160, 50),
-		Fadeout: 3600,
+		Fadeout: 3_600,
 	})
 	bass := s.Instrument({
 		Name: "felt bass",
@@ -345,7 +345,7 @@ func main() {
 		Loop: true,
 		Volume: 50,
 		Envelope: song.Points(0, 0, 3, 64, 120, 52),
-		Fadeout: 5000,
+		Fadeout: 5_000,
 	})
 	kick := s.Instrument({
 		Name: "low thump",
@@ -361,23 +361,23 @@ func main() {
 	})
 	hat := s.Instrument({
 		Name: "soft shaker",
-		Builder: recipe.New(recipe.Frames(0.24)).NoiseLevel(0.55).Sine(3100, 0.10).Triangle(2400, 0.08).Sine(3900, 0.06),
+		Builder: recipe.New(recipe.Frames(0.24)).NoiseLevel(0.55).Sine(3_100, 0.10).Triangle(2_400, 0.08).Sine(3_900, 0.06),
 		Volume: 40,
 		Envelope: song.Points(0, 64, 5, 30, 9, 0),
 	})
 	bell := s.Instrument({
 		Name: "tin bell",
-		Builder: recipe.New(recipe.Frames(0.72)).Sine(261.625, 0.62).Sine(698.3, 0.19).Sine(1021.7, 0.08),
+		Builder: recipe.New(recipe.Frames(0.72)).Sine(261.625, 0.62).Sine(698.3, 0.19).Sine(1_021.7, 0.08),
 		Volume: 42,
 		Envelope: song.Points(0, 64, 2, 46, 7, 0),
-		Fadeout: 9000,
+		Fadeout: 9_000,
 	})
 	pluck := s.Instrument({
 		Name: "felt pluck",
 		Builder: recipe.New(recipe.Frames(0.48)).Sine(261.625, 0.66).Sine(523.25, 0.17).Sine(784.875, 0.06),
 		Volume: 38,
 		Envelope: song.Points(0, 64, 2, 42, 5, 0),
-		Fadeout: 7000,
+		Fadeout: 7_000,
 	})
 	wash := s.Instrument({
 		Name: "rain wash",

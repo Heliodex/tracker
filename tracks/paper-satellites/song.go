@@ -53,7 +53,7 @@ const (
 
 const (
 	base = 261.6255653005986
-	rate = 8363.0
+	rate = 8_363.0
 	rows = 128
 	bars = rows / song.RowsPerBar
 	speed = 6
@@ -100,21 +100,21 @@ func addWave(out []float64, cycles, amp, phase float64) {
 	}
 }
 
-func (w arrangement) pick(bar int) chord {
-	return w.progression[(bar+w.section/4)%len(w.progression)]
+func (a arrangement) pick(bar int) chord {
+	return a.progression[(bar+a.section/4)%len(a.progression)]
 }
 
 func at(bar, row int) int {
 	return bar*song.RowsPerBar + row
 }
 
-func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
+func (a arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
 	for i, note := range c.arp {
 		ch, pan := chArpL, 0x00
 		row := i * 2
 
 		if i%2 == 1 {
-			ch, pan = chArpR, 0xFF
+			ch, pan = chArpR, 0xff
 		}
 
 		vol := volume - 2
@@ -123,33 +123,33 @@ func (w arrangement) arpeggio(bar int, c chord, volume int, dense bool) {
 			vol += 4
 		}
 
-		w.p.Hit(at(bar, row), ch, note, w.k.pluck, song.VolOpts(vol, song.Pan(pan))...)
+		a.p.Hit(at(bar, row), ch, note, a.k.pluck, song.VolOpts(vol, song.Pan(pan))...)
 
 		if dense {
-			nextCh, nextPan := chArpR, 0xFF
+			nextCh, nextPan := chArpR, 0xff
 
 			if ch == chArpR {
 				nextCh, nextPan = chArpL, 0x00
 			}
 
-			w.p.Hit(at(bar, row+1), nextCh, c.arp[(i+1)%len(c.arp)], w.k.pluck, song.VolOpts(volume-6, song.Pan(nextPan))...)
+			a.p.Hit(at(bar, row+1), nextCh, c.arp[(i+1)%len(c.arp)], a.k.pluck, song.VolOpts(volume-6, song.Pan(nextPan))...)
 		}
 	}
 }
 
-func (w arrangement) bassline(bar int, c chord, volume int, moving bool) {
-	w.p.Hit(at(bar, 0), chBass, c.bass, w.k.bass, song.VolOpts(volume)...)
+func (a arrangement) bassline(bar int, c chord, volume int, moving bool) {
+	a.p.Hit(at(bar, 0), chBass, c.bass, a.k.bass, song.VolOpts(volume)...)
 
 	if moving {
-		w.p.Hit(at(bar, 7), chBass, "###", nil)
-		w.p.Hit(at(bar, 8), chBass, c.fifth, w.k.bass, song.VolOpts(volume-5)...)
+		a.p.Hit(at(bar, 7), chBass, "###", nil)
+		a.p.Hit(at(bar, 8), chBass, c.fifth, a.k.bass, song.VolOpts(volume-5)...)
 	}
 
-	w.p.Hit(at(bar, 15), chBass, "###", nil)
+	a.p.Hit(at(bar, 15), chBass, "###", nil)
 }
 
 // drums keeps the source's sturdy quarter-note pulse while adding a few soft anticipations and fills.
-func (w arrangement) drums(bar, level int) {
+func (a arrangement) drums(bar, level int) {
 	if level == 0 {
 		return
 	}
@@ -171,24 +171,24 @@ func (w arrangement) drums(bar, level int) {
 			vol = 0x20
 		}
 
-		w.p.Hit(at(bar, row), chKick, "C-4", w.k.kick, song.VolOpts(vol)...)
+		a.p.Hit(at(bar, row), chKick, "C-4", a.k.kick, song.VolOpts(vol)...)
 	}
 
 	if level >= 2 || bar%2 == 0 {
-		w.p.Hit(at(bar, 4), chSnare, "C-4", w.k.snare, song.VolOpts(0x2E, song.Pan(0x58))...)
-		w.p.Hit(at(bar, 12), chSnare, "C-4", w.k.snare, song.VolOpts(0x40, song.Pan(0xA8))...)
+		a.p.Hit(at(bar, 4), chSnare, "C-4", a.k.snare, song.VolOpts(0x2e, song.Pan(0x58))...)
+		a.p.Hit(at(bar, 12), chSnare, "C-4", a.k.snare, song.VolOpts(0x40, song.Pan(0xa8))...)
 
 		if level >= 2 {
-			w.p.Hit(at(bar, 12), chPerc, "C-4", w.k.rim, song.VolOpts(0x24, song.Pan(0x30))...)
+			a.p.Hit(at(bar, 12), chPerc, "C-4", a.k.rim, song.VolOpts(0x24, song.Pan(0x30))...)
 		}
 	}
 
 	if level >= 3 && bar%2 == 1 {
-		w.p.Hit(at(bar, 14), chSnare, "C-4", w.k.snare, song.VolOpts(0x1B, song.Pan(0xC0))...)
+		a.p.Hit(at(bar, 14), chSnare, "C-4", a.k.snare, song.VolOpts(0x1b, song.Pan(0xc0))...)
 	}
 
 	for i, row := range []int{0, 2, 4, 6, 8, 10, 12, 14} {
-		vol := 0x1B
+		vol := 0x1b
 
 		if row == 2 || row == 6 || row == 10 || row == 14 {
 			vol = 0x16
@@ -201,23 +201,23 @@ func (w arrangement) drums(bar, level int) {
 		pan := 0x20
 
 		if i%2 == 1 {
-			pan = 0xE0
+			pan = 0xe0
 		}
 
-		w.p.Hit(at(bar, row), chHat, "C-4", w.k.hat, song.VolOpts(vol, song.Pan(pan))...)
+		a.p.Hit(at(bar, row), chHat, "C-4", a.k.hat, song.VolOpts(vol, song.Pan(pan))...)
 	}
 
 	if level >= 3 {
-		w.p.Hit(at(bar, 6), chPerc, "C-4", w.k.rim, song.VolOpts(0x18, song.Pan(0x30))...)
-		w.p.Hit(at(bar, 14), chPerc, "C-4", w.k.rim, song.VolOpts(0x1C, song.Pan(0xD0))...)
+		a.p.Hit(at(bar, 6), chPerc, "C-4", a.k.rim, song.VolOpts(0x18, song.Pan(0x30))...)
+		a.p.Hit(at(bar, 14), chPerc, "C-4", a.k.rim, song.VolOpts(0x1c, song.Pan(0xd0))...)
 
 		if bar%4 == 0 {
-			w.p.Hit(at(bar, 8), chHat, "C-4", w.k.open, song.VolOpts(0x21, song.Pan(0xD0))...)
+			a.p.Hit(at(bar, 8), chHat, "C-4", a.k.open, song.VolOpts(0x21, song.Pan(0xd0))...)
 		}
 	}
 }
 
-func (w arrangement) melody(bar int, c chord, volume int, variation bool) {
+func (a arrangement) melody(bar int, c chord, volume int, variation bool) {
 	rows := [4]int{0, 4, 8, 12}
 
 	if variation {
@@ -229,31 +229,31 @@ func (w arrangement) melody(bar int, c chord, volume int, variation bool) {
 			continue
 		}
 
-		w.p.Hit(at(bar, rows[i]), chLead, note, w.k.lead, song.VolOpts(volume+i%2*2, song.Pan(0x68+i*0x18))...)
+		a.p.Hit(at(bar, rows[i]), chLead, note, a.k.lead, song.VolOpts(volume+i%2*2, song.Pan(0x68+i*0x18))...)
 	}
 
-	w.p.Hit(at(bar, 15), chLead, "###", nil)
+	a.p.Hit(at(bar, 15), chLead, "###", nil)
 }
 
-func (w arrangement) pads(bar int, c chord, volume int) {
-	pans := [3]int{0x00, 0x80, 0xFF}
+func (a arrangement) pads(bar int, c chord, volume int) {
+	pans := [3]int{0x00, 0x80, 0xff}
 
 	for i, note := range c.pad {
 		ch := chPadL + i
 
-		w.p.Hit(at(bar, 0), ch, note, w.k.pad, song.VolOpts(volume, song.Pan(pans[i]))...)
-		w.p.Hit(at(bar, 15), ch, "###", nil)
+		a.p.Hit(at(bar, 0), ch, note, a.k.pad, song.VolOpts(volume, song.Pan(pans[i]))...)
+		a.p.Hit(at(bar, 15), ch, "###", nil)
 	}
 }
 
-func (w arrangement) transition(bar, volume int, reverse bool) {
-	ins := w.k.crash
+func (a arrangement) transition(bar, volume int, reverse bool) {
+	ins := a.k.crash
 
 	if reverse {
-		ins = w.k.rise
+		ins = a.k.rise
 	}
 
-	w.p.Hit(at(bar, 0), chFX, "C-4", ins, song.VolOpts(volume, song.Pan(0x80))...)
+	a.p.Hit(at(bar, 0), chFX, "C-4", ins, song.VolOpts(volume, song.Pan(0x80))...)
 }
 
 func effect(code, param int) song.Opt {
@@ -264,13 +264,13 @@ func effect(code, param int) song.Opt {
 	}
 }
 
-func (w arrangement) fade(row, volume int) {
-	w.p.Hit(row, chFX, "...", nil, effect(0x10, volume))
+func (a arrangement) fade(row, volume int) {
+	a.p.Hit(row, chFX, "...", nil, effect(0x10, volume))
 }
 
 func ending(s *song.Song, k *kit) *song.Pattern {
 	p := s.Pattern(song.RowsPerBar)
-	pans := [3]int{0x00, 0x80, 0xFF}
+	pans := [3]int{0x00, 0x80, 0xff}
 
 	for i, note := range cMaj.pad {
 		p.Hit(0, chPadL+i, note, k.pad, song.VolOpts(0x16, song.Pan(pans[i]))...)
@@ -278,17 +278,29 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 	}
 
 	p.Hit(0, chBass, cMaj.bass, k.bass, song.VolOpts(0x22)...)
-	p.Hit(0, chLead, "G-5", k.lead, song.VolOpts(0x18, song.Pan(0xA0))...)
+	p.Hit(0, chLead, "G-5", k.lead, song.VolOpts(0x18, song.Pan(0xa0))...)
 	p.Hit(14, chBass, "###", nil)
 	p.Hit(14, chLead, "###", nil)
 
 	for _, fade := range []struct {
 		row, volume int
 	}{
-		{0, 0x24},
-		{4, 0x18},
-		{8, 0x0C},
-		{12, 0x00},
+		{
+			row: 0,
+			volume: 0x24,
+		},
+		{
+			row: 4,
+			volume: 0x18,
+		},
+		{
+			row: 8,
+			volume: 0x0c,
+		},
+		{
+			row: 12,
+			volume: 0x00,
+		},
 	} {
 		p.Hit(fade.row, chFX, "...", nil, effect(0x10, fade.volume))
 	}
@@ -368,11 +380,31 @@ func pluckSample(seconds, brightness float64) []float64 {
 	partials := []struct {
 		ratio, amp, decay float64
 	}{
-		{1, 0.60, 2.3},
-		{2.01, 0.30, 3.2},
-		{3.02, 0.16, 4.2},
-		{4.03, brightness, 5.4},
-		{6.1, 0.04, 7.0},
+		{
+			ratio: 1,
+			amp: 0.60,
+			decay: 2.3,
+		},
+		{
+			ratio: 2.01,
+			amp: 0.30,
+			decay: 3.2,
+		},
+		{
+			ratio: 3.02,
+			amp: 0.16,
+			decay: 4.2,
+		},
+		{
+			ratio: 4.03,
+			amp: brightness,
+			decay: 5.4,
+		},
+		{
+			ratio: 6.1,
+			amp: 0.04,
+			decay: 7.0,
+		},
 	}
 
 	for i := range out {
@@ -399,10 +431,10 @@ func rimSample() []float64 {
 }
 
 func (r *rng) next() float64 {
-	r.state += 0x9E3779B97F4A7C15
+	r.state += 0x9e37_79b9_7f4a_7c15
 	z := r.state
-	z = (z ^ z>>30) * 0xBF58476D1CE4E5B9
-	z = (z ^ z>>27) * 0x94D049BB133111EB
+	z = (z ^ z>>30) * 0xbf58_476d_1ce4_e5b9
+	z = (z ^ z>>27) * 0x94d0_49bb_1331_11eb
 	z ^= z >> 31
 
 	return float64(z)/float64(math.MaxUint64)*2 - 1
@@ -431,7 +463,7 @@ func crashSample(seconds float64, seed uint64, reverse bool) []float64 {
 
 		var metal float64
 
-		for _, hz := range []float64{2670, 3180, 3610, 4070} {
+		for _, hz := range []float64{2_670, 3_180, 3_610, 4_070} {
 			metal += 0.07 * math.Sin(2*math.Pi*hz*t)
 		}
 
@@ -546,14 +578,14 @@ func pattern(s *song.Song, k *kit, section int, progression []chord) *song.Patte
 	for bar := range bars {
 		c := w.pick(bar)
 		energy := sectionEnergy(section, bar)
-		padVol, bassVol := 0x13, 0x2C
+		padVol, bassVol := 0x13, 0x2c
 
 		if energy >= 2 {
-			padVol, bassVol = 0x1A, 0x34
+			padVol, bassVol = 0x1a, 0x34
 		}
 
 		if energy >= 3 {
-			padVol, bassVol = 0x1E, 0x38
+			padVol, bassVol = 0x1e, 0x38
 		}
 
 		w.pads(bar, c, padVol)
@@ -566,7 +598,7 @@ func pattern(s *song.Song, k *kit, section int, progression []chord) *song.Patte
 
 		if section >= 1 && section <= 5 || section >= 7 && section <= 10 {
 			if section != 1 || bar >= 4 {
-				w.arpeggio(bar, c, 0x1A+energy, energy >= 3)
+				w.arpeggio(bar, c, 0x1a+energy, energy >= 3)
 			}
 		}
 
@@ -601,7 +633,7 @@ func pattern(s *song.Song, k *kit, section int, progression []chord) *song.Patte
 		w.fade(0, 0x38)
 		w.fade(64, 0x28)
 		w.fade(96, 0x18)
-		w.fade(112, 0x0C)
+		w.fade(112, 0x0c)
 		w.fade(120, 0x00)
 
 		for ch := range numChannels {
@@ -637,7 +669,7 @@ func toWAV(samples []float64) []byte {
 	pcm := make([]byte, len(samples)*2)
 
 	for i, v := range samples {
-		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
+		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32_767))
 
 		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
 	}
@@ -657,21 +689,21 @@ func main() {
 
 	pad := s.Instrument({
 		Name: "dusk pad",
-		WAV: toWAV(padSample(8192, 0x1801)),
+		WAV: toWAV(padSample(8_192, 0x1801)),
 		Loop: true,
 		Volume: 26,
 		Pan: 128,
 		Envelope: song.Points(0, 0, 20, 64, 160, 54),
-		Fadeout: 4500,
+		Fadeout: 4_500,
 	})
 	bass := s.Instrument({
 		Name: "round bass",
-		WAV: toWAV(bassSample(4096)),
+		WAV: toWAV(bassSample(4_096)),
 		Loop: true,
 		Volume: 48,
 		Pan: 128,
 		Envelope: song.Points(0, 0, 4, 64, 180, 58),
-		Fadeout: 6000,
+		Fadeout: 6_000,
 	})
 	kick := s.Instrument({
 		Name: "soft kick",
@@ -708,14 +740,14 @@ func main() {
 		WAV: toWAV(pluckSample(1.0, 0.075)),
 		Volume: 40,
 		Pan: 128,
-		Fadeout: 12000,
+		Fadeout: 12_000,
 	})
 	pluck := s.Instrument({
 		Name: "glass pluck",
 		WAV: toWAV(pluckSample(0.55, 0.16)),
 		Volume: 32,
 		Pan: 128,
-		Fadeout: 10000,
+		Fadeout: 10_000,
 	})
 	crash := s.Instrument({
 		Name: "soft crash",

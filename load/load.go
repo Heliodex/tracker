@@ -343,10 +343,9 @@ func readInstrumentHeaderPartial(r *bytes.Buffer) (ih *InstrumentHeader, err err
 }
 
 // func bufoffset(b *bytes.Buffer) int {
-// 	// WILD.
-// 	return -(b.Available() - b.Cap() + b.Len())
+// // WILD.
+// return -(b.Available() - b.Cap() + b.Len())
 // }
-
 func readInstrumentHeader(r *bytes.Buffer) (ih *InstrumentHeader, err error) {
 	if ih, err = readInstrumentHeaderPartial(r); err != nil {
 		return
@@ -420,9 +419,9 @@ func readPatternHeader(r *bytes.Buffer) (ph *PatternHeader, err error) {
 		return
 	}
 
-	//if ph.NumRows == 0 {
+	// if ph.NumRows == 0 {
 	//	ph.NumRows = 64
-	//}
+	// }
 	if ph.PackingType != 0 {
 		return nil, errors.New("unexpected pattern packing type - possibly corrupt file")
 	}

@@ -35,22 +35,16 @@ type (
 const (
 	// bars is the length of the song in bars, each of song.RowsPerBar rows
 	bars = 102
-
 	// otherLevel is the volume of every instrument but the kick, so the kick stands out
 	otherLevel = 8
-
 	// leadLevel is the volume of the main melody, a little under the other instruments
 	leadLevel = 7
-
 	// synthLevel is the volume of the low synth, a little above the other instruments, so it sits on top
 	synthLevel = 14
-
 	// leftPan and rightPan are the sides the secondary melody alternates between
 	leftPan = 48
 	rightPan = 208
-
 	// fourOnFloorStart and fourOnFloorEnd are the rows of pattern 6 before the six-note group, and fourOnFloorBeats is how many beats they hold
-
 	fourOnFloorStart = 768
 	fourOnFloorEnd = 880
 	fourOnFloorBeats = (fourOnFloorEnd - fourOnFloorStart) / 4
@@ -61,33 +55,24 @@ var (
 
 	// plucked square lead with a little triangle
 	pluckRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.6).Duty(0.5).Triangle(recipe.Note(256, "C-5"), 0.3)
-
 	// triangle bass with a second harmonic
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.7).Sine(recipe.Note(256, "C-5"), 0.25)
-
 	// loud, bright square and saw for the low background synth, with an octave sine underneath. It sits near full scale
 	synthRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.25).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.1)
-
 	// noise burst for the closed hat. It is played at C-6, so it lasts 0.08 seconds and reaches the top of the range
 	hatRecipe = recipe.New(recipe.Frames(0.32)).NoiseLevel(0.35)
-
 	// noise and a low sine body for the snare, played at C-4 so the noise stays in the snare's range
 	snareRecipe = recipe.New(recipe.Frames(0.25)).NoiseLevel(0.5).Sine(190, 0.3)
-
 	// a saw and square with a sine octave, between the pluck and the guitar, for the chorus melody
 	chorusRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.45).Square(recipe.Note(256, "C-4"), 0.3).Duty(0.5).Sine(recipe.Note(256, "C-5"), 0.15)
-
 	// a sharp square with a saw under it, for the secondary melody
 	melodyRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.5).Duty(0.25).Saw(recipe.Note(256, "C-4"), 0.25)
-
 	// soft saw pad
 	padRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.2)
-
 	// airy versions of the sub, pad and synth from pattern 6 row 0x60: pure sines with soft upper partials and no noise, so the loop stays clean
 	airySubRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.6).Sine(recipe.Note(256, "C-5"), 0.15)
 	airyPadRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.4).Sine(recipe.Note(256, "C-5"), 0.25).Sine(recipe.Note(256, "G-5"), 0.1)
 	airySynthRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.5).Sine(recipe.Note(256, "C-5"), 0.25)
-
 	// leadPhrase is the lead for bars 1 to 8, one bar per line. Bars 9 to 48 repeat it
 	leadPhrase = `
 	A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5 D#5 C#5 A#4 C#5 D#5 F5
@@ -99,7 +84,6 @@ var (
 	G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5
 	C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5 C#5 D#5 C#5 C5 G#4 C5
 `
-
 	// chorusMelody is the second voice of the chorus, one bar per line: pattern 7 (bars 57 to 64) as recorded in songtest2, and pattern 8 (bars 65 to 72) an octave higher
 	chorusMelody = `
 	A#3 A#3 C#4 C#4 D#4 D#4 F4 F4 D#4 D#4 G#4 G#4 F4 F4 F4 F4
@@ -119,7 +103,6 @@ var (
 	A#4 A#4 C#5 C#5 D#5 D#5 F5 F5 D#5 D#5 G#5 G#5 F5 F5 D#5 D#5
 	C#5 C#5 D#5 D#5 F5 F5 C#5 C#5 C5 C5 A#4 A#4 G#4 G#4 F4 F4
 `
-
 	// bassRoots is the chord root of each two-bar block from bar 9 to bar 56, which the sub holds for the whole block
 	bassRoots = `
 	A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2 A#2 G#2 F#2 G#2
@@ -129,19 +112,19 @@ var (
 // clapSample synthesises a clap: three quick bursts of noise, then a short tail
 func clapSample() []float64 {
 	const (
-		rate = 8363
-		frames = 2091 // a quarter of a second at the base rate
+		rate = 8_363
+		frames = 2_091 // a quarter of a second at the base rate
 	)
 
 	samples := make([]float64, frames)
-	seed := uint32(0x6a09e667)
+	seed := uint32(0x6a09_e667)
 
 	for i := range samples {
 		t := float64(i) / rate
 
 		var bursts float64
 
-		seed = seed*1664525 + 1013904223
+		seed = seed*1_664_525 + 1_013_904_223
 		noise := float64(int32(seed)) / (1 << 31)
 
 		for _, at := range []float64{0, 0.012, 0.024} {
@@ -248,10 +231,9 @@ func guitarRows(melody []string) []string {
 // guitarSample synthesises a plucked string: a few harmonics that die away at different rates, with a short pick attack. It is written at the tracker's base rate, so it sounds at its own pitch at C-4
 func guitarSample() []float64 {
 	const (
-		rate = 8363
-		frames = 33452 // four seconds at the base rate, so a chord rings until the next
+		rate = 8_363
+		frames = 33_452 // four seconds at the base rate, so a chord rings until the next
 		freq = 261.63
-
 		// soft clip the wave, which makes it fuller and so louder over its length
 		drive = 2.5
 	)
@@ -260,14 +242,29 @@ func guitarSample() []float64 {
 	partials := []struct {
 		amp, decay float64
 	}{
-		{1, 3.0},
-		{0.5, 2.0},
-		{0.3, 1.2},
-		{0.15, 0.6},
-		{0.08, 0.3},
+		{
+			amp: 1,
+			decay: 3.0,
+		},
+		{
+			amp: 0.5,
+			decay: 2.0,
+		},
+		{
+			amp: 0.3,
+			decay: 1.2,
+		},
+		{
+			amp: 0.15,
+			decay: 0.6,
+		},
+		{
+			amp: 0.08,
+			decay: 0.3,
+		},
 	}
 	samples := make([]float64, frames)
-	seed := uint32(0x2545f491)
+	seed := uint32(0x2545_f491)
 
 	for i := range samples {
 		t := float64(i) / rate
@@ -278,7 +275,7 @@ func guitarSample() []float64 {
 			v += p.amp * math.Sin(2*math.Pi*freq*float64(h+1)*t) * math.Exp(-t/p.decay)
 		}
 
-		seed = seed*1664525 + 1013904223
+		seed = seed*1_664_525 + 1_013_904_223
 		noise := float64(int32(seed)) / (1 << 31)
 		// grit: a loud noise click on the pick, and a noise bed that rings through the decay, with the clipping kept light
 		samples[i] = v + noise*0.45*math.Exp(-t/0.008) + noise*0.12*math.Exp(-t/0.6)
@@ -332,7 +329,6 @@ func kickRows() []string {
 			rows[bar*song.RowsPerBar+r] = "C-4"
 		}
 	}
-
 	// through pattern 6 the kick gets busier: on every beat, then twice as often from row 0x40, twice as often again from row 0x60, and not at all from row 0x70 to the end of the pattern
 	clearRows(rows, fourOnFloorStart, fourOnFloorStart+song.RowsPerBar*8)
 
@@ -354,8 +350,8 @@ func kickRows() []string {
 // kickSample synthesises a kick in the style of a MilkySynth one: a sine whose pitch falls steeply from 200 Hz to 40 Hz, an amplitude that decays over about half a second, and a short noise transient on the attack. The last few frames fade to silence, so the decay is not cut off into a click, and the sine is left clean, as a soft clip turned it buzzy. It is written at the tracker's base rate, so it sounds at its own pitch at C-4
 func kickSample() []float64 {
 	const (
-		rate = 8363
-		frames = 4182 // half a second at the base rate
+		rate = 8_363
+		frames = 4_182 // half a second at the base rate
 		fStart = 200.0
 		fEnd = 40.0
 		pitchTime = 0.05
@@ -371,14 +367,14 @@ func kickSample() []float64 {
 
 	var phase float64
 
-	seed := uint32(0x9e3779b9)
+	seed := uint32(0x9e37_79b9)
 
 	for i := range body {
 		t := float64(i) / rate
 		freq := fEnd + (fStart-fEnd)*math.Exp(-t/pitchTime)
 		phase += 2 * math.Pi * freq / rate
 		body[i] = math.Sin(phase) * math.Exp(-t/ampTime)
-		seed = seed*1664525 + 1013904223
+		seed = seed*1_664_525 + 1_013_904_223
 		noise := float64(int32(seed)) / (1 << 31)
 		click[i] = noise * clickAmp * math.Exp(-t/clickTime)
 	}
@@ -511,7 +507,7 @@ func toWAV(samples []float64) []byte {
 	pcm := make([]byte, len(samples)*2)
 
 	for i, v := range samples {
-		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32767))
+		n := int16(math.Round(math.Max(-1, math.Min(1, v)) * 32_767))
 
 		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(n))
 	}
@@ -567,16 +563,12 @@ func main() {
 	const (
 		// a pattern holds barsPerPattern bars, which is one 16-second phrase, and the last one holds what is left
 		barsPerPattern = 8
-
 		// from pattern 6 row 0x60 to the end of the song, the sub, pad and synth hold A#4, F5 and A#4, another octave up and constant
 		heldFrom = 6*barsPerPattern*song.RowsPerBar + 0x60
-
 		// the final pattern, 12, carries the main pluck, the sub, pad and synth, and the guitar's first note, so every other channel is cleared there
 		finalPattern = 12 * barsPerPattern * song.RowsPerBar
-
 		// chorusGlide is the speed of the portamento between chorus notes
 		chorusGlide = 72
-
 		// from pattern 7, when the chorus starts, the hat and snare rise to volume 40 and stay there
 		chorusFrom = 7 * barsPerPattern * song.RowsPerBar
 		// the clap is at full volume in the buildup, pattern 6, and quieter everywhere else
@@ -586,7 +578,6 @@ func main() {
 	s := song.New("tracing paper", "Claude Haiku 5.5", 14)
 
 	s.Timing(6, 120)
-
 	// the mix has headroom, but the original is much louder, so the render is raised by 6 dB
 	s.Gain(6)
 
@@ -709,31 +700,127 @@ func main() {
 	// origVolume is the volume of the original sub, pad and synth under the loud ones, about 6 dB under their normal levels
 	origVolume := map[int]int{11: 4, 12: 3, 13: 7}
 	channels := []channel{
-		{lead, 0, leadRows(), true, false, false},
-		{bass, 1, bassNotes, false, false, false},
-		{pad, 2, padRows(bassNotes), false, false, false},
-		{synth, 3, synthRows(bassNotes), false, false, false},
-		{melody, 4, melodyNotes, false, false, true},
-		{kick, 5, kickNotes, true, true, false},
-		{hat, 6, hatNotes, true, true, false},
-		{snare, 7, snareNotes, true, true, false},
-		{guitar, 8, guitarNotes, false, true, false},
-		{clap, 9, clapNotes, true, true, false},
-		{chorus, 10, chorusNotes, false, false, false},
-		{bass, 11, origSub, false, false, false},
-		{pad, 12, origPad, false, false, false},
-		{synth, 13, origSynth, false, false, false},
+		{
+			ins: lead,
+			index: 0,
+			rows: leadRows(),
+			strikeEvery: true,
+			oneShot: false,
+			alternatePan: false,
+		},
+		{
+			ins: bass,
+			index: 1,
+			rows: bassNotes,
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: false,
+		},
+		{
+			ins: pad,
+			index: 2,
+			rows: padRows(bassNotes),
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: false,
+		},
+		{
+			ins: synth,
+			index: 3,
+			rows: synthRows(bassNotes),
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: false,
+		},
+		{
+			ins: melody,
+			index: 4,
+			rows: melodyNotes,
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: true,
+		},
+		{
+			ins: kick,
+			index: 5,
+			rows: kickNotes,
+			strikeEvery: true,
+			oneShot: true,
+			alternatePan: false,
+		},
+		{
+			ins: hat,
+			index: 6,
+			rows: hatNotes,
+			strikeEvery: true,
+			oneShot: true,
+			alternatePan: false,
+		},
+		{
+			ins: snare,
+			index: 7,
+			rows: snareNotes,
+			strikeEvery: true,
+			oneShot: true,
+			alternatePan: false,
+		},
+		{
+			ins: guitar,
+			index: 8,
+			rows: guitarNotes,
+			strikeEvery: false,
+			oneShot: true,
+			alternatePan: false,
+		},
+		{
+			ins: clap,
+			index: 9,
+			rows: clapNotes,
+			strikeEvery: true,
+			oneShot: true,
+			alternatePan: false,
+		},
+		{
+			ins: chorus,
+			index: 10,
+			rows: chorusNotes,
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: false,
+		},
+		{
+			ins: bass,
+			index: 11,
+			rows: origSub,
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: false,
+		},
+		{
+			ins: pad,
+			index: 12,
+			rows: origPad,
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: false,
+		},
+		{
+			ins: synth,
+			index: 13,
+			rows: origSynth,
+			strikeEvery: false,
+			oneShot: false,
+			alternatePan: false,
+		},
 	}
 	pats := make([]*song.Pattern, (bars+barsPerPattern-1)/barsPerPattern)
 
 	for p := range pats {
 		pats[p] = s.Pattern(min(barsPerPattern, bars-p*barsPerPattern) * song.RowsPerBar)
 	}
-
 	// the chorus runs as patterns 7, 8, 10, 9, then patterns 11 and 12 follow it: the second pass of pattern 7 is pattern 10, and the second pass of pattern 8 is pattern 9
 	s.Play(pats[:7]...)
 	s.Play(pats[7], pats[8], pats[10], pats[9], pats[11], pats[12])
-
 	// patterns 7 and 8, the chorus, start as copies of pattern 5, to be changed from there
 	for _, c := range channels {
 		pattern5 := c.rows[5*barsPerPattern*song.RowsPerBar : 6*barsPerPattern*song.RowsPerBar]
@@ -741,37 +828,28 @@ func main() {
 		copy(c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar], pattern5)
 		copy(c.rows[8*barsPerPattern*song.RowsPerBar:9*barsPerPattern*song.RowsPerBar], pattern5)
 	}
-
 	// patterns 7 and 8 repeat a kick, hat, clap and hat loop, one drum every half beat, in every bar
 	percussionLoop(kickNotes, hatNotes, clapNotes, snareNotes)
-
 	// the chorus melody is written into patterns 7 and 8 after they are copied
 	copy(chorusNotes[7*barsPerPattern*song.RowsPerBar:], strings.Fields(chorusMelody))
-
 	// the guitar only plays the first note of pattern 7, so the rest of its rows from pattern 7 on are cleared
 	clearRows(guitarNotes, 7*barsPerPattern*song.RowsPerBar+1, len(guitarNotes))
-
 	// the melody only sounds in pattern 4 and on the first note of pattern 5, so the rest of its rows are cleared
 	clearRows(melodyNotes, 5*barsPerPattern*song.RowsPerBar+4, len(melodyNotes))
-
 	// pattern 9 starts as a copy of pattern 8, on every channel, to be changed from there
 	for _, c := range channels {
 		copy(c.rows[9*barsPerPattern*song.RowsPerBar:10*barsPerPattern*song.RowsPerBar], c.rows[8*barsPerPattern*song.RowsPerBar:9*barsPerPattern*song.RowsPerBar])
 	}
-
 	// pattern 9 ends with the same guitar group as patterns 5 and 6, from row 0x70 to the end of the pattern
 	copy(guitarNotes[9*barsPerPattern*song.RowsPerBar+0x70:10*barsPerPattern*song.RowsPerBar], guitarNotes[5*barsPerPattern*song.RowsPerBar+0x70:6*barsPerPattern*song.RowsPerBar])
-
 	// pattern 9 ends the chorus with C5, a rest, C#5 and a rest, two rows each, from row 0x78
 	copy(chorusNotes[9*barsPerPattern*song.RowsPerBar+120:10*barsPerPattern*song.RowsPerBar], {"C5", "C5", ".", ".", "C#5", "C#5", ".", "."})
-
 	// pattern 10 is the second pass of pattern 7, a copy of it on every channel without the guitar's first note
 	for _, c := range channels {
 		copy(c.rows[10*barsPerPattern*song.RowsPerBar:], c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar])
 	}
 
 	clearRows(guitarNotes, 10*barsPerPattern*song.RowsPerBar, 10*barsPerPattern*song.RowsPerBar+1)
-
 	// patterns 11 and 12 follow the chorus as copies of pattern 7, without the chorus melody
 	for _, c := range channels {
 		copy(c.rows[11*barsPerPattern*song.RowsPerBar:], c.rows[7*barsPerPattern*song.RowsPerBar:8*barsPerPattern*song.RowsPerBar])
@@ -779,7 +857,6 @@ func main() {
 	}
 
 	clearRows(chorusNotes, 11*barsPerPattern*song.RowsPerBar, len(chorusNotes))
-
 	// pattern 11 opens the chorus with an A#4, which is never released, so the envelope fades it out on its own
 	for i := 11 * barsPerPattern * song.RowsPerBar; i < len(chorusNotes); i++ {
 		chorusNotes[i] = "A#4"

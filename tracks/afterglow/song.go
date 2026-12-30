@@ -72,36 +72,26 @@ const (
 var (
 	// A wide saw lead, tuned to C-4
 	leadRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.23).Saw(262.4, 0.23).Phase(0.5).Square(recipe.Note(256, "C-3"), 0.07).Duty(0.25).Sine(recipe.Note(256, "C-5"), 0.04)
-
 	// A bright, short pulse for the sixteenth-note arpeggio
-	arpRecipe = recipe.New(512).Square(recipe.Note(512, "C-4"), 0.19).Duty(0.25).Sine(recipe.Note(512, "C-5"), 0.06).Sine(1046.875, 0.025)
-
+	arpRecipe = recipe.New(512).Square(recipe.Note(512, "C-4"), 0.19).Duty(0.25).Sine(recipe.Note(512, "C-5"), 0.06).Sine(1_046.875, 0.025)
 	// A soft mallet for the offbeat chord answer
-	pluckRecipe = recipe.New(2048).Triangle(recipe.Note(2048, "C-4"), 0.20).Saw(recipe.Note(2048, "C-4"), 0.09).Sine(recipe.Note(2048, "C-5"), 0.05)
-
+	pluckRecipe = recipe.New(2_048).Triangle(recipe.Note(2_048, "C-4"), 0.20).Saw(recipe.Note(2_048, "C-4"), 0.09).Sine(recipe.Note(2_048, "C-5"), 0.05)
 	// A detuned saw bass with a sine fundamental
 	bassRecipe = recipe.New(256).Saw(recipe.Note(256, "C-4"), 0.20).Saw(262.2, 0.13).Phase(0.5).Sine(recipe.Note(256, "C-3"), 0.20)
-
 	// A wide, restrained pad; its four notes are spread across four channels
 	padRecipe = recipe.New(512).Saw(recipe.Note(512, "C-4"), 0.11).Saw(262.4, 0.11).Phase(0.5).Triangle(recipe.Note(512, "C-3"), 0.09).Sine(recipe.Note(512, "C-2"), 0.05)
-
 	// A deep kick with a short click, played at C-2
-	kickRecipe = recipe.New(2000).Sine(220, 0.72).Sine(440, 0.18).Noise(4000, 0.035)
-
+	kickRecipe = recipe.New(2_000).Sine(220, 0.72).Sine(440, 0.18).Noise(4_000, 0.035)
 	// A broad noise clap with a little tonal body
-	snareRecipe = recipe.New(2400).Noise(1200, 0.50).Noise(3600, 0.18).Triangle(185, 0.12)
-
+	snareRecipe = recipe.New(2_400).Noise(1_200, 0.50).Noise(3_600, 0.18).Triangle(185, 0.12)
 	// A short closed hat
-	hatRecipe = recipe.New(500).Noise(1, 0.36).Square(4100, 0.035)
-
+	hatRecipe = recipe.New(500).Noise(1, 0.36).Square(4_100, 0.035)
 	// A longer open hat for the offbeats
-	openHatRecipe = recipe.New(1800).Noise(1, 0.34).Square(3800, 0.03)
-
+	openHatRecipe = recipe.New(1_800).Noise(1, 0.34).Square(3_800, 0.03)
 	// A long bright crash
-	crashRecipe = recipe.New(8000).Noise(1000, 0.40).Noise(3000, 0.22)
-
+	crashRecipe = recipe.New(8_000).Noise(1_000, 0.40).Noise(3_000, 0.22)
 	// A filtered-noise swell, long enough to run across a whole build without looping
-	riserRecipe = recipe.New(60000).Noise(1500, 0.32).Noise(3500, 0.10)
+	riserRecipe = recipe.New(60_000).Noise(1_500, 0.32).Noise(3_500, 0.10)
 	progression = []chordBar{
 		{
 			name: "F#m9",
@@ -208,50 +198,425 @@ var (
 			pluck: {"E-4", "B-4", "G#4", "F#4", "E-4", "B-4", "G#4", "B-4"},
 		},
 	}
-
 	// The bridge turns the loop around: D - A - E - F#m
 	bridgeProgression = []chordBar{progression[1], progression[2], progression[3], progression[0]}
-
 	// hookA is the main melody; hookB is its higher, more open answer
 	hookA = [][]hit{
 		{
-			{0, "F#5"},
-			{2, "A-5"},
-			{3, "G#5"},
-			{4, "F#5"},
-			{6, "E-5"},
-			{8, "C#5"},
-			{10, "E-5"},
-			{12, "F#5"},
-			{14, "G#5"},
+			{
+				row: 0,
+				note: "F#5",
+			},
+			{
+				row: 2,
+				note: "A-5",
+			},
+			{
+				row: 3,
+				note: "G#5",
+			},
+			{
+				row: 4,
+				note: "F#5",
+			},
+			{
+				row: 6,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "C#5",
+			},
+			{
+				row: 10,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "F#5",
+			},
+			{
+				row: 14,
+				note: "G#5",
+			},
 		},
-		{{0, "A-5"}, {2, "F#5"}, {4, "E-5"}, {6, "F#5"}, {8, "A-5"}, {10, "B-5"}, {12, "A-5"}, {14, "F#5"}},
-		{{0, "E-5"}, {2, "G#5"}, {4, "A-5"}, {6, "B-5"}, {8, "C#6"}, {10, "B-5"}, {12, "A-5"}, {14, "E-5"}},
-		{{0, "G#5"}, {2, "B-5"}, {4, "A-5"}, {6, "G#5"}, {8, "F#5"}, {10, "E-5"}, {12, "B-4"}, {14, "G#4"}},
+		{
+			{
+				row: 0,
+				note: "A-5",
+			},
+			{
+				row: 2,
+				note: "F#5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 6,
+				note: "F#5",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 10,
+				note: "B-5",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+			{
+				row: 14,
+				note: "F#5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 2,
+				note: "G#5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 6,
+				note: "B-5",
+			},
+			{
+				row: 8,
+				note: "C#6",
+			},
+			{
+				row: 10,
+				note: "B-5",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+			{
+				row: 14,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G#5",
+			},
+			{
+				row: 2,
+				note: "B-5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 6,
+				note: "G#5",
+			},
+			{
+				row: 8,
+				note: "F#5",
+			},
+			{
+				row: 10,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+			{
+				row: 14,
+				note: "G#4",
+			},
+		},
 	}
 	hookB = [][]hit{
-		{{0, "C#6"}, {4, "A-5"}, {6, "G#5"}, {8, "F#5"}, {12, "A-5"}},
-		{{0, "D-6"}, {4, "A-5"}, {8, "F#5"}, {10, "E-5"}, {12, "D-5"}},
-		{{0, "E-5"}, {4, "A-5"}, {8, "C#6"}, {12, "B-5"}, {14, "A-5"}},
-		{{0, "B-5"}, {4, "G#5"}, {8, "F#5"}, {12, "E-5"}, {14, "B-4"}},
+		{
+			{
+				row: 0,
+				note: "C#6",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 6,
+				note: "G#5",
+			},
+			{
+				row: 8,
+				note: "F#5",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-6",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "F#5",
+			},
+			{
+				row: 10,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "C#6",
+			},
+			{
+				row: 12,
+				note: "B-5",
+			},
+			{
+				row: 14,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "B-5",
+			},
+			{
+				row: 4,
+				note: "G#5",
+			},
+			{
+				row: 8,
+				note: "F#5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+			{
+				row: 14,
+				note: "B-4",
+			},
+		},
 	}
 	verseLead = [][]hit{
-		{{0, "C#5"}, {4, "A-4"}, {8, "C#5"}, {12, "E-5"}},
-		{{0, "D-5"}, {6, "F#5"}, {10, "E-5"}, {12, "D-5"}},
-		{{0, "E-5"}, {4, "C#5"}, {8, "B-4"}, {12, "E-5"}},
-		{{0, "G#4"}, {4, "B-4"}, {8, "E-5"}, {12, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "C#5",
+			},
+			{
+				row: 4,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "C#5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 6,
+				note: "F#5",
+			},
+			{
+				row: 10,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "C#5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G#4",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
 	}
 	introLead = [][]hit{
 		{},
-		{{8, "F#5"}, {12, "G#5"}},
-		{{0, "A-5"}, {8, "E-5"}},
-		{{0, "F#5"}, {8, "E-5"}, {12, "C#5"}},
+		{
+			{
+				row: 8,
+				note: "F#5",
+			},
+			{
+				row: 12,
+				note: "G#5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F#5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "C#5",
+			},
+		},
 	}
 	bridgeLead = [][]hit{
-		{{0, "F#5"}, {4, "A-5"}, {8, "B-5"}, {12, "A-5"}},
-		{{0, "E-5"}, {4, "G#5"}, {8, "A-5"}, {12, "B-5"}},
-		{{0, "B-5"}, {6, "G#5"}, {8, "F#5"}, {12, "E-5"}},
-		{{0, "C#5"}, {4, "E-5"}, {8, "F#5"}, {14, "C#5"}},
+		{
+			{
+				row: 0,
+				note: "F#5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "B-5",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "G#5",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 12,
+				note: "B-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "B-5",
+			},
+			{
+				row: 6,
+				note: "G#5",
+			},
+			{
+				row: 8,
+				note: "F#5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C#5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "F#5",
+			},
+			{
+				row: 14,
+				note: "C#5",
+			},
+		},
 	}
 )
 
@@ -271,7 +636,7 @@ func (w pattern) arp(b int, cb chordBar, step, vol int) {
 		pan := 0x50
 
 		if i%2 == 1 {
-			pan = 0xB0
+			pan = 0xb0
 		}
 
 		w.p.Hit(song.At(b, r), chArp, cb.arp[i], w.k.arp, song.VolOpts(vol, song.Pan(pan))...)
@@ -298,7 +663,7 @@ func (w pattern) bass(b int, cb chordBar, step, vol int) {
 
 		// Make room for each kick without needing a sidechain effect
 		if r%4 == 0 {
-			cellVol -= 0x0C
+			cellVol -= 0x0c
 		}
 
 		w.p.Hit(song.At(b, r), chBass, note, w.k.bass, song.VolOpts(cellVol)...)
@@ -341,7 +706,7 @@ func (w pattern) drums(b, style int) {
 		openRows = []int{2, 6, 10, 14}
 
 		for _, r := range openRows {
-			w.p.Hit(song.At(b, r), chOpenHat, "C-5", w.k.openHat, song.VolOpts(0x28, song.Pan(0xD0))...)
+			w.p.Hit(song.At(b, r), chOpenHat, "C-5", w.k.openHat, song.VolOpts(0x28, song.Pan(0xd0))...)
 		}
 	}
 
@@ -365,13 +730,13 @@ func (w pattern) drums(b, style int) {
 		vol := 0x20
 
 		if r%4 == 0 {
-			vol = 0x2C
+			vol = 0x2c
 		}
 
 		pan := 0x50
 
 		if i%2 == 1 {
-			pan = 0xB0
+			pan = 0xb0
 		}
 
 		w.p.Hit(song.At(b, r), chHat, "C-5", w.k.hat, song.VolOpts(vol, song.Pan(pan))...)
@@ -421,7 +786,7 @@ func (w pattern) melody(b int, phrase []hit, vol int, echo bool) {
 		}
 
 		if echoRow := h.row + 3; echoRow < song.RowsPerBar {
-			w.p.Hit(song.At(b, echoRow), chEcho, h.note, w.k.lead, song.VolOpts(vol-0x14, song.Pan(0xD0))...)
+			w.p.Hit(song.At(b, echoRow), chEcho, h.note, w.k.lead, song.VolOpts(vol-0x14, song.Pan(0xd0))...)
 		}
 
 		if off+3 > h.row+3 && off+3 < song.RowsPerBar {
@@ -440,7 +805,7 @@ func (w pattern) pads(b int, cb chordBar, vol int) {
 		return
 	}
 
-	pans := [4]int{0x30, 0x58, 0xA8, 0xD8}
+	pans := [4]int{0x30, 0x58, 0xa8, 0xd8}
 
 	for i, note := range cb.pad {
 		w.p.Hit(song.At(b, 0), chPadRoot+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
@@ -461,7 +826,7 @@ func (w pattern) pluck(b int, cb chordBar, step, vol int) {
 		pan := 0x70
 
 		if i%2 == 1 {
-			pan = 0xC0
+			pan = 0xc0
 		}
 
 		w.p.Hit(song.At(b, r), chPluck, cb.pluck[i], w.k.pluck, song.VolOpts(vol, song.Pan(pan))...)
@@ -469,14 +834,17 @@ func (w pattern) pluck(b int, cb chordBar, step, vol int) {
 }
 
 func breakdown(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	for b, cb := range progression {
-		w.pads(b, cb, 0x2C)
+		w.pads(b, cb, 0x2c)
 		w.arp(b, cb, 2, 0x24)
 		w.pluck(b, cb, 4, 0x20)
-		w.bass(b, cb, 4, 0x2C)
-		w.melody(b, verseLead[b], 0x3C, b >= 2)
+		w.bass(b, cb, 4, 0x2c)
+		w.melody(b, verseLead[b], 0x3c, b >= 2)
 
 		if b >= 2 {
 			w.drums(b, 1)
@@ -493,13 +861,15 @@ func breakdown(s *song.Song, k *kit) *song.Pattern {
 }
 
 func intro(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	for b, cb := range progression {
 		w.pads(b, cb, 0x20)
-		w.pluck(b, cb, 4, 0x1C)
+		w.pluck(b, cb, 4, 0x1c)
 		w.melody(b, introLead[b], 0x34, false)
-
 		// Leave the first bar to the pad and mallet, then add the arpeggio
 		if b > 0 {
 			w.arp(b, cb, 2, 0x20)
@@ -507,7 +877,6 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 	}
 
 	w.crash(0, 0x20)
-
 	// The bass and beat arrive one layer at a time
 	w.bass(2, progression[2], 4, 0x24)
 	w.bass(3, progression[3], 4, 0x28)
@@ -518,13 +887,16 @@ func intro(s *song.Song, k *kit) *song.Pattern {
 }
 
 func outro(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	for b, cb := range progression {
 		w.pads(b, cb, 0x28)
 		w.arp(b, cb, 2, 0x24)
 		w.pluck(b, cb, 4, 0x24)
-		w.melody(b, verseLead[b], 0x3C, b == 0)
+		w.melody(b, verseLead[b], 0x3c, b == 0)
 
 		if b < 2 {
 			w.bass(b, cb, 4, 0x30)
@@ -539,7 +911,20 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 	w.bass(3, cb, 4, 0x34)
 	w.arp(3, cb, 2, 0x20)
 	w.pluck(3, cb, 4, 0x24)
-	w.melody(3, []hit{{0, "F#5"}, {8, "C#6"}, {12, "F#5"}}, 0x40, false)
+	w.melody(3, []hit{
+		{
+			row: 0,
+			note: "F#5",
+		},
+		{
+			row: 8,
+			note: "C#6",
+		},
+		{
+			row: 12,
+			note: "F#5",
+		},
+	}, 0x40, false)
 	w.crash(3, 0x38)
 
 	for _, ch := range []int{chLead, chEcho, chArp, chPluck, chBass, chPadRoot, chPadThird, chPadFifth, chPadNinth} {
@@ -550,33 +935,36 @@ func outro(s *song.Song, k *kit) *song.Pattern {
 }
 
 // arrange lays down the shared layers of a section over its progression
-func (w pattern) arrange(sec section, chords []chordBar) {
+func (p pattern) arrange(sec section, chords []chordBar) {
 	for b, cb := range chords {
-		w.pads(b, cb, sec.padVol)
-		w.arp(b, cb, sec.arpStep, sec.arpVol)
-		w.pluck(b, cb, sec.pluckStep, sec.pluckVol)
-		w.bass(b, cb, sec.bassStep, sec.bassVol)
-		w.drums(b, sec.drumStyle)
+		p.pads(b, cb, sec.padVol)
+		p.arp(b, cb, sec.arpStep, sec.arpVol)
+		p.pluck(b, cb, sec.pluckStep, sec.pluckVol)
+		p.bass(b, cb, sec.bassStep, sec.bassVol)
+		p.drums(b, sec.drumStyle)
 
 		if sec.phrase != nil {
-			w.melody(b, sec.phrase[b], sec.leadVol, sec.echo)
+			p.melody(b, sec.phrase[b], sec.leadVol, sec.echo)
 		}
 	}
 
 	if sec.fill {
-		w.fill(3)
+		p.fill(3)
 	}
 }
 
 func bridge(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.arrange(section{
-		padVol: 0x2C,
+		padVol: 0x2c,
 		arpStep: 1,
 		arpVol: 0x30,
 		pluckStep: 4,
-		pluckVol: 0x2C,
+		pluckVol: 0x2c,
 		bassStep: 2,
 		bassVol: 0x34,
 		drumStyle: 2,
@@ -586,13 +974,16 @@ func bridge(s *song.Song, k *kit) *song.Pattern {
 		fill: true,
 	}, bridgeProgression)
 	w.crash(0, 0x38)
-	w.crash(2, 0x2C)
+	w.crash(2, 0x2c)
 
 	return w.p
 }
 
 func drop(s *song.Song, k *kit, answer, final bool) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 	phrase := hookA
 
 	if answer {
@@ -600,13 +991,13 @@ func drop(s *song.Song, k *kit, answer, final bool) *song.Pattern {
 	}
 
 	sec := section{
-		padVol: 0x2C,
+		padVol: 0x2c,
 		arpStep: 1,
 		arpVol: 0x30,
 		pluckStep: 2,
 		pluckVol: 0x30,
 		bassStep: 1,
-		bassVol: 0x3C,
+		bassVol: 0x3c,
 		drumStyle: 2,
 		leadVol: 0x48,
 		phrase: phrase,
@@ -616,19 +1007,18 @@ func drop(s *song.Song, k *kit, answer, final bool) *song.Pattern {
 
 	if answer {
 		sec.pluckStep = 4
-		sec.pluckVol = 0x2C
+		sec.pluckVol = 0x2c
 	}
 
 	if final {
 		sec.padVol = 0x30
 		sec.arpVol = 0x34
 		sec.bassVol = 0x40
-		sec.leadVol = 0x4C
+		sec.leadVol = 0x4c
 	}
 
 	w.arrange(sec, progression)
 	w.crash(0, 0x38)
-
 	// Syncopated kicks give each drop a different answer before the fill
 	for b, r := range []int{14, 10, 14} {
 		w.p.Hit(song.At(b+1, r), chKick, "C-2", k.kick, song.VolOpts(0x30)...)
@@ -642,7 +1032,10 @@ func drop(s *song.Song, k *kit, answer, final bool) *song.Pattern {
 }
 
 func groove(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.arrange(section{
 		padVol: 0x24,
@@ -653,16 +1046,19 @@ func groove(s *song.Song, k *kit) *song.Pattern {
 		bassStep: 2,
 		bassVol: 0x34,
 		drumStyle: 2,
-		leadVol: 0x3C,
+		leadVol: 0x3c,
 		phrase: verseLead,
 	}, progression)
-	w.crash(0, 0x2C)
+	w.crash(0, 0x2c)
 
 	return w.p
 }
 
 func introTwo(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.arrange(section{
 		padVol: 0x24,
@@ -676,7 +1072,7 @@ func introTwo(s *song.Song, k *kit) *song.Pattern {
 		leadVol: 0x38,
 		phrase: verseLead,
 	}, progression)
-	w.crash(0, 0x2C)
+	w.crash(0, 0x2c)
 
 	return w.p
 }
@@ -688,7 +1084,10 @@ func (w pattern) riser() {
 }
 
 func build(s *song.Song, k *kit, final bool) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	for b, cb := range progression {
 		w.pads(b, cb, 0x28)
@@ -714,7 +1113,7 @@ func build(s *song.Song, k *kit, final bool) *song.Pattern {
 	w.crash(0, 0x28)
 
 	if final {
-		w.melody(2, hookA[2][:5], 0x3C, false)
+		w.melody(2, hookA[2][:5], 0x3c, false)
 		w.melody(3, hookA[3][:4], 0x44, false)
 	} else {
 		w.melody(3, hookA[0][:4], 0x38, false)
@@ -771,7 +1170,7 @@ func main() {
 			Volume: 26,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 20, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		kick: s.Instrument({
 			Name: "kick",
@@ -830,7 +1229,6 @@ func main() {
 	outroP := outro(s, k)
 
 	s.Play(introP, introTwoP, grooveP, buildP, dropP, answerP, breakP, buildP, dropP, answerP, bridgeP, finalBuildP, finalDropP, finalDropP, answerP, finalDropP, outroP)
-
 	// write next to this file, wherever the program is run from
 	if err := s.WriteBeside(); err != nil {
 		log.Fatal(err)

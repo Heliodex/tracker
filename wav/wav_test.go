@@ -44,7 +44,7 @@ func TestOdd16BitRejected(t *testing.T) {
 }
 
 func TestRoundTrip16Bit(t *testing.T) {
-	pcm := []uint8{0x00, 0x80, 0xFF, 0x7F, 0x34, 0x12}
+	pcm := []uint8{0x00, 0x80, 0xff, 0x7f, 0x34, 0x12}
 
 	file, err := Encode(pcm, true)
 	if err != nil {
@@ -67,7 +67,7 @@ func TestRoundTrip16Bit(t *testing.T) {
 
 func TestRoundTrip8Bit(t *testing.T) {
 	// odd length, so the pad byte is exercised
-	pcm := []uint8{0x00, 0x7F, 0x80, 0xFF, 0x01}
+	pcm := []uint8{0x00, 0x7f, 0x80, 0xff, 0x01}
 
 	file, err := Encode(pcm, false)
 	if err != nil {

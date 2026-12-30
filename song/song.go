@@ -85,13 +85,10 @@ type (
 const (
 	// RowsPerBar is the number of rows in a bar, for laying out a song in bars
 	RowsPerBar = 16
-
 	// FullVolume is the loudest instrument volume
 	FullVolume = 64
-
 	// CentrePan is the centre panning value
 	CentrePan = 128
-
 	// DefaultFadeout is the fadeout used when Instrument.Fadeout is zero
 	DefaultFadeout = 256
 )
@@ -166,7 +163,7 @@ func (s *Song) Instrument(ins Instrument) *Instrument {
 		s.fail("instrument %q: pan must be between 0 and 255, got %d", in.Name, in.Pan)
 	}
 
-	if in.Fadeout < 0 || in.Fadeout > 65535 {
+	if in.Fadeout < 0 || in.Fadeout > 65_535 {
 		s.fail("instrument %q: fadeout must be between 0 and 65535, got %d", in.Name, in.Fadeout)
 	}
 
@@ -220,12 +217,12 @@ func (s *Song) Instrument(ins Instrument) *Instrument {
 }
 
 // toText converts the instrument to the form the text format and XM writer use
-func (ins *Instrument) toText() (loadtext.Instrument, error) {
-	if ins.pcm == nil {
-		return {}, fmt.Errorf("instrument %q has no sample", ins.Name)
+func (i *Instrument) toText() (loadtext.Instrument, error) {
+	if i.pcm == nil {
+		return {}, fmt.Errorf("instrument %q has no sample", i.Name)
 	}
 
-	volume, pan, fadeout := ins.Volume, ins.Pan, ins.Fadeout
+	volume, pan, fadeout := i.Volume, i.Pan, i.Fadeout
 	if volume == 0 {
 		volume = 64
 	}
@@ -242,10 +239,10 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 		VolumeFadeout: uint16(fadeout),
 	}
 
-	copy(li.Name[:], ins.Name)
+	copy(li.Name[:], i.Name)
 
 	// the envelope is always on, so a note off fades out, as it does in the original trackers
-	points := ins.Envelope
+	points := i.Envelope
 	if len(points) == 0 {
 		points = {
 			{
@@ -256,12 +253,12 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	}
 
 	if len(points) > 12 {
-		return {}, fmt.Errorf("instrument %q has more than 12 envelope points", ins.Name)
+		return {}, fmt.Errorf("instrument %q has more than 12 envelope points", i.Name)
 	}
 
 	for _, pt := range points {
-		if pt.X < 0 || pt.X > 65535 || pt.Y < 0 || pt.Y > 64 {
-			return {}, fmt.Errorf("instrument %q: envelope point %v is out of range", ins.Name, pt)
+		if pt.X < 0 || pt.X > 65_535 || pt.Y < 0 || pt.Y > 64 {
+			return {}, fmt.Errorf("instrument %q: envelope point %v is out of range", i.Name, pt)
 		}
 
 		li.VolPoints = append(li.VolPoints, types.EnvPoint{
@@ -272,10 +269,10 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 
 	li.VolFlags = 1
 
-	if ins.EnvelopeLoop {
-		start, end := ins.EnvelopeLoopStart, ins.EnvelopeLoopEnd
+	if i.EnvelopeLoop {
+		start, end := i.EnvelopeLoopStart, i.EnvelopeLoopEnd
 		if start < 0 || end < start || end >= len(points) {
-			return {}, fmt.Errorf("instrument %q: envelope loop %d to %d is not between two of its %d points", ins.Name, start, end, len(points))
+			return {}, fmt.Errorf("instrument %q: envelope loop %d to %d is not between two of its %d points", i.Name, start, end, len(points))
 		}
 
 		li.VolFlags |= 4
@@ -284,34 +281,34 @@ func (ins *Instrument) toText() (loadtext.Instrument, error) {
 	}
 
 	// the sample loop covers LoopStart to LoopStart+LoopLength, or to the end when LoopLength is zero
-	length := ins.frames - ins.LoopStart
+	length := i.frames - i.LoopStart
 
-	if ins.LoopLength > 0 {
-		length = ins.LoopLength
+	if i.LoopLength > 0 {
+		length = i.LoopLength
 	}
 
-	if ins.LoopStart < 0 || length < 1 || ins.LoopStart+length > ins.frames {
-		return {}, fmt.Errorf("instrument %q: sample loop from %d for %d frames is outside its %d frames", ins.Name, ins.LoopStart, length, ins.frames)
+	if i.LoopStart < 0 || length < 1 || i.LoopStart+length > i.frames {
+		return {}, fmt.Errorf("instrument %q: sample loop from %d for %d frames is outside its %d frames", i.Name, i.LoopStart, length, i.frames)
 	}
 
 	sample := loadtext.Sample{
 		Volume: uint8(volume),
 		Panning: uint8(pan),
-		Sixteen: ins.sixteen,
-		Data: ins.pcm,
+		Sixteen: i.sixteen,
+		Data: i.pcm,
 	}
 
-	copy(sample.Name[:], ins.Name)
+	copy(sample.Name[:], i.Name)
 
 	// a one-shot ignores the loop mode, but still has a loop length
-	sample.LoopStart = uint32(ins.LoopStart)
+	sample.LoopStart = uint32(i.LoopStart)
 	sample.LoopLength = uint32(length)
 
 	// XM loop modes: 1 forward, 2 ping-pong
-	if ins.Loop {
+	if i.Loop {
 		sample.LoopMode = 1
 
-		if ins.PingPong {
+		if i.PingPong {
 			sample.LoopMode = 2
 		}
 	}

@@ -104,24 +104,232 @@ var (
 		},
 	}
 	melodyA = [8][]note{
-		{{0, "B-4"}, {6, "G-4"}, {11, "E-4"}},
-		{{0, "G-4"}, {8, "E-4"}, {12, "D-4"}},
-		{{0, "G-4"}, {6, "B-4"}, {11, "D-5"}},
-		{{0, "A-4"}, {8, "F#4"}, {12, "E-4"}},
-		{{0, "B-4"}, {6, "D-5"}, {11, "E-5"}},
-		{{0, "D-5"}, {8, "B-4"}, {12, "G-4"}},
-		{{0, "B-4"}, {6, "A-4"}, {11, "G-4"}},
-		{{0, "F#4"}, {8, "A-4"}, {12, "D-5"}},
+		{
+			{
+				row: 0,
+				pitch: "B-4",
+			},
+			{
+				row: 6,
+				pitch: "G-4",
+			},
+			{
+				row: 11,
+				pitch: "E-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "G-4",
+			},
+			{
+				row: 8,
+				pitch: "E-4",
+			},
+			{
+				row: 12,
+				pitch: "D-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "G-4",
+			},
+			{
+				row: 6,
+				pitch: "B-4",
+			},
+			{
+				row: 11,
+				pitch: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "A-4",
+			},
+			{
+				row: 8,
+				pitch: "F#4",
+			},
+			{
+				row: 12,
+				pitch: "E-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "B-4",
+			},
+			{
+				row: 6,
+				pitch: "D-5",
+			},
+			{
+				row: 11,
+				pitch: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "D-5",
+			},
+			{
+				row: 8,
+				pitch: "B-4",
+			},
+			{
+				row: 12,
+				pitch: "G-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "B-4",
+			},
+			{
+				row: 6,
+				pitch: "A-4",
+			},
+			{
+				row: 11,
+				pitch: "G-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "F#4",
+			},
+			{
+				row: 8,
+				pitch: "A-4",
+			},
+			{
+				row: 12,
+				pitch: "D-5",
+			},
+		},
 	}
 	melodyB = [8][]note{
-		{{0, "E-5"}, {5, "D-5"}, {10, "B-4"}},
-		{{0, "D-5"}, {7, "B-4"}, {12, "G-4"}},
-		{{0, "B-4"}, {5, "D-5"}, {10, "G-5"}},
-		{{0, "A-4"}, {7, "F#4"}, {12, "E-4"}},
-		{{0, "E-5"}, {5, "G-5"}, {10, "F#5"}},
-		{{0, "D-5"}, {6, "B-4"}, {11, "A-4"}},
-		{{0, "B-4"}, {6, "D-5"}, {11, "E-5"}},
-		{{0, "G-5"}, {8, "F#5"}, {12, "E-5"}},
+		{
+			{
+				row: 0,
+				pitch: "E-5",
+			},
+			{
+				row: 5,
+				pitch: "D-5",
+			},
+			{
+				row: 10,
+				pitch: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "D-5",
+			},
+			{
+				row: 7,
+				pitch: "B-4",
+			},
+			{
+				row: 12,
+				pitch: "G-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "B-4",
+			},
+			{
+				row: 5,
+				pitch: "D-5",
+			},
+			{
+				row: 10,
+				pitch: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "A-4",
+			},
+			{
+				row: 7,
+				pitch: "F#4",
+			},
+			{
+				row: 12,
+				pitch: "E-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "E-5",
+			},
+			{
+				row: 5,
+				pitch: "G-5",
+			},
+			{
+				row: 10,
+				pitch: "F#5",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "D-5",
+			},
+			{
+				row: 6,
+				pitch: "B-4",
+			},
+			{
+				row: 11,
+				pitch: "A-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "B-4",
+			},
+			{
+				row: 6,
+				pitch: "D-5",
+			},
+			{
+				row: 11,
+				pitch: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				pitch: "G-5",
+			},
+			{
+				row: 8,
+				pitch: "F#5",
+			},
+			{
+				row: 12,
+				pitch: "E-5",
+			},
+		},
 	}
 	verse = []chord{
 		{
@@ -165,7 +373,7 @@ func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 		channel, pan := chArpL, 0x38
 
 		if i%2 == 1 {
-			channel, pan = chArpR, 0xC8
+			channel, pan = chArpR, 0xc8
 		}
 
 		p.Hit(at(bar, i*2), channel, pitch, k.pluck, song.VolOpts(louder(volume), song.Pan(pan))...)
@@ -188,7 +396,7 @@ func drums(p *song.Pattern, k *kit, bar, level int) {
 		return
 	}
 
-	kickVolume := 0x2E
+	kickVolume := 0x2e
 
 	if level >= 2 {
 		kickVolume = 0x32
@@ -197,14 +405,14 @@ func drums(p *song.Pattern, k *kit, bar, level int) {
 	}
 
 	p.Hit(at(bar, 0), chKick, "C-4", k.kick, song.VolOpts(louder(kickVolume))...)
-	p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(louder(kickVolume-0x0E))...)
+	p.Hit(at(bar, 8), chKick, "C-4", k.kick, song.VolOpts(louder(kickVolume-0x0e))...)
 
 	for i, row := range []int{4, 12} {
-		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.VolOpts(louder(0x20+i*3), song.Pan([]int{0x58, 0xA8}[i]))...)
+		p.Hit(at(bar, row), chBrush, "C-4", k.brush, song.VolOpts(louder(0x20+i*3), song.Pan([]int{0x58, 0xa8}[i]))...)
 	}
 
 	if level >= 2 {
-		p.Hit(at(bar, 14), chBrush, "C-4", k.brush, song.VolOpts(louder(0x16), song.Pan(0xC0))...)
+		p.Hit(at(bar, 14), chBrush, "C-4", k.brush, song.VolOpts(louder(0x16), song.Pan(0xc0))...)
 	}
 
 	shakerRows := []int{2, 6, 10, 14}
@@ -214,7 +422,7 @@ func drums(p *song.Pattern, k *kit, bar, level int) {
 	}
 
 	for i, row := range shakerRows {
-		vol := 0x0D
+		vol := 0x0d
 
 		if level >= 2 && i%2 == 0 {
 			vol = 0x11
@@ -223,7 +431,7 @@ func drums(p *song.Pattern, k *kit, bar, level int) {
 		pan := 0x40
 
 		if i%2 == 1 {
-			pan = 0xC0
+			pan = 0xc0
 		}
 
 		p.Hit(at(bar, row), chShaker, "C-4", k.shaker, song.VolOpts(louder(vol), song.Pan(pan))...)
@@ -236,10 +444,10 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 
 	p.Hit(0, chPadL, c.pad[0], k.pad, song.VolOpts(louder(0x10), song.Pan(0x30))...)
 	p.Hit(0, chPadC, c.pad[1], k.pad, song.VolOpts(louder(0x10), song.Pan(0x80))...)
-	p.Hit(0, chPadR, c.pad[2], k.pad, song.VolOpts(louder(0x10), song.Pan(0xD0))...)
+	p.Hit(0, chPadR, c.pad[2], k.pad, song.VolOpts(louder(0x10), song.Pan(0xd0))...)
 	p.Hit(0, chBell, "E-5", k.bell, song.VolOpts(louder(0x18))...)
 	p.Hit(12, chBell, "B-4", k.bell, song.VolOpts(louder(0x12))...)
-	p.Hit(24, chLead, "E-4", k.keys, song.VolOpts(louder(0x0C))...)
+	p.Hit(24, chLead, "E-4", k.keys, song.VolOpts(louder(0x0c))...)
 
 	for ch := range numChannels {
 		p.Hit(28, ch, "###", nil)
@@ -249,7 +457,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 }
 
 func keysBar(p *song.Pattern, k *kit, bar int, c chord, volume int) {
-	pans := [3]int{0x40, 0x80, 0xC0}
+	pans := [3]int{0x40, 0x80, 0xc0}
 
 	for i, pitch := range c.pad {
 		ch := chKeys + i
@@ -267,13 +475,13 @@ func makeKit(s *song.Song) *kit {
 			Loop: true,
 			Volume: 30,
 			Envelope: song.Points(0, 0, 24, 64, 150, 52),
-			Fadeout: 3600,
+			Fadeout: 3_600,
 		}),
 		keys: s.Instrument({
 			Name: "felt piano",
-			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.38).Sine(recipe.Note(1024, "C-5"), 0.12).Triangle(recipe.Note(1024, "C-4"), 0.10),
+			Builder: recipe.New(1_024).Sine(recipe.Note(1_024, "C-4"), 0.38).Sine(recipe.Note(1_024, "C-5"), 0.12).Triangle(recipe.Note(1_024, "C-4"), 0.10),
 			Volume: 45,
-			Fadeout: 9000,
+			Fadeout: 9_000,
 		}),
 		bass: s.Instrument({
 			Name: "round bass",
@@ -281,21 +489,21 @@ func makeKit(s *song.Song) *kit {
 			Loop: true,
 			Volume: 55,
 			Envelope: song.Points(0, 0, 3, 64, 120, 48),
-			Fadeout: 6500,
+			Fadeout: 6_500,
 		}),
 		bell: s.Instrument({
 			Name: "wood bell",
-			Builder: recipe.New(recipe.Frames(1.6)).Sine(261.625, 0.52).Sine(698.3, 0.16).Sine(1046.5, 0.07),
+			Builder: recipe.New(recipe.Frames(1.6)).Sine(261.625, 0.52).Sine(698.3, 0.16).Sine(1_046.5, 0.07),
 			Volume: 37,
 			Envelope: song.Points(0, 64, 2, 48, 7, 0),
-			Fadeout: 11000,
+			Fadeout: 11_000,
 		}),
 		pluck: s.Instrument({
 			Name: "soft pluck",
 			Builder: recipe.New(recipe.Frames(0.55)).Sine(261.625, 0.56).Sine(523.25, 0.16).Sine(784.875, 0.07),
 			Volume: 34,
 			Envelope: song.Points(0, 64, 2, 36, 5, 0),
-			Fadeout: 8000,
+			Fadeout: 8_000,
 		}),
 		kick: s.Instrument({
 			Name: "soft kick",
@@ -332,7 +540,7 @@ func melody(p *song.Pattern, k *kit, bar int, phrase []note, volume, channel int
 }
 
 func padBar(p *song.Pattern, k *kit, bar int, c chord, volume int) {
-	pans := [3]int{0x30, 0x80, 0xD0}
+	pans := [3]int{0x30, 0x80, 0xd0}
 
 	for i, pitch := range c.pad {
 		ch := chPadL + i
@@ -361,31 +569,35 @@ func pattern(s *song.Song, k *kit, section int) *song.Pattern {
 	for bar := range 8 {
 		c := prog[bar%len(prog)]
 
-		var arpVolume int
+		var (
+			arpVolume int
+			bassVolume int
+			drumLevel int
+			leadVolume int
+		)
 
-		bassVolume, drumLevel, leadVolume := 0, 0, 0
 		padVolume, keysVolume := 0x12, 0x10
 
 		switch section {
 		case 0:
-			padVolume, keysVolume = 0x13, 0x0D
+			padVolume, keysVolume = 0x13, 0x0d
 		case 1:
-			padVolume, keysVolume, bassVolume, drumLevel, leadVolume = 0x18, 0x13, 0x2A, 1, 0x25
+			padVolume, keysVolume, bassVolume, drumLevel, leadVolume = 0x18, 0x13, 0x2a, 1, 0x25
 		case 2:
-			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1B, 0x15, 0x30, 1, 0x27, 0x12
+			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1b, 0x15, 0x30, 1, 0x27, 0x12
 		case 3:
-			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x20, 0x18, 0x34, 2, 0x2A, 0x14
+			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x20, 0x18, 0x34, 2, 0x2a, 0x14
 		case 4:
 			padVolume, keysVolume, arpVolume = 0x18, 0x10, 0x12
 		case 5:
-			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1D, 0x16, 0x32, 2, 0x28, 0x12
+			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1d, 0x16, 0x32, 2, 0x28, 0x12
 		case 6:
 			padVolume = max(0x06, 0x16-bar*2)
-			keysVolume = max(0x05, 0x0E-bar)
+			keysVolume = max(0x05, 0x0e-bar)
 			bassVolume = max(0x08, 0x20-bar*2)
-			leadVolume = max(0x08, 0x1A-bar*2)
+			leadVolume = max(0x08, 0x1a-bar*2)
 		case 7:
-			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1C, 0x15, 0x32, 2, 0x29, 0x13
+			padVolume, keysVolume, bassVolume, drumLevel, leadVolume, arpVolume = 0x1c, 0x15, 0x32, 2, 0x29, 0x13
 		}
 
 		padBar(p, k, bar, c, padVolume)

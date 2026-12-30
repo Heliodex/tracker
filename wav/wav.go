@@ -11,11 +11,11 @@ import (
 )
 
 // SampleRate is written to every file. XM stores no sample rate, so this is the rate at which C-4 plays
-const SampleRate = 8363
+const SampleRate = 8_363
 
 // Decode reads a mono 8-bit or 16-bit PCM WAV file and returns its samples in XM form. The sample rate is ignored, as XM has no equivalent.
 func Decode(file []byte) (pcm []uint8, sixteen bool, err error) {
-	if len(file) < 12 || string(file[0:4]) != "RIFF" || string(file[8:12]) != "WAVE" {
+	if len(file) < 12 || string(file[:4]) != "RIFF" || string(file[8:12]) != "WAVE" {
 		return nil, false, errors.New("not a WAV file")
 	}
 
@@ -26,7 +26,7 @@ func Decode(file []byte) (pcm []uint8, sixteen bool, err error) {
 	var bits uint16
 
 	for len(rest) >= 8 {
-		id := string(rest[0:4])
+		id := string(rest[:4])
 		size := int(binary.LittleEndian.Uint32(rest[4:8]))
 		rest = rest[8:]
 
@@ -35,7 +35,6 @@ func Decode(file []byte) (pcm []uint8, sixteen bool, err error) {
 		}
 
 		chunk := rest[:size]
-
 		// chunks are padded to an even length
 		next := min(size+size%2, len(rest))
 		rest = rest[next:]
@@ -46,7 +45,7 @@ func Decode(file []byte) (pcm []uint8, sixteen bool, err error) {
 				return nil, false, errors.New("fmt chunk is too short")
 			}
 
-			format := binary.LittleEndian.Uint16(chunk[0:2])
+			format := binary.LittleEndian.Uint16(chunk[:2])
 			channels := binary.LittleEndian.Uint16(chunk[2:4])
 			bits = binary.LittleEndian.Uint16(chunk[14:16])
 

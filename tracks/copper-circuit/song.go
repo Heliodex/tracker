@@ -99,7 +99,7 @@ func addBass(p *song.Pattern, k *kit, b int, root string, tier int) {
 	p.HitBar(b, 0, chBass, root, k.bass, song.Vol(0x34))
 
 	if tier >= 3 {
-		p.HitBar(b, 8, chBass, root, k.bass, song.Vol(0x2C))
+		p.HitBar(b, 8, chBass, root, k.bass, song.Vol(0x2c))
 	}
 }
 
@@ -114,7 +114,7 @@ func addDrums(p *song.Pattern, k *kit, b, tier int) {
 
 	p.HitBar(b, 0, chKick, "C-4", k.kick, song.Vol(0x34))
 	p.HitBar(b, 8, chKick, "C-4", k.kick, song.Vol(0x30))
-	p.HitBar(b, 4, chSnare, "C-4", k.snare, song.Vol(0x2C))
+	p.HitBar(b, 4, chSnare, "C-4", k.snare, song.Vol(0x2c))
 	p.HitBar(b, 12, chSnare, "C-4", k.snare, song.Vol(0x30))
 
 	step := 4
@@ -179,7 +179,7 @@ func addMelody(p *song.Pattern, k *kit, b int, line []string, tier int) {
 			pan := 0x60
 
 			if r%4 == 0 {
-				pan = 0xA0
+				pan = 0xa0
 			}
 
 			p.HitBar(b, min(r+1, 15), chPluck, octaveDown(counter), k.pluck, song.VolOpts(0x29, song.Pan(pan))...)
@@ -207,7 +207,7 @@ func addPad(p *song.Pattern, k *kit, b int, root string, tier int) {
 
 func tempoEffect(bpm int) song.Opt {
 	return func(c *loadtext.ChannelData) error {
-		c.Effect, c.EffectParameter = 0x0F, uint8(bpm)
+		c.Effect, c.EffectParameter = 0x0f, uint8(bpm)
 
 		return nil
 	}
@@ -233,7 +233,7 @@ func sectionPattern(s *song.Song, k *kit, sec section) *song.Pattern {
 		}
 
 		if b%4 == 2 && sec.tier >= 2 {
-			addBell(p, k, b, "G-4", 0x2E)
+			addBell(p, k, b, "G-4", 0x2e)
 		}
 
 		addPad(p, k, b, root, sec.tier)
@@ -289,26 +289,26 @@ func main() {
 			Volume: 30,
 			Pan: 140,
 			Envelope: song.Points(0, 0, 8, 28, 24, 28, 48, 22, 72, 0),
-			Fadeout: 1800,
+			Fadeout: 1_800,
 		}),
 		kick: s.Instrument({
 			Name: "sub kick",
-			Builder: recipe.New(2200).Sine(55, 0.48).Sine(110, 0.14).NoiseLevel(0.035),
+			Builder: recipe.New(2_200).Sine(55, 0.48).Sine(110, 0.14).NoiseLevel(0.035),
 			Volume: 48,
 		}),
 		snare: s.Instrument({
 			Name: "noise snare",
-			Builder: recipe.New(2400).NoiseLevel(0.27).Triangle(185, 0.11),
+			Builder: recipe.New(2_400).NoiseLevel(0.27).Triangle(185, 0.11),
 			Volume: 38,
 		}),
 		hat: s.Instrument({
 			Name: "bitcrush hat",
-			Builder: recipe.New(900).NoiseLevel(0.30).Square(3100, 0.035),
+			Builder: recipe.New(900).NoiseLevel(0.30).Square(3_100, 0.035),
 			Volume: 30,
 		}),
 		openHat: s.Instrument({
 			Name: "open circuit",
-			Builder: recipe.New(2200).NoiseLevel(0.25).Saw(2700, 0.045),
+			Builder: recipe.New(2_200).NoiseLevel(0.25).Saw(2_700, 0.045),
 			Volume: 28,
 		}),
 	}

@@ -59,58 +59,394 @@ var (
 	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.26).Sine(recipe.Note(512, "C-5"), 0.09).Sine(recipe.Note(512, "C-3"), 0.08)
 	bassRecipe = recipe.New(256).Sine(recipe.Note(256, "C-4"), 0.5).Triangle(recipe.Note(256, "C-4"), 0.18).Saw(recipe.Note(256, "C-4"), 0.1)
 	leadRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.55).Sine(recipe.Note(256, "C-5"), 0.18).Square(recipe.Note(256, "C-4"), 0.07).Duty(0.25)
-	bellRecipe = recipe.New(2400).Sine(recipe.Note(2400, "C-4"), 0.22).Sine(recipe.Note(2400, "G-4"), 0.07)
-	kickRecipe = recipe.New(2000).Sine(150, 0.9).Sweep(45, 0.035).Sine(55, 0.45).NoiseLevel(0.04)
-	snareRecipe = recipe.New(2400).NoiseLevel(0.8).Sine(190, 0.35).Sweep(120, 0.02)
+	bellRecipe = recipe.New(2_400).Sine(recipe.Note(2_400, "C-4"), 0.22).Sine(recipe.Note(2_400, "G-4"), 0.07)
+	kickRecipe = recipe.New(2_000).Sine(150, 0.9).Sweep(45, 0.035).Sine(55, 0.45).NoiseLevel(0.04)
+	snareRecipe = recipe.New(2_400).NoiseLevel(0.8).Sine(190, 0.35).Sweep(120, 0.02)
 	hatRecipe = recipe.New(400).NoiseLevel(0.65)
-
 	// progression is i - VII - VI - V in A minor, ending on the major dominant E
 	progression = []string{"Am", "G", "F", "E"}
-
 	// bridgeChords lifts into C major and leans on the dominant E again
 	bridgeChords = []string{"C", "G", "Am", "E"}
-
 	// endChords resolves the last chorus back to the tonic
 	endChords = []string{"Am", "G", "F", "Am"}
-
 	// verse is the question. One singable motif on the quarter-note pulse: climb the tonic triad, fall by step through the G bar, peak on F, then end open on the dominant fifth
 	verse = [][]hit{
-		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}, {12, "D-5"}},
-		{{0, "C-5"}, {4, "B-4"}, {8, "G-4"}, {12, "A-4"}},
-		{{0, "C-5"}, {4, "F-5"}, {8, "E-5"}, {12, "D-5"}},
-		{{0, "E-5"}, {4, "B-4"}, {8, "G#-4"}, {12, "B-4"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 12,
+				note: "A-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G#-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
 	}
-
 	// verse2 answers the verse: the same climb with eighth-note passing tones, landing on the root of the dominant chord instead of hanging open
 	verse2 = [][]hit{
-		{{0, "A-4"}, {4, "C-5"}, {6, "D-5"}, {8, "E-5"}, {12, "C-5"}},
-		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
-		{{0, "C-5"}, {4, "A-4"}, {6, "B-4"}, {8, "C-5"}, {12, "F-5"}},
-		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "E-5"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 6,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "A-4",
+			},
+			{
+				row: 6,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "F-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
 	}
-
 	// chorus is the hook, repeated note for note when it returns: climb to A two times, then fall by step and settle on E
 	chorus = [][]hit{
-		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}, {12, "A-5"}},
-		{{0, "G-5"}, {4, "F-5"}, {8, "E-5"}, {12, "D-5"}},
-		{{0, "C-5"}, {4, "F-5"}, {8, "A-5"}, {12, "G-5"}},
-		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "E-5"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
 	}
-
 	// bridge lifts into C major by reusing the verse shape, peaks on A over Am, and ends on the leading tone so it steps straight into the final chorus downbeat
 	bridge = [][]hit{
-		{{0, "E-5"}, {4, "G-5"}, {8, "E-5"}, {12, "C-5"}},
-		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
-		{{0, "C-5"}, {4, "E-5"}, {8, "A-5"}, {12, "G-5"}},
-		{{0, "E-5"}, {4, "D-5"}, {8, "B-4"}, {12, "G#-4"}},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "G#-4",
+			},
+		},
 	}
-
 	// outro walks the melody home over endChords and falls by step to the tonic, the resolution the looping progression never gets on its own
 	outroPhrase = [][]hit{
-		{{0, "A-4"}, {4, "C-5"}, {8, "E-5"}},
-		{{0, "D-5"}, {4, "B-4"}, {8, "G-4"}, {12, "B-4"}},
-		{{0, "C-5"}, {4, "F-5"}, {8, "E-5"}, {12, "C-5"}},
-		{{0, "D-5"}, {4, "C-5"}, {8, "B-4"}, {12, "A-4"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 12,
+				note: "B-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+			{
+				row: 12,
+				note: "A-4",
+			},
+		},
 	}
 )
 
@@ -142,7 +478,7 @@ func (w pattern) bell(b int, chord string, vol int) {
 
 	tones := song.Triad(chord, 5)
 
-	w.p.Hit(song.At(b, 2), chBell, tones[2], w.k.bell, song.VolOpts(vol, song.Pan(0xA0))...)
+	w.p.Hit(song.At(b, 2), chBell, tones[2], w.k.bell, song.VolOpts(vol, song.Pan(0xa0))...)
 	w.p.Hit(song.At(b, 10), chBell, tones[1], w.k.bell, song.VolOpts(vol, song.Pan(0x60))...)
 }
 
@@ -196,7 +532,7 @@ func (w pattern) pads(b int, chord string, vol int) {
 		return
 	}
 
-	pans := [3]int{0x30, 0x80, 0xD0}
+	pans := [3]int{0x30, 0x80, 0xd0}
 
 	for i, note := range song.Triad(chord, 3) {
 		w.p.Hit(song.At(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
@@ -231,7 +567,10 @@ func (w pattern) arrange(sec section) {
 
 // newSection starts a pattern of four bars and lays out the section in it
 func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.arrange(sec)
 
@@ -314,7 +653,7 @@ func main() {
 		phrase: verse,
 	})
 	chorusP := add({
-		padVol: 0x2A,
+		padVol: 0x2a,
 		bassVol: 0x40,
 		drumStyle: 2,
 		leadVol: 0x40,
@@ -322,14 +661,14 @@ func main() {
 	})
 	verse2P := add({
 		padVol: 0x28,
-		bassVol: 0x3A,
+		bassVol: 0x3a,
 		drumStyle: 1,
 		leadVol: 0x38,
 		phrase: verse2,
 	})
 	bridgeP := add({
 		padVol: 0x28,
-		bassVol: 0x3A,
+		bassVol: 0x3a,
 		drumStyle: 1,
 		leadVol: 0x38,
 		chords: bridgeChords,

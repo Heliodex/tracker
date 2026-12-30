@@ -41,13 +41,13 @@ type (
 )
 
 const (
-	defaultC5 = 8363
+	defaultC5 = 8_363
 	emptyRows = 64
 	envLen = 82
 	envNodes = 25
 	flagInstMode = 0x04
 	flagLinear = 0x08
-	headerLen = 0xC0
+	headerLen = 0xc0
 	instLen = 0x226
 	maxXMChans = 32
 	maxXMEnv = 12
@@ -75,41 +75,41 @@ func clamp(v, lo, hi int) int {
 
 // effect maps an IT command, such as 1 for A, to an XM effect. ok is false when XM has no equivalent
 func effect(cmd, p int) (uint8, uint8, bool) {
-	x, y := p>>4, p&0xF
+	x, y := p>>4, p&0xf
 
 	switch 'A' + cmd - 1 {
 	case 'A':
 		if p > 0 && p < 0x20 {
-			return 0x0F, uint8(p), true
+			return 0x0f, uint8(p), true
 		}
 	case 'B':
-		return 0x0B, uint8(p), true
+		return 0x0b, uint8(p), true
 	case 'C':
-		return 0x0D, uint8(p), true
+		return 0x0d, uint8(p), true
 	case 'D':
 		switch {
-		case y == 0xF && x == 0xF:
-		case y == 0xF:
-			return 0x0E, 0xA0 | uint8(x), true
-		case x == 0xF:
-			return 0x0E, 0xB0 | uint8(y), true
+		case y == 0xf && x == 0xf:
+		case y == 0xf:
+			return 0x0e, 0xa0 | uint8(x), true
+		case x == 0xf:
+			return 0x0e, 0xb0 | uint8(y), true
 		default:
-			return 0x0A, uint8(p), true
+			return 0x0a, uint8(p), true
 		}
 	case 'E':
-		if p >= 0xF0 {
-			return 0x0E, 0x20 | uint8(y), true
+		if p >= 0xf0 {
+			return 0x0e, 0x20 | uint8(y), true
 		}
 
-		if p < 0xE0 {
+		if p < 0xe0 {
 			return 0x02, uint8(p), true
 		}
 	case 'F':
-		if p >= 0xF0 {
-			return 0x0E, 0x10 | uint8(y), true
+		if p >= 0xf0 {
+			return 0x0e, 0x10 | uint8(y), true
 		}
 
-		if p < 0xE0 {
+		if p < 0xe0 {
 			return 0x01, uint8(p), true
 		}
 	case 'G':
@@ -125,31 +125,31 @@ func effect(cmd, p int) (uint8, uint8, bool) {
 	case 'O':
 		return 0x09, uint8(p), true
 	case 'Q':
-		return 0x0E, 0x90 | uint8(y), true
+		return 0x0e, 0x90 | uint8(y), true
 	case 'R':
 		return 0x07, uint8(p), true
 	case 'S':
 		switch x {
 		case 0x3:
-			return 0x0E, 0x40 | uint8(y), true
+			return 0x0e, 0x40 | uint8(y), true
 		case 0x4:
-			return 0x0E, 0x70 | uint8(y), true
+			return 0x0e, 0x70 | uint8(y), true
 		case 0x8:
 			// IT pan is 0 to 15, XM pan is 0 to 255
 			return 0x08, uint8(y * 17), true
-		case 0xB:
-			return 0x0E, 0x60 | uint8(y), true
-		case 0xC:
-			return 0x0E, 0xC0 | uint8(y), true
-		case 0xD:
-			return 0x0E, 0xD0 | uint8(y), true
-		case 0xE:
-			return 0x0E, 0xE0 | uint8(y), true
+		case 0xb:
+			return 0x0e, 0x60 | uint8(y), true
+		case 0xc:
+			return 0x0e, 0xc0 | uint8(y), true
+		case 0xd:
+			return 0x0e, 0xd0 | uint8(y), true
+		case 0xe:
+			return 0x0e, 0xe0 | uint8(y), true
 		}
 	case 'T':
 		// tempo below 0x20 is a tempo slide, which XM cannot do
 		if p >= 0x20 {
-			return 0x0F, uint8(p), true
+			return 0x0f, uint8(p), true
 		}
 	case 'V':
 		// IT global volume is 0 to 128, XM is 0 to 64
@@ -355,7 +355,7 @@ func (c *conv) sample(n int, instPan byte) (loadtext.Sample, [4]uint8, bool, err
 	}
 
 	chans, bps := 1, 1
-	signed := h[0x2E]&1 != 0
+	signed := h[0x2e]&1 != 0
 	sixteen := flg&smp16Bit != 0
 
 	if flg&smpStereo != 0 {
@@ -388,7 +388,7 @@ func (c *conv) sample(n int, instPan byte) (loadtext.Sample, [4]uint8, bool, err
 			case sixteen && signed:
 				v = int(int16(binary.LittleEndian.Uint16(raw[pos:])))
 			case sixteen:
-				v = int(binary.LittleEndian.Uint16(raw[pos:])) - 32768
+				v = int(binary.LittleEndian.Uint16(raw[pos:])) - 32_768
 			case signed:
 				v = int(int8(raw[pos]))
 			default:
@@ -429,12 +429,12 @@ func (c *conv) sample(n int, instPan byte) (loadtext.Sample, [4]uint8, bool, err
 
 	switch {
 	case instPan&0x80 != 0:
-		s.Panning = uint8(min(255, int(instPan&0x7F)*4))
-	case h[0x2F]&0x80 != 0:
-		s.Panning = uint8(min(255, int(h[0x2F]&0x7F)*4))
+		s.Panning = uint8(min(255, int(instPan&0x7f)*4))
+	case h[0x2f]&0x80 != 0:
+		s.Panning = uint8(min(255, int(h[0x2f]&0x7f)*4))
 	}
 
-	c5 := float64(u32(h, 0x3C))
+	c5 := float64(u32(h, 0x3c))
 	if c5 <= 0 {
 		c5 = defaultC5
 	}
@@ -453,7 +453,7 @@ func (c *conv) sample(n int, instPan byte) (loadtext.Sample, [4]uint8, bool, err
 
 	copy(s.Name[:], h[0x14:0x14+22])
 
-	vib = {h[0x4C], h[0x4D], h[0x4E], h[0x4F]}
+	vib = {h[0x4c], h[0x4d], h[0x4e], h[0x4f]}
 
 	return s, vib, true, nil
 }
@@ -481,9 +481,9 @@ func (c *conv) instrument(off int) (loadtext.Instrument, error) {
 		c.rep.add("new note actions and duplicate checks are not kept")
 	}
 
-	li.VolumeFadeout = uint16(min(65535, u16(h, 0x14)*64))
+	li.VolumeFadeout = uint16(min(65_535, u16(h, 0x14)*64))
 
-	if h[0x1D4]&1 != 0 {
+	if h[0x1d4]&1 != 0 {
 		c.rep.add("pitch envelopes are dropped")
 	}
 
@@ -724,11 +724,11 @@ func volumeColumn(v int) (uint8, bool) {
 	case v <= 104:
 		return uint8(0x60 + v - 95), true
 	case v >= 128 && v <= 192:
-		return uint8(0xC0 + min(15, (v-128)*15/64)), true
+		return uint8(0xc0 + min(15, (v-128)*15/64)), true
 	case v >= 193 && v <= 202:
-		return uint8(0xF0 + v - 193), true
+		return uint8(0xf0 + v - 193), true
 	case v >= 203 && v <= 212:
-		return uint8(0xB0 + v - 203), true
+		return uint8(0xb0 + v - 203), true
 	}
 
 	return 0, false
@@ -772,7 +772,7 @@ func (c *conv) channelData(x cell) (cd loadtext.ChannelData) {
 	// a note cut is ECx with x at 0, which cuts the note at once, as IT does
 	if cut {
 		if cd.Effect == 0 {
-			cd.Effect, cd.EffectParameter = 0x0E, 0xC0
+			cd.Effect, cd.EffectParameter = 0x0e, 0xc0
 		} else {
 			c.rep.add("note cut becomes note off where the row has an effect")
 
@@ -795,7 +795,7 @@ func Read(d []byte) (*loadtext.TextFormat, []string, error) {
 	}
 
 	ordNum, insNum, smpNum, patNum := u16(hdr, 0x20), u16(hdr, 0x22), u16(hdr, 0x24), u16(hdr, 0x26)
-	flags := u16(hdr, 0x2C)
+	flags := u16(hdr, 0x2c)
 
 	if flags&flagInstMode == 0 {
 		return nil, nil, errors.New("sample mode modules are not supported, only instrument mode")

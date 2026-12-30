@@ -68,7 +68,7 @@ func TestSweepRendersAndMatchesBuilder(t *testing.T) {
 		t.Errorf("String() = %q, want %q", built, want)
 	}
 
-	if pcm, sixteen, err := Render(strings.NewReader(built)); err != nil || !sixteen || len(pcm) != 4182*2 {
+	if pcm, sixteen, err := Render(strings.NewReader(built)); err != nil || !sixteen || len(pcm) != 4_182*2 {
 		t.Errorf("Render: len %d, sixteen %v, err %v", len(pcm), sixteen, err)
 	}
 }

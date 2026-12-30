@@ -33,7 +33,7 @@ func TestErrors(t *testing.T) {
 }
 
 func TestFrames(t *testing.T) {
-	tests := map[float64]int{0.5: 4182, 0.55: 4600, 1: 8363}
+	tests := map[float64]int{0.5: 4_182, 0.55: 4_600, 1: 8_363}
 
 	for seconds, want := range tests {
 		if got := Frames(seconds); got != want {

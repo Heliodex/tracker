@@ -45,7 +45,7 @@ func convert8(data []uint8) error {
 }
 
 func TestConvert(t *testing.T) {
-	randomData := make([]uint8, 10000)
+	randomData := make([]uint8, 10_000)
 
 	rand.Read(randomData)
 

@@ -60,44 +60,335 @@ var (
 	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.14).Sine(recipe.Note(512, "C-5"), 0.05)
 	bassRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-3"), 0.12)
 	leadRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.16).Duty(0.4).Triangle(recipe.Note(256, "C-5"), 0.08)
-	kickRecipe = recipe.New(2400).Sine(55, 0.9).Sine(110, 0.15).NoiseLevel(0.03)
-	snareRecipe = recipe.New(2000).NoiseLevel(0.4).Triangle(180, 0.25)
+	kickRecipe = recipe.New(2_400).Sine(55, 0.9).Sine(110, 0.15).NoiseLevel(0.03)
+	snareRecipe = recipe.New(2_000).NoiseLevel(0.4).Triangle(180, 0.25)
 	hatRecipe = recipe.New(360).NoiseLevel(0.32)
-
 	// progression is vi - IV - I - V, a minor loop that lands on the dominant
 	progression = []string{"Am", "F", "C", "G"}
-
 	// question is the first lead: it opens on the chord tones and climbs to C-6 in the second bar
 	question = [][]hit{
-		{{0, "E-5"}, {3, "A-5"}, {4, "G-5"}, {8, "E-5"}, {12, "C-5"}},
-		{{0, "F-5"}, {4, "A-5"}, {6, "C-6"}, {8, "A-5"}, {12, "F-5"}},
-		{{0, "G-5"}, {4, "E-5"}, {6, "C-5"}, {8, "G-5"}, {12, "E-5"}, {14, "C-5"}},
-		{{0, "B-4"}, {3, "D-5"}, {4, "G-5"}, {8, "B-5"}, {12, "G-5"}, {14, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 3,
+				note: "A-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F-5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 6,
+				note: "C-6",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 12,
+				note: "F-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 6,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+			{
+				row: 14,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "B-4",
+			},
+			{
+				row: 3,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "B-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+			{
+				row: 14,
+				note: "D-5",
+			},
+		},
 	}
-
 	// answer repeats the shape of question an octave higher and ends on the top of the chord
 	answer = [][]hit{
-		{{0, "A-5"}, {2, "C-6"}, {4, "E-6"}, {8, "C-6"}, {12, "A-5"}},
-		{{0, "A-5"}, {4, "F-5"}, {6, "A-5"}, {8, "C-6"}, {12, "F-5"}},
-		{{0, "E-5"}, {4, "G-5"}, {8, "C-6"}, {10, "G-5"}, {12, "E-5"}},
-		{{0, "D-5"}, {4, "G-5"}, {6, "B-5"}, {8, "D-6"}, {12, "B-5"}, {14, "G-5"}},
+		{
+			{
+				row: 0,
+				note: "A-5",
+			},
+			{
+				row: 2,
+				note: "C-6",
+			},
+			{
+				row: 4,
+				note: "E-6",
+			},
+			{
+				row: 8,
+				note: "C-6",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 6,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "C-6",
+			},
+			{
+				row: 12,
+				note: "F-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "C-6",
+			},
+			{
+				row: 10,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 6,
+				note: "B-5",
+			},
+			{
+				row: 8,
+				note: "D-6",
+			},
+			{
+				row: 12,
+				note: "B-5",
+			},
+			{
+				row: 14,
+				note: "G-5",
+			},
+		},
 	}
-
 	// sparse leaves only a note on each downbeat and one on the off-beat, for the breakdown
 	sparse = [][]hit{
-		{{0, "A-4"}, {8, "E-5"}},
-		{{0, "C-5"}, {8, "A-4"}},
-		{{0, "G-4"}, {8, "E-5"}},
-		{{0, "D-5"}, {8, "B-4"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "A-4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-4",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "B-4",
+			},
+		},
 	}
-
 	// bridgeChords and bridge lift the track into E minor before it turns back to A
 	bridgeChords = []string{"F", "G", "Em", "Am"}
 	bridge = [][]hit{
-		{{0, "F-5"}, {4, "A-5"}, {8, "C-6"}, {12, "A-5"}},
-		{{0, "G-5"}, {4, "D-5"}, {6, "B-4"}, {8, "D-5"}, {12, "G-5"}},
-		{{0, "E-5"}, {4, "G-5"}, {8, "B-5"}, {12, "G-5"}},
-		{{0, "A-5"}, {2, "C-6"}, {4, "E-6"}, {8, "C-6"}, {12, "A-5"}, {14, "E-5"}},
+		{
+			{
+				row: 0,
+				note: "F-5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "C-6",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 6,
+				note: "B-4",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 8,
+				note: "B-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A-5",
+			},
+			{
+				row: 2,
+				note: "C-6",
+			},
+			{
+				row: 4,
+				note: "E-6",
+			},
+			{
+				row: 8,
+				note: "C-6",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+			{
+				row: 14,
+				note: "E-5",
+			},
+		},
 	}
 )
 
@@ -190,7 +481,7 @@ func (w pattern) pads(b int, chord string, vol int) {
 		return
 	}
 
-	pans := [3]int{0x48, 0x80, 0xB8}
+	pans := [3]int{0x48, 0x80, 0xb8}
 
 	for i, note := range song.Triad(chord, 3) {
 		w.p.Hit(song.At(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
@@ -227,7 +518,10 @@ func (w pattern) arrange(sec section) {
 
 // newSection starts a pattern of four bars and lays out the section in it
 func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.arrange(sec)
 
@@ -247,7 +541,7 @@ func main() {
 			Volume: 28,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 24, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		bass: s.Instrument({
 			Name: "bass",
@@ -303,13 +597,13 @@ func main() {
 		padVol: 0x28,
 		bassVol: 0x34,
 		drumStyle: 2,
-		leadVol: 0x3A,
+		leadVol: 0x3a,
 		phrase: answer,
 		fill: true,
 	})
 	breakP := newSection(s, k, {
 		padVol: 0x22,
-		leadVol: 0x2C,
+		leadVol: 0x2c,
 		phrase: sparse,
 	})
 	bridgeP := newSection(s, k, {
@@ -333,11 +627,11 @@ func main() {
 		padVol: 0x22,
 		bassVol: 0x26,
 		drumStyle: 1,
-		leadVol: 0x2A,
+		leadVol: 0x2a,
 		phrase: sparse,
 	})
 	tail := newSection(s, k, {
-		padVol: 0x1C,
+		padVol: 0x1c,
 		chords: {"Am", "Am", "Am", "Am"},
 		release: true,
 	})

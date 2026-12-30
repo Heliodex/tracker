@@ -7,10 +7,10 @@ import (
 )
 
 // Loopable returns an error naming each layer that does not hold a whole number of cycles over the sample. A looping sample must hold whole cycles of every layer, or it clicks at the loop point. Noise has no cycle, so it is not checked. A one-shot sample never loops, so it does not need to pass this check.
-func (rc *Recipe) Loopable() error {
+func (r *Recipe) Loopable() error {
 	var bad []string
 
-	for _, l := range rc.Layers {
+	for _, l := range r.Layers {
 		if l.wave == noise {
 			continue
 		}
@@ -21,7 +21,7 @@ func (rc *Recipe) Loopable() error {
 			continue
 		}
 
-		if cycles := l.freq * float64(rc.Frames) / Rate; math.Abs(cycles-math.Round(cycles)) > 1e-9 {
+		if cycles := l.freq * float64(r.Frames) / Rate; math.Abs(cycles-math.Round(cycles)) > 1e-9 {
 			bad = append(bad, fmt.Sprintf("%g Hz is %.3f cycles", l.freq, cycles))
 		}
 	}
@@ -30,5 +30,5 @@ func (rc *Recipe) Loopable() error {
 		return nil
 	}
 
-	return fmt.Errorf("not whole cycles over %d frames, so the loop would click: %s", rc.Frames, strings.Join(bad, ", "))
+	return fmt.Errorf("not whole cycles over %d frames, so the loop would click: %s", r.Frames, strings.Join(bad, ", "))
 }

@@ -90,10 +90,9 @@ const (
 
 var (
 	// rate is the rate at which C-4 plays
-	rate = 8363.0
+	rate = 8_363.0
 	// c, d, f, g, a# is a rough twelve-tone stand-in for pelog
 	scale = [12]bool{true, false, true, false, false, true, false, true, false, false, true, false}
-
 	// themeA is the first dance figure; themeB is its rhythmic, lower answer
 	themeA = theme{
 		bar("C-5 . . . D-5 . C-5 . A#4 . C-5 . D-5 . F-5 ."),
@@ -162,15 +161,98 @@ var (
 	rootsC = []string{"C-4", "C-4", "G-4", "C-4", "F-4", "F-4", "G-4", "C-4"}
 	rootsF = []string{"F-4", "F-4", "C-4", "C-4", "G-4", "G-4", "C-4", "C-4"}
 	gangsaPartials = []partial{
-		{1, 0.58, 1.55},
-		{2.01, 0.22, 3.1},
-		{2.76, 0.16, 4.2},
-		{5.40, 0.08, 6.5},
-		{8.93, 0.03, 9.0},
+		{
+			ratio: 1,
+			amp: 0.58,
+			decay: 1.55,
+		},
+		{
+			ratio: 2.01,
+			amp: 0.22,
+			decay: 3.1,
+		},
+		{
+			ratio: 2.76,
+			amp: 0.16,
+			decay: 4.2,
+		},
+		{
+			ratio: 5.40,
+			amp: 0.08,
+			decay: 6.5,
+		},
+		{
+			ratio: 8.93,
+			amp: 0.03,
+			decay: 9.0,
+		},
 	}
-	jublagPartials = []partial{{1, 0.62, 1.05}, {2.01, 0.20, 2.1}, {2.76, 0.11, 3.0}, {5.40, 0.04, 4.6}}
-	reyongPartials = []partial{{1, 0.52, 2.2}, {2.01, 0.26, 3.4}, {2.76, 0.18, 4.6}, {5.40, 0.10, 6.4}}
-	trompongPartials = []partial{{1, 0.58, 1.25}, {2.01, 0.22, 1.9}, {2.90, 0.14, 2.7}, {4.20, 0.08, 3.6}}
+	jublagPartials = []partial{
+		{
+			ratio: 1,
+			amp: 0.62,
+			decay: 1.05,
+		},
+		{
+			ratio: 2.01,
+			amp: 0.20,
+			decay: 2.1,
+		},
+		{
+			ratio: 2.76,
+			amp: 0.11,
+			decay: 3.0,
+		},
+		{
+			ratio: 5.40,
+			amp: 0.04,
+			decay: 4.6,
+		},
+	}
+	reyongPartials = []partial{
+		{
+			ratio: 1,
+			amp: 0.52,
+			decay: 2.2,
+		},
+		{
+			ratio: 2.01,
+			amp: 0.26,
+			decay: 3.4,
+		},
+		{
+			ratio: 2.76,
+			amp: 0.18,
+			decay: 4.6,
+		},
+		{
+			ratio: 5.40,
+			amp: 0.10,
+			decay: 6.4,
+		},
+	}
+	trompongPartials = []partial{
+		{
+			ratio: 1,
+			amp: 0.58,
+			decay: 1.25,
+		},
+		{
+			ratio: 2.01,
+			amp: 0.22,
+			decay: 1.9,
+		},
+		{
+			ratio: 2.90,
+			amp: 0.14,
+			decay: 2.7,
+		},
+		{
+			ratio: 4.20,
+			amp: 0.08,
+			decay: 3.6,
+		},
+	}
 )
 
 // addWave adds a sine at a whole number of cycles over the buffer, so a loop joins without a click
@@ -315,7 +397,7 @@ func (w pattern) ceng(b, vol int, dense bool) {
 		}
 
 		if i%2 == 1 {
-			pan = 0xA0
+			pan = 0xa0
 		}
 
 		w.p.Hit(at(b, r), chCeng, "C-4", w.k.ceng, song.VolOpts(v, song.Pan(pan))...)
@@ -396,32 +478,146 @@ func (w pattern) kendang(b, style int) {
 		vol int
 	}{
 		{},
-		{{0, "C-4", 0x44}, {4, "C-6", 0x30}, {8, "C-4", 0x3A}, {12, "C-6", 0x38}, {14, "C-6", 0x24}},
 		{
-			{0, "C-4", 0x48},
-			{3, "G-5", 0x24},
-			{4, "C-6", 0x32},
-			{6, "C-4", 0x30},
-			{8, "C-4", 0x3C},
-			{11, "C-6", 0x26},
-			{12, "C-6", 0x38},
-			{14, "C-6", 0x30},
-			{15, "C-6", 0x22},
+			{
+				row: 0,
+				note: "C-4",
+				vol: 0x44,
+			},
+			{
+				row: 4,
+				note: "C-6",
+				vol: 0x30,
+			},
+			{
+				row: 8,
+				note: "C-4",
+				vol: 0x3a,
+			},
+			{
+				row: 12,
+				note: "C-6",
+				vol: 0x38,
+			},
+			{
+				row: 14,
+				note: "C-6",
+				vol: 0x24,
+			},
 		},
 		{
-			{0, "C-4", 0x48},
-			{2, "G-5", 0x1C},
-			{3, "C-6", 0x2A},
-			{4, "C-6", 0x38},
-			{6, "G-5", 0x20},
-			{7, "C-4", 0x2C},
-			{8, "C-4", 0x40},
-			{10, "G-5", 0x22},
-			{11, "C-6", 0x30},
-			{12, "C-6", 0x3A},
-			{13, "C-6", 0x26},
-			{14, "G-5", 0x2A},
-			{15, "C-6", 0x30},
+			{
+				row: 0,
+				note: "C-4",
+				vol: 0x48,
+			},
+			{
+				row: 3,
+				note: "G-5",
+				vol: 0x24,
+			},
+			{
+				row: 4,
+				note: "C-6",
+				vol: 0x32,
+			},
+			{
+				row: 6,
+				note: "C-4",
+				vol: 0x30,
+			},
+			{
+				row: 8,
+				note: "C-4",
+				vol: 0x3c,
+			},
+			{
+				row: 11,
+				note: "C-6",
+				vol: 0x26,
+			},
+			{
+				row: 12,
+				note: "C-6",
+				vol: 0x38,
+			},
+			{
+				row: 14,
+				note: "C-6",
+				vol: 0x30,
+			},
+			{
+				row: 15,
+				note: "C-6",
+				vol: 0x22,
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-4",
+				vol: 0x48,
+			},
+			{
+				row: 2,
+				note: "G-5",
+				vol: 0x1c,
+			},
+			{
+				row: 3,
+				note: "C-6",
+				vol: 0x2a,
+			},
+			{
+				row: 4,
+				note: "C-6",
+				vol: 0x38,
+			},
+			{
+				row: 6,
+				note: "G-5",
+				vol: 0x20,
+			},
+			{
+				row: 7,
+				note: "C-4",
+				vol: 0x2c,
+			},
+			{
+				row: 8,
+				note: "C-4",
+				vol: 0x40,
+			},
+			{
+				row: 10,
+				note: "G-5",
+				vol: 0x22,
+			},
+			{
+				row: 11,
+				note: "C-6",
+				vol: 0x30,
+			},
+			{
+				row: 12,
+				note: "C-6",
+				vol: 0x3a,
+			},
+			{
+				row: 13,
+				note: "C-6",
+				vol: 0x26,
+			},
+			{
+				row: 14,
+				note: "G-5",
+				vol: 0x2a,
+			},
+			{
+				row: 15,
+				note: "C-6",
+				vol: 0x30,
+			},
 		},
 	}
 
@@ -445,7 +641,7 @@ func (w pattern) fill(b int) {
 
 // tempo sets the song tempo at a row, through the effects channel
 func (w pattern) tempo(row, tempo int) {
-	w.p.Hit(row, chFX, "...", nil, effect(0x0F, tempo))
+	w.p.Hit(row, chFX, "...", nil, effect(0x0f, tempo))
 }
 
 // trompong answers the melody at the end of every other bar, an octave above the gangsa
@@ -459,15 +655,15 @@ func (w pattern) trompong(b int, line []string, vol int) {
 		return
 	}
 
-	w.p.Hit(at(b, 14), chTrompong, note, w.k.trompong, song.VolOpts(vol, song.Pan(0x8C))...)
+	w.p.Hit(at(b, 14), chTrompong, note, w.k.trompong, song.VolOpts(vol, song.Pan(0x8c))...)
 }
 
 // next returns a deterministic value from -1 to 1
 func (r *rng) next() float64 {
-	r.state += 0x9E3779B97F4A7C15
+	r.state += 0x9e37_79b9_7f4a_7c15
 	z := r.state
-	z = (z ^ z>>30) * 0xBF58476D1CE4E5B9
-	z = (z ^ z>>27) * 0x94D049BB133111EB
+	z = (z ^ z>>30) * 0xbf58_476d_1ce4_e5b9
+	z = (z ^ z>>27) * 0x94d0_49bb_1331_11eb
 	z ^= z >> 31
 
 	return float64(z)/float64(math.MaxUint64)*2 - 1
@@ -492,7 +688,7 @@ func cengSample(seed uint64) []float64 {
 		t := float64(i) / rate
 		out[i] = hp[i] * math.Exp(-t*16) * 0.55
 
-		for _, hz := range []float64{1990, 2470, 3010, 3670} {
+		for _, hz := range []float64{1_990, 2_470, 3_010, 3_670} {
 			out[i] += 0.06 * math.Sin(2*math.Pi*hz*t) * math.Exp(-t*11)
 		}
 	}
@@ -536,7 +732,7 @@ func airSample(frames int, seed uint64) []float64 {
 	}
 
 	for range 110 {
-		hz := 1200 + r.next01()*2700
+		hz := 1_200 + r.next01()*2_700
 		cycles := math.Max(1, math.Round(hz*float64(frames)/rate))
 
 		addWave(out, cycles, 0.04+0.07*r.next01(), r.next01())
@@ -554,14 +750,46 @@ func gongSample(sec, f0 float64, seed uint64) []float64 {
 	}
 
 	for _, pt := range []partial{
-		{0.50, 0.20, 0.30},
-		{1.00, 0.50, 0.26},
-		{1.004, 0.18, 0.28},
-		{2.00, 0.20, 0.44},
-		{2.72, 0.13, 0.66},
-		{3.90, 0.09, 0.90},
-		{5.40, 0.06, 1.20},
-		{7.10, 0.03, 1.60},
+		{
+			ratio: 0.50,
+			amp: 0.20,
+			decay: 0.30,
+		},
+		{
+			ratio: 1.00,
+			amp: 0.50,
+			decay: 0.26,
+		},
+		{
+			ratio: 1.004,
+			amp: 0.18,
+			decay: 0.28,
+		},
+		{
+			ratio: 2.00,
+			amp: 0.20,
+			decay: 0.44,
+		},
+		{
+			ratio: 2.72,
+			amp: 0.13,
+			decay: 0.66,
+		},
+		{
+			ratio: 3.90,
+			amp: 0.09,
+			decay: 0.90,
+		},
+		{
+			ratio: 5.40,
+			amp: 0.06,
+			decay: 1.20,
+		},
+		{
+			ratio: 7.10,
+			amp: 0.03,
+			decay: 1.60,
+		},
 	} {
 		phase := r.next01()
 
@@ -633,7 +861,7 @@ func sulingSample(frames int) []float64 {
 	amps := make([]float64, harmonics+1)
 	phases := make([]float64, harmonics+1)
 	r := &rng{
-		state: 0x5A1,
+		state: 0x5a1,
 	}
 
 	for h := 1; h <= harmonics; h++ {
@@ -654,7 +882,7 @@ func sulingSample(frames int) []float64 {
 
 	// breath: many high partials at whole cycles, so the loop stays seamless
 	for range 140 {
-		hz := 700 + r.next01()*3300
+		hz := 700 + r.next01()*3_300
 		cycles := math.Max(1, math.Round(hz*float64(frames)/rate))
 
 		addWave(out, cycles, 0.012+0.028*r.next01(), r.next01())
@@ -665,11 +893,14 @@ func sulingSample(frames int) []float64 {
 
 // tail lets the final gong ring out after the last theme
 func tail(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(64), k}
+	w := pattern{
+		p: s.Pattern(64),
+		k: k,
+	}
 
 	w.tempo(0, 108)
 	w.p.Hit(0, chGong, "C-4", k.gong, song.Vol(0x46))
-	w.p.Hit(0, chJegogan, "C-4", k.jegogan, song.Vol(0x2E))
+	w.p.Hit(0, chJegogan, "C-4", k.jegogan, song.Vol(0x2e))
 	w.p.Hit(at(2, 0), chKempur, "C-4", k.kempur, song.Vol(0x38))
 
 	for _, ch := range []int{chSuling, chPolos, chSangsih, chReyong, chTrompong} {
@@ -686,7 +917,7 @@ func toWAV(samples []float64) []byte {
 	pcm := make([]byte, len(samples)*2)
 
 	for i, s := range samples {
-		v := int16(math.Round(math.Max(-1, math.Min(1, s)) * 32767))
+		v := int16(math.Round(math.Max(-1, math.Min(1, s)) * 32_767))
 
 		binary.LittleEndian.PutUint16(pcm[i*2:], uint16(v))
 	}
@@ -754,7 +985,7 @@ func (w pattern) interlock(b int, line []string, polosVol, sangsihVol int, dense
 			n = neighbour(current, 1)
 		}
 
-		w.p.Hit(at(b, r), chSangsih, transpose(n, -12), w.k.gangsaSangsih, song.VolOpts(sangsihVol, song.Pan(0xB0))...)
+		w.p.Hit(at(b, r), chSangsih, transpose(n, -12), w.k.gangsaSangsih, song.VolOpts(sangsihVol, song.Pan(0xb0))...)
 	}
 }
 
@@ -812,7 +1043,10 @@ func (w pattern) suling(b int, line []string, vol int) {
 
 // buildSection starts sparse and adds the ensemble layer by layer, speeding up as it goes
 func buildSection(s *song.Song, k *kit) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.tempo(0, 112)
 
@@ -826,7 +1060,7 @@ func buildSection(s *song.Song, k *kit) *song.Pattern {
 		}
 
 		if b >= 2 {
-			w.jublag(b, line, 0x2C+b)
+			w.jublag(b, line, 0x2c+b)
 		}
 
 		if b >= 2 {
@@ -836,7 +1070,7 @@ func buildSection(s *song.Song, k *kit) *song.Pattern {
 				sangsih = 0x28
 			}
 
-			w.interlock(b, line, 0x2C+b*0x02, sangsih, b >= 6)
+			w.interlock(b, line, 0x2c+b*0x02, sangsih, b >= 6)
 		}
 
 		if b >= 3 {
@@ -864,14 +1098,13 @@ func buildSection(s *song.Song, k *kit) *song.Pattern {
 		w.kendang(b, style)
 
 		if b >= 3 {
-			w.ceng(b, 0x1E+b, b >= 6)
+			w.ceng(b, 0x1e+b, b >= 6)
 		}
 
 		if b >= 2 {
-			w.kajar(b, 0x1E)
+			w.kajar(b, 0x1e)
 		}
 	}
-
 	// rise through the tempos, then hand over to the climax at full tilt
 	w.tempo(at(2, 0), 124)
 	w.tempo(at(4, 0), 134)
@@ -889,7 +1122,10 @@ func buildSection(s *song.Song, k *kit) *song.Pattern {
 
 // sectionPattern builds one eight-bar pattern from a section description
 func sectionPattern(s *song.Song, k *kit, sec section) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.tempo(0, sec.tempo)
 
@@ -964,7 +1200,7 @@ func main() {
 
 	// the two gangsa are detuned six cents apart, giving the paired-instrument shimmer
 	gangsa := func(name string, cents float64, seed uint64) *song.Instrument {
-		f0 := base * math.Pow(2, cents/1200)
+		f0 := base * math.Pow(2, cents/1_200)
 
 		return s.Instrument({
 			Name: name,
@@ -1020,45 +1256,61 @@ func main() {
 		}),
 		suling: s.Instrument({
 			Name: "suling",
-			WAV: toWAV(sulingSample(8192)),
+			WAV: toWAV(sulingSample(8_192)),
 			Loop: true,
 			Volume: 44,
 			Pan: 124,
 			Envelope: song.Points(0, 0, 6, 64, 48, 54),
-			Fadeout: 2048,
+			Fadeout: 2_048,
 		}),
 		trompong: s.Instrument({
 			Name: "trompong",
-			WAV: toWAV(ringSample(2.4, 261.626, trompongPartials, 0x60A)),
+			WAV: toWAV(ringSample(2.4, 261.626, trompongPartials, 0x60a)),
 			Volume: 32,
 			Pan: 128,
 		}),
 		kendang: s.Instrument({
 			Name: "kendang",
-			WAV: toWAV(kendangSample(0x60B)),
+			WAV: toWAV(kendangSample(0x60b)),
 			Volume: 50,
 			Pan: 128,
 		}),
 		ceng: s.Instrument({
 			Name: "ceng-ceng",
-			WAV: toWAV(cengSample(0x60C)),
+			WAV: toWAV(cengSample(0x60c)),
 			Volume: 28,
 			Pan: 128,
 		}),
 		kajar: s.Instrument({
 			Name: "kajar",
-			WAV: toWAV(ringSample(0.6, 1046.502, {{1, 0.52, 6.0}, {2.01, 0.20, 8.0}, {2.90, 0.10, 10.0}}, 0x60D)),
+			WAV: toWAV(ringSample(0.6, 1_046.502, {
+				{
+					ratio: 1,
+					amp: 0.52,
+					decay: 6.0,
+				},
+				{
+					ratio: 2.01,
+					amp: 0.20,
+					decay: 8.0,
+				},
+				{
+					ratio: 2.90,
+					amp: 0.10,
+					decay: 10.0,
+				},
+			}, 0x60d)),
 			Volume: 28,
 			Pan: 128,
 		}),
 		air: s.Instrument({
 			Name: "night air",
-			WAV: toWAV(airSample(8192, 0x60E)),
+			WAV: toWAV(airSample(8_192, 0x60e)),
 			Loop: true,
 			Volume: 20,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 40, 44),
-			Fadeout: 4096,
+			Fadeout: 4_096,
 		}),
 	}
 	patterns := []*song.Pattern{
@@ -1066,10 +1318,10 @@ func main() {
 			theme: themeD,
 			tempo: 100,
 			roots: rootsF,
-			suling: 0x3C,
+			suling: 0x3c,
 			trompong: 0x28,
-			jegogan: 0x2E,
-			air: 0x1C,
+			jegogan: 0x2e,
+			air: 0x1c,
 			slowGongs: true,
 			sulingFrom: 0,
 		}),
@@ -1079,12 +1331,12 @@ func main() {
 			roots: rootsC,
 			jublag: 0x34,
 			polos: 0x30,
-			reyong: 0x2C,
-			suling: 0x3A,
+			reyong: 0x2c,
+			suling: 0x3a,
 			trompong: 0x28,
 			kendang: 1,
 			ceng: 0x20,
-			kajar: 0x1C,
+			kajar: 0x1c,
 			jegogan: 0x32,
 			air: 0,
 			sulingFrom: 4,
@@ -1097,11 +1349,11 @@ func main() {
 			polos: 0x38,
 			sangsih: 0x30,
 			reyong: 0x32,
-			suling: 0x3C,
-			trompong: 0x2A,
+			suling: 0x3c,
+			trompong: 0x2a,
 			kendang: 2,
 			ceng: 0x22,
-			kajar: 0x1E,
+			kajar: 0x1e,
 			jegogan: 0x36,
 			air: 0,
 			dense: true,
@@ -1112,11 +1364,11 @@ func main() {
 			tempo: 132,
 			roots: rootsC,
 			jublag: 0x36,
-			polos: 0x3A,
+			polos: 0x3a,
 			sangsih: 0x32,
 			reyong: 0x34,
-			suling: 0x3C,
-			trompong: 0x2C,
+			suling: 0x3c,
+			trompong: 0x2c,
 			kendang: 3,
 			ceng: 0x24,
 			kajar: 0x20,
@@ -1132,11 +1384,11 @@ func main() {
 			tempo: 136,
 			roots: rootsF,
 			jublag: 0x36,
-			polos: 0x3A,
+			polos: 0x3a,
 			sangsih: 0x32,
 			reyong: 0x34,
-			suling: 0x3C,
-			trompong: 0x2C,
+			suling: 0x3c,
+			trompong: 0x2c,
 			kendang: 3,
 			ceng: 0x24,
 			kajar: 0x20,
@@ -1149,9 +1401,9 @@ func main() {
 			theme: themeH,
 			tempo: 104,
 			roots: rootsF,
-			jublag: 0x2A,
+			jublag: 0x2a,
 			suling: 0x40,
-			trompong: 0x2A,
+			trompong: 0x2a,
 			kendang: 1,
 			jegogan: 0x30,
 			air: 0,
@@ -1166,11 +1418,11 @@ func main() {
 			tempo: 148,
 			roots: rootsC,
 			jublag: 0x38,
-			polos: 0x3C,
+			polos: 0x3c,
 			sangsih: 0x34,
 			reyong: 0x36,
-			suling: 0x3E,
-			trompong: 0x2E,
+			suling: 0x3e,
+			trompong: 0x2e,
 			kendang: 3,
 			ceng: 0x26,
 			kajar: 0x22,
@@ -1184,11 +1436,11 @@ func main() {
 			tempo: 150,
 			roots: rootsC,
 			jublag: 0x38,
-			polos: 0x3C,
+			polos: 0x3c,
 			sangsih: 0x34,
 			reyong: 0x36,
-			suling: 0x3E,
-			trompong: 0x2E,
+			suling: 0x3e,
+			trompong: 0x2e,
 			kendang: 3,
 			ceng: 0x26,
 			kajar: 0x22,
@@ -1204,11 +1456,11 @@ func main() {
 			tempo: 142,
 			roots: rootsF,
 			jublag: 0x38,
-			polos: 0x3C,
+			polos: 0x3c,
 			sangsih: 0x34,
 			reyong: 0x34,
-			suling: 0x3C,
-			trompong: 0x2C,
+			suling: 0x3c,
+			trompong: 0x2c,
 			kendang: 3,
 			ceng: 0x24,
 			kajar: 0x20,
@@ -1221,11 +1473,11 @@ func main() {
 			theme: themeE,
 			tempo: 116,
 			roots: rootsC,
-			jublag: 0x2C,
+			jublag: 0x2c,
 			polos: 0x22,
-			reyong: 0x2A,
-			suling: 0x3E,
-			trompong: 0x2A,
+			reyong: 0x2a,
+			suling: 0x3e,
+			trompong: 0x2a,
 			jegogan: 0x32,
 			air: 0,
 			slowGongs: true,

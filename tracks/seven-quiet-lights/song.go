@@ -104,7 +104,7 @@ func chordAt(bar, offset int) chord {
 
 // lifted raises programmed hits while keeping the volume column at full scale.
 func lifted(volume int) int {
-	return min(volume+0x0C, 0x50)
+	return min(volume+0x0c, 0x50)
 }
 
 func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
@@ -116,7 +116,7 @@ func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 		pan := 0x58
 
 		if step%2 == 1 {
-			pan = 0xA8
+			pan = 0xa8
 		}
 
 		p.Hit(at(bar, step*2), chPluck, note, k.pluck, song.VolOpts(lifted(volume), song.Pan(pan))...)
@@ -135,7 +135,7 @@ func melody(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
 			continue
 		}
 
-		volume := 0x2A + energy*4
+		volume := 0x2a + energy*4
 
 		if i == 4 {
 			volume += 4
@@ -146,7 +146,7 @@ func melody(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
 }
 
 func pads(p *song.Pattern, k *kit, bar int, c chord, volume int) {
-	pans := [3]int{0x48, 0x80, 0xB8}
+	pans := [3]int{0x48, 0x80, 0xb8}
 
 	for voice, note := range c.pad {
 		p.Hit(at(bar, 0), chPadLow+voice, note, k.pad, song.VolOpts(lifted(volume), song.Pan(pans[voice]))...)
@@ -174,7 +174,7 @@ func pulse(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 		return
 	}
 
-	bassVolume := 0x2C + energy*4
+	bassVolume := 0x2c + energy*4
 
 	p.Hit(at(bar, 0), chBass, c.bass, k.bass, song.VolOpts(lifted(bassVolume))...)
 
@@ -230,7 +230,7 @@ func section(s *song.Song, k *kit, offset, energy, variation int, melodyOn, arpO
 	for bar := range bars {
 		c := chordAt(bar, offset)
 
-		pads(p, k, bar, c, 0x1C+energy*2)
+		pads(p, k, bar, c, 0x1c+energy*2)
 		pulse(p, k, bar, c, energy)
 
 		if melodyOn {
@@ -242,7 +242,7 @@ func section(s *song.Song, k *kit, offset, energy, variation int, melodyOn, arpO
 		}
 
 		if energy >= 2 && bar%2 == 1 {
-			p.Hit(at(bar, 12), chBell, c.pad[2], k.bell, song.VolOpts(lifted(0x20+energy), song.Pan(0xA8))...)
+			p.Hit(at(bar, 12), chBell, c.pad[2], k.bell, song.VolOpts(lifted(0x20+energy), song.Pan(0xa8))...)
 		}
 	}
 
@@ -257,7 +257,7 @@ func main() {
 	k := &kit{
 		lead: s.Instrument({
 			Name: "night signal",
-			Builder: recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.34).Saw(recipe.Note(1024, "C-5"), 0.10).Sine(recipe.Note(1024, "C-3"), 0.08),
+			Builder: recipe.New(1_024).Triangle(recipe.Note(1_024, "C-4"), 0.34).Saw(recipe.Note(1_024, "C-5"), 0.10).Sine(recipe.Note(1_024, "C-3"), 0.08),
 			Loop: true,
 			Volume: 42,
 			Envelope: song.Points(0, 0, 3, 64, 34, 48, 52, 0),
@@ -271,21 +271,21 @@ func main() {
 		}),
 		bass: s.Instrument({
 			Name: "deep current",
-			Builder: recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.52).Triangle(recipe.Note(1024, "C-3"), 0.18),
+			Builder: recipe.New(1_024).Sine(recipe.Note(1_024, "C-4"), 0.52).Triangle(recipe.Note(1_024, "C-3"), 0.18),
 			Loop: true,
 			Volume: 50,
 		}),
 		pad: s.Instrument({
 			Name: "blue haze",
-			Builder: recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.18).Sine(recipe.Note(1024, "C-3"), 0.12).Saw(recipe.Note(1024, "C-5"), 0.04),
+			Builder: recipe.New(1_024).Triangle(recipe.Note(1_024, "C-4"), 0.18).Sine(recipe.Note(1_024, "C-3"), 0.12).Saw(recipe.Note(1_024, "C-5"), 0.04),
 			Loop: true,
 			Volume: 24,
 			Envelope: song.Points(0, 0, 14, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		bell: s.Instrument({
 			Name: "far beacon",
-			Builder: recipe.New(2048).Sine(recipe.Note(2048, "C-4"), 0.34).Sine(recipe.Note(2048, "C-5"), 0.15).Sine(recipe.Note(2048, "G-5"), 0.06),
+			Builder: recipe.New(2_048).Sine(recipe.Note(2_048, "C-4"), 0.34).Sine(recipe.Note(2_048, "C-5"), 0.15).Sine(recipe.Note(2_048, "G-5"), 0.06),
 			Loop: true,
 			Volume: 30,
 			Envelope: song.Points(0, 64, 18, 0),

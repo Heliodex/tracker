@@ -239,16 +239,16 @@ func xmCellFlags(c ChannelData) types.ChannelFlags {
 }
 
 // ToFile converts the text format into an XM file representation, ready for save.Write. Sample data must already be set on each sample, see Sample.Data.
-func (tf *TextFormat) ToFile() (*types.File, error) {
-	if int(tf.NumPatterns) != len(tf.Patterns) {
-		return nil, fmt.Errorf("NumPatterns is %d but %d patterns are present", tf.NumPatterns, len(tf.Patterns))
+func (t *TextFormat) ToFile() (*types.File, error) {
+	if int(t.NumPatterns) != len(t.Patterns) {
+		return nil, fmt.Errorf("NumPatterns is %d but %d patterns are present", t.NumPatterns, len(t.Patterns))
 	}
 
-	if int(tf.NumInstruments) != len(tf.Instruments) {
-		return nil, fmt.Errorf("NumInstruments is %d but %d instruments are present", tf.NumInstruments, len(tf.Instruments))
+	if int(t.NumInstruments) != len(t.Instruments) {
+		return nil, fmt.Errorf("NumInstruments is %d but %d instruments are present", t.NumInstruments, len(t.Instruments))
 	}
 
-	if len(tf.OrderTable) > 256 {
+	if len(t.OrderTable) > 256 {
 		return nil, errors.New("order table too long")
 	}
 
@@ -257,9 +257,9 @@ func (tf *TextFormat) ToFile() (*types.File, error) {
 
 	copy(h.IDText[:], "Extended Module: ")
 
-	h.Name = tf.Name
-	h.Reserved1A = 0x1A
-	tracker := trimName(tf.Tracker[:])
+	h.Name = t.Name
+	h.Reserved1A = 0x1a
+	tracker := trimName(t.Tracker[:])
 
 	if tracker == "" {
 		tracker = "tracker"
@@ -269,21 +269,21 @@ func (tf *TextFormat) ToFile() (*types.File, error) {
 
 	h.VersionNumber = 0x0104
 	h.HeaderSize = xmHeaderSize
-	h.SongLength = uint16(len(tf.OrderTable))
-	h.NumChannels = tf.NumChannels
-	h.NumPatterns = tf.NumPatterns
-	h.NumInstruments = tf.NumInstruments
+	h.SongLength = uint16(len(t.OrderTable))
+	h.NumChannels = t.NumChannels
+	h.NumPatterns = t.NumPatterns
+	h.NumInstruments = t.NumInstruments
 
-	if tf.LinearSlides {
+	if t.LinearSlides {
 		h.Flags = linearSlides
 	}
 
-	h.DefaultSpeed = tf.Speed
-	h.DefaultTempo = tf.Tempo
+	h.DefaultSpeed = t.Speed
+	h.DefaultTempo = t.Tempo
 
-	copy(h.OrderTable[:], tf.OrderTable)
+	copy(h.OrderTable[:], t.OrderTable)
 
-	for _, pattern := range tf.Patterns {
+	for _, pattern := range t.Patterns {
 		rows := make([]types.PatternRow, len(pattern))
 
 		for r, row := range pattern {
@@ -313,8 +313,8 @@ func (tf *TextFormat) ToFile() (*types.File, error) {
 		})
 	}
 
-	for i := range tf.Instruments {
-		ih, err := instrumentToXM(&tf.Instruments[i])
+	for i := range t.Instruments {
+		ih, err := instrumentToXM(&t.Instruments[i])
 		if err != nil {
 			return nil, fmt.Errorf("instrument %d: %w", i, err)
 		}

@@ -41,7 +41,7 @@ func formatCell(c ChannelData) (string, error) {
 }
 
 // formatInts joins values with spaces, with a leading space so it can follow a "Name:" label
-func formatInts[T ~uint8 | ~int8](vs []T) string {
+func formatInts[T ~int8 | ~uint8](vs []T) string {
 	var b strings.Builder
 
 	for _, v := range vs {
@@ -193,7 +193,6 @@ func WriteText(w io.Writer, tf *TextFormat) error {
 	var b strings.Builder
 
 	fmt.Fprintf(&b, "Name: %s\n", name)
-
 	// "tracker" is the default, so it is left out and an older text file reads the same
 	if tracker := trimName(tf.Tracker[:]); tracker != "" && tracker != "tracker" {
 		if err := checkLine("tracker", tracker); err != nil {

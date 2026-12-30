@@ -32,7 +32,7 @@ func TestNoteBadNamePanics(t *testing.T) {
 }
 
 func TestNoteIsWholeCycles(t *testing.T) {
-	for _, frames := range []int{64, 256, 400, 512, 1600, 2000} {
+	for _, frames := range []int{64, 256, 400, 512, 1_600, 2_000} {
 		for _, name := range []string{"C-2", "C#3", "A-4", "G-5", "B-6"} {
 			f := Note(frames, name)
 
@@ -49,13 +49,41 @@ func TestNoteSnapsToLoop(t *testing.T) {
 		name string
 		want float64
 	}{
-		{256, "C-4", 261.34375},
-		{256, "C-3", 130.671875},
-		{256, "C-5", 522.6875},
-		{256, "G-5", 784.03125},
-		{256, "C-2", 65.3359375},
-		{512, "C-4", 261.34375},
-		{2048, "C-4", 261.34375},
+		{
+			frames: 256,
+			name: "C-4",
+			want: 261.34375,
+		},
+		{
+			frames: 256,
+			name: "C-3",
+			want: 130.671875,
+		},
+		{
+			frames: 256,
+			name: "C-5",
+			want: 522.6875,
+		},
+		{
+			frames: 256,
+			name: "G-5",
+			want: 784.03125,
+		},
+		{
+			frames: 256,
+			name: "C-2",
+			want: 65.3359375,
+		},
+		{
+			frames: 512,
+			name: "C-4",
+			want: 261.34375,
+		},
+		{
+			frames: 2_048,
+			name: "C-4",
+			want: 261.34375,
+		},
 	}
 
 	for _, tt := range tests {

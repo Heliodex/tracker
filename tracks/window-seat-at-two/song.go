@@ -45,14 +45,14 @@ const (
 )
 
 var (
-	leadRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.34).Saw(recipe.Note(1024, "C-5"), 0.12).Sine(recipe.Note(1024, "C-3"), 0.10)
+	leadRecipe = recipe.New(1_024).Triangle(recipe.Note(1_024, "C-4"), 0.34).Saw(recipe.Note(1_024, "C-5"), 0.12).Sine(recipe.Note(1_024, "C-3"), 0.10)
 	pluckRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.20).Duty(0.25).Sine(recipe.Note(256, "C-5"), 0.10)
-	bassRecipe = recipe.New(1024).Sine(recipe.Note(1024, "C-4"), 0.52).Triangle(recipe.Note(1024, "C-3"), 0.18)
-	padRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.18).Sine(recipe.Note(1024, "C-3"), 0.12).Saw(recipe.Note(1024, "C-5"), 0.045)
+	bassRecipe = recipe.New(1_024).Sine(recipe.Note(1_024, "C-4"), 0.52).Triangle(recipe.Note(1_024, "C-3"), 0.18)
+	padRecipe = recipe.New(1_024).Triangle(recipe.Note(1_024, "C-4"), 0.18).Sine(recipe.Note(1_024, "C-3"), 0.12).Saw(recipe.Note(1_024, "C-5"), 0.045)
 	kickRecipe = recipe.New(recipe.Frames(0.32)).Sine(135, 0.75).Sine(270, 0.16).NoiseLevel(0.08)
 	snareRecipe = recipe.New(recipe.Frames(0.20)).NoiseLevel(0.46).Triangle(190, 0.18)
 	hatRecipe = recipe.New(recipe.Frames(0.07)).NoiseLevel(0.62)
-	bellRecipe = recipe.New(2048).Sine(recipe.Note(2048, "C-4"), 0.34).Sine(recipe.Note(2048, "C-5"), 0.15).Sine(recipe.Note(2048, "G-5"), 0.06)
+	bellRecipe = recipe.New(2_048).Sine(recipe.Note(2_048, "C-4"), 0.34).Sine(recipe.Note(2_048, "C-5"), 0.15).Sine(recipe.Note(2_048, "G-5"), 0.06)
 	progression = []chord{
 		{
 			pad: {"E-3", "G-3", "D-4"},
@@ -94,7 +94,7 @@ func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 		pan := 0x58
 
 		if step%4 == 2 {
-			pan = 0xA8
+			pan = 0xa8
 		}
 
 		p.Hit(at(bar, step*2), chPluck, note, k.pluck, song.VolOpts(volume, song.Pan(pan))...)
@@ -102,7 +102,7 @@ func arpeggio(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 }
 
 func bass(p *song.Pattern, k *kit, bar int, c chord, energy int) {
-	volume := 0x2C + energy*4
+	volume := 0x2c + energy*4
 
 	p.Hit(at(bar, 0), chBass, c.bass, k.bass, song.VolOpts(volume)...)
 
@@ -115,7 +115,7 @@ func bass(p *song.Pattern, k *kit, bar int, c chord, energy int) {
 
 func bellAccent(p *song.Pattern, k *kit, bar int, c chord, volume int) {
 	if bar%2 == 1 {
-		p.Hit(at(bar, 14), chBell, c.pad[2], k.bell, song.VolOpts(volume, song.Pan(0xA8))...)
+		p.Hit(at(bar, 14), chBell, c.pad[2], k.bell, song.VolOpts(volume, song.Pan(0xa8))...)
 	}
 }
 
@@ -155,7 +155,7 @@ func drums(p *song.Pattern, k *kit, bar, energy int) {
 	}
 
 	if energy >= 2 && bar == bars-1 {
-		p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x18, song.Pan(0xA0))...)
+		p.Hit(at(bar, 15), chSnare, "C-4", k.snare, song.VolOpts(0x18, song.Pan(0xa0))...)
 	}
 
 	for i, row := range []int{2, 6, 10, 14} {
@@ -194,7 +194,7 @@ func motif(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
 			continue
 		}
 
-		vol := 0x2A + energy*3
+		vol := 0x2a + energy*3
 
 		if i == 2 || i == 5 {
 			vol += 4
@@ -205,7 +205,7 @@ func motif(p *song.Pattern, k *kit, bar int, c chord, energy, variation int) {
 }
 
 func pads(p *song.Pattern, k *kit, bar int, c chord, volume int) {
-	pans := [3]int{0x50, 0x80, 0xB0}
+	pans := [3]int{0x50, 0x80, 0xb0}
 
 	for voice, note := range c.pad {
 		p.Hit(at(bar, 0), chPadLow+voice, note, k.pad, song.VolOpts(volume, song.Pan(pans[voice]))...)
@@ -232,7 +232,7 @@ func section(s *song.Song, k *kit, offset, energy, variation int, melodyOn, arpO
 	for bar := range bars {
 		c := chordAt(bar, offset)
 
-		pads(p, k, bar, c, 0x1C+energy*2)
+		pads(p, k, bar, c, 0x1c+energy*2)
 
 		if energy > 0 {
 			bass(p, k, bar, c, energy)
@@ -287,7 +287,7 @@ func main() {
 			Loop: true,
 			Volume: 24,
 			Envelope: song.Points(0, 0, 14, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		kick: s.Instrument({
 			Name: "low thump",
@@ -318,7 +318,7 @@ func main() {
 	intro := section(s, k, 0, 0, 0, false, false)
 
 	for bar := range bars {
-		bellAccent(intro, k, bar, chordAt(bar, 0), 0x1C)
+		bellAccent(intro, k, bar, chordAt(bar, 0), 0x1c)
 	}
 
 	verse := section(s, k, 0, 1, 1, true, false)

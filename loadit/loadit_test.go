@@ -16,19 +16,110 @@ func TestEffect(t *testing.T) {
 		effect, param uint8
 		ok bool
 	}{
-		{"set speed", 1, 0x06, 0x0F, 0x06, true},
-		{"speed past 31 is dropped", 1, 0x20, 0, 0, false},
-		{"volume slide up", 4, 0x30, 0x0A, 0x30, true},
-		{"fine volume up", 4, 0x3F, 0x0E, 0xA3, true},
-		{"fine volume down", 4, 0xF2, 0x0E, 0xB2, true},
-		{"fine portamento down", 5, 0xF4, 0x0E, 0x24, true},
-		{"extra fine portamento is dropped", 5, 0xE4, 0, 0, false},
-		{"pan 8 is scaled", 19, 0x8F, 0x08, 0xFF, true},
-		{"note cut in S", 19, 0xC3, 0x0E, 0xC3, true},
-		{"global volume is halved", 22, 128, 0x10, 64, true},
-		{"tempo at 0x20 is kept", 20, 0x7D, 0x0F, 0x7D, true},
-		{"tempo slide is dropped", 20, 0x05, 0, 0, false},
-		{"tremor is dropped", 9, 0x33, 0, 0, false},
+		{
+			name: "set speed",
+			cmd: 1,
+			p: 0x06,
+			effect: 0x0f,
+			param: 0x06,
+			ok: true,
+		},
+		{
+			name: "speed past 31 is dropped",
+			cmd: 1,
+			p: 0x20,
+			effect: 0,
+			param: 0,
+			ok: false,
+		},
+		{
+			name: "volume slide up",
+			cmd: 4,
+			p: 0x30,
+			effect: 0x0a,
+			param: 0x30,
+			ok: true,
+		},
+		{
+			name: "fine volume up",
+			cmd: 4,
+			p: 0x3f,
+			effect: 0x0e,
+			param: 0xa3,
+			ok: true,
+		},
+		{
+			name: "fine volume down",
+			cmd: 4,
+			p: 0xf2,
+			effect: 0x0e,
+			param: 0xb2,
+			ok: true,
+		},
+		{
+			name: "fine portamento down",
+			cmd: 5,
+			p: 0xf4,
+			effect: 0x0e,
+			param: 0x24,
+			ok: true,
+		},
+		{
+			name: "extra fine portamento is dropped",
+			cmd: 5,
+			p: 0xe4,
+			effect: 0,
+			param: 0,
+			ok: false,
+		},
+		{
+			name: "pan 8 is scaled",
+			cmd: 19,
+			p: 0x8f,
+			effect: 0x08,
+			param: 0xff,
+			ok: true,
+		},
+		{
+			name: "note cut in S",
+			cmd: 19,
+			p: 0xc3,
+			effect: 0x0e,
+			param: 0xc3,
+			ok: true,
+		},
+		{
+			name: "global volume is halved",
+			cmd: 22,
+			p: 128,
+			effect: 0x10,
+			param: 64,
+			ok: true,
+		},
+		{
+			name: "tempo at 0x20 is kept",
+			cmd: 20,
+			p: 0x7d,
+			effect: 0x0f,
+			param: 0x7d,
+			ok: true,
+		},
+		{
+			name: "tempo slide is dropped",
+			cmd: 20,
+			p: 0x05,
+			effect: 0,
+			param: 0,
+			ok: false,
+		},
+		{
+			name: "tremor is dropped",
+			cmd: 9,
+			p: 0x33,
+			effect: 0,
+			param: 0,
+			ok: false,
+		},
 	}
 
 	for _, tt := range tests {
@@ -88,7 +179,7 @@ func TestNoteCut(t *testing.T) {
 		vol: -1,
 	})
 
-	if cd.Note != 0 || cd.Effect != 0x0E || cd.EffectParameter != 0xC0 || cd.Instrument != 3 {
+	if cd.Note != 0 || cd.Effect != 0x0e || cd.EffectParameter != 0xc0 || cd.Instrument != 3 {
 		t.Errorf("note cut = %+v, want EC0 with no note", cd)
 	}
 
@@ -110,9 +201,21 @@ func TestRelativeNote(t *testing.T) {
 		c5 int
 		rel, fine int8
 	}{
-		{8363, -12, 0},
-		{16726, 0, 0},
-		{44100, 17, -28}, // about 16.78 semitones above the XM base: 17 with finetune -27.8, rounded
+		{
+			c5: 8_363,
+			rel: -12,
+			fine: 0,
+		},
+		{
+			c5: 16_726,
+			rel: 0,
+			fine: 0,
+		},
+		{
+			c5: 44_100,
+			rel: 17,
+			fine: -28,
+		}, // about 16.78 semitones above the XM base: 17 with finetune -27.8, rounded
 	} {
 		h := make([]byte, sampleLen)
 
@@ -120,9 +223,9 @@ func TestRelativeNote(t *testing.T) {
 
 		h[0x12] = smpExists
 		h[0x30] = 4
-		h[0x3C] = byte(tt.c5)
-		h[0x3D] = byte(tt.c5 >> 8)
-		h[0x3E] = byte(tt.c5 >> 16)
+		h[0x3c] = byte(tt.c5)
+		h[0x3d] = byte(tt.c5 >> 8)
+		h[0x3e] = byte(tt.c5 >> 16)
 		d := append(make([]byte, 0x200), h...)
 		d = append(d, 0, 0, 0, 0)
 		c := &conv{
@@ -150,14 +253,46 @@ func TestVolumeColumn(t *testing.T) {
 		want uint8
 		ok bool
 	}{
-		{0, 0x10, true},
-		{64, 0x50, true},
-		{65, 0x70, true},
-		{128, 0xC0, true},
-		{192, 0xCF, true},
-		{193, 0xF0, true},
-		{203, 0xB0, true},
-		{110, 0, false},
+		{
+			v: 0,
+			want: 0x10,
+			ok: true,
+		},
+		{
+			v: 64,
+			want: 0x50,
+			ok: true,
+		},
+		{
+			v: 65,
+			want: 0x70,
+			ok: true,
+		},
+		{
+			v: 128,
+			want: 0xc0,
+			ok: true,
+		},
+		{
+			v: 192,
+			want: 0xcf,
+			ok: true,
+		},
+		{
+			v: 193,
+			want: 0xf0,
+			ok: true,
+		},
+		{
+			v: 203,
+			want: 0xb0,
+			ok: true,
+		},
+		{
+			v: 110,
+			want: 0,
+			ok: false,
+		},
 	}
 
 	for _, tt := range tests {

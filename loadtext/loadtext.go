@@ -72,7 +72,6 @@ type (
 		RelativeNote int8
 		LoopMode uint8
 		LoopStart, LoopLength uint32
-
 		// Sixteen is the sample's bit depth, set from the XM file or the exporter, and is not stored in the text
 		Sixteen bool
 		// Data is the sample data in XM form, from the XM file or the exporter, and is not stored in the text
@@ -108,11 +107,9 @@ const (
 	maxRows = 256
 	maxEnvPoints = 12
 	maxSamples = 255
-
 	// Order entries 254 and 255 are skip and end markers in XM, not patterns
 	orderSkip = 254
 	orderEnd = 255
-
 	// math32Max is the largest value a 32-bit field can hold
 	math32Max = 1<<32 - 1
 )

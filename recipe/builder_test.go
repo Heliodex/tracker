@@ -86,7 +86,7 @@ func TestBuilderEightBit(t *testing.T) {
 func TestBuilderMatchesTextRecipe(t *testing.T) {
 	const text string = "Frames: 256\n" + "Bits: 16\n" + "Layer: square 261.34375 0.45 duty=0.25\n" + "Layer: sine 130.671875 0.35\n" + "Layer: triangle 523.4375 0.2 phase=0.5\n" + "Layer: saw 65.4 0.1\n" + "Layer: noise 1000 0.05\n"
 
-	built := New(256).Square(261.34375, 0.45).Duty(0.25).Sine(130.671875, 0.35).Triangle(523.4375, 0.2).Phase(0.5).Saw(65.4, 0.1).Noise(1000, 0.05).String()
+	built := New(256).Square(261.34375, 0.45).Duty(0.25).Sine(130.671875, 0.35).Triangle(523.4375, 0.2).Phase(0.5).Saw(65.4, 0.1).Noise(1_000, 0.05).String()
 	if built != text {
 		t.Fatalf("got\n%s\nwant\n%s", built, text)
 	}

@@ -429,7 +429,7 @@ func Write(w *bytes.Buffer, f *File) (err error) {
 			return
 		}
 
-		if len(packed) > 0xFFFF {
+		if len(packed) > 0xffff {
 			return errors.New("packed pattern data too large")
 		}
 

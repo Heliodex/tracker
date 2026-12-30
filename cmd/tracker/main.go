@@ -51,7 +51,6 @@ and -d or -o when the module has instruments.
 var (
 	// errUsage is returned for bad command lines, after the usage text has been printed
 	errUsage = errors.New("bad usage")
-
 	// opusTools are the programs that render an Opus file
 	opusTools = []string{"openmpt123", "ffmpeg"}
 )
@@ -173,7 +172,6 @@ func renderOpus(xm, opus string, gain float64, force bool, stderr io.Writer) err
 
 		return fmt.Errorf("openmpt123: %w", err)
 	}
-
 	// the parent's copy of the write end must close, or ffmpeg never sees the end of the audio
 	w.Close()
 

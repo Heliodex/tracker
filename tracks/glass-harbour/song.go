@@ -68,46 +68,388 @@ var (
 	counterRecipe = recipe.New(256).Triangle(recipe.Note(256, "C-4"), 0.22).Sine(recipe.Note(256, "C-5"), 0.1).Sine(recipe.Note(256, "C-6"), 0.03)
 	pluckRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.2).Triangle(recipe.Note(512, "C-5"), 0.05)
 	// the kick is played at C-3, one octave below the base note, so these layers sound at half their frequency: 120 Hz and 240 Hz
-	kickRecipe = recipe.New(2000).Sine(240, 0.9).Sine(480, 0.2).Noise(2000, 0.03)
-	snareRecipe = recipe.New(2400).Noise(900, 0.5).Triangle(200, 0.2)
-	hatRecipe = recipe.New(400).Noise(4000, 0.35)
-
+	kickRecipe = recipe.New(2_000).Sine(240, 0.9).Sine(480, 0.2).Noise(2_000, 0.03)
+	snareRecipe = recipe.New(2_400).Noise(900, 0.5).Triangle(200, 0.2)
+	hatRecipe = recipe.New(400).Noise(4_000, 0.35)
 	// progression is i - VI - III - VII in D minor
 	progression = []string{"Dm", "A#", "F", "C"}
-
 	// verse is the question: it climbs to the top of the chord and falls back to the root
 	verse = [][]hit{
-		{{0, "A-4"}, {4, "D-5"}, {6, "F-5"}, {8, "E-5"}, {12, "D-5"}},
-		{{0, "F-5"}, {4, "D-5"}, {8, "A#4"}, {10, "C-5"}, {12, "D-5"}},
-		{{0, "A-4"}, {4, "C-5"}, {6, "F-5"}, {8, "A-5"}, {12, "G-5"}},
-		{{0, "G-5"}, {4, "E-5"}, {6, "C-5"}, {8, "G-4"}, {12, "C-5"}, {14, "D-5"}},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 6,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 8,
+				note: "A#4",
+			},
+			{
+				row: 10,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A-4",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 6,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 6,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "G-4",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+			{
+				row: 14,
+				note: "D-5",
+			},
+		},
 	}
-
 	// chorus is the answer: it starts high and settles on the chord tones
 	chorus = [][]hit{
-		{{0, "D-5"}, {2, "F-5"}, {4, "A-5"}, {8, "F-5"}, {12, "D-5"}},
-		{{0, "F-5"}, {4, "A-5"}, {8, "D-5"}, {12, "C-5"}},
-		{{0, "A-5"}, {4, "F-5"}, {8, "C-5"}, {10, "A-4"}, {12, "C-5"}},
-		{{0, "G-5"}, {4, "C-5"}, {8, "E-5"}, {12, "G-5"}, {14, "A-5"}},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 2,
+				note: "F-5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "F-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F-5",
+			},
+			{
+				row: 4,
+				note: "A-5",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "C-5",
+			},
+			{
+				row: 10,
+				note: "A-4",
+			},
+			{
+				row: 12,
+				note: "C-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+			{
+				row: 14,
+				note: "A-5",
+			},
+		},
 	}
-
 	// verse2 answers the first verse with stepwise motion in the lower register
 	verse2 = [][]hit{
-		{{0, "D-5"}, {3, "C-5"}, {6, "A-4"}, {8, "D-5"}, {12, "F-5"}},
-		{{0, "A#4"}, {2, "D-5"}, {4, "F-5"}, {8, "D-5"}, {10, "C-5"}, {12, "A#4"}},
-		{{0, "C-5"}, {4, "A-4"}, {6, "C-5"}, {8, "F-5"}, {12, "E-5"}, {14, "F-5"}},
-		{{0, "G-5"}, {2, "E-5"}, {4, "C-5"}, {8, "D-5"}, {12, "E-5"}, {14, "C-5"}},
+		{
+			{
+				row: 0,
+				note: "D-5",
+			},
+			{
+				row: 3,
+				note: "C-5",
+			},
+			{
+				row: 6,
+				note: "A-4",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 12,
+				note: "F-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "A#4",
+			},
+			{
+				row: 2,
+				note: "D-5",
+			},
+			{
+				row: 4,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 10,
+				note: "C-5",
+			},
+			{
+				row: 12,
+				note: "A#4",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C-5",
+			},
+			{
+				row: 4,
+				note: "A-4",
+			},
+			{
+				row: 6,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "F-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+			{
+				row: 14,
+				note: "F-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 2,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "D-5",
+			},
+			{
+				row: 12,
+				note: "E-5",
+			},
+			{
+				row: 14,
+				note: "C-5",
+			},
+		},
 	}
-
 	// bridge climbs over the chords of bridgeChords and leans on the dominant A at the end
 	bridgeChords = []string{"Gm", "C", "A#", "A"}
 	bridge = [][]hit{
-		{{0, "G-5"}, {4, "A#5"}, {8, "G-5"}, {12, "D-5"}},
-		{{0, "E-5"}, {4, "G-5"}, {6, "C-5"}, {8, "E-5"}, {12, "G-5"}},
-		{{0, "F-5"}, {4, "D-5"}, {6, "F-5"}, {8, "A#5"}, {12, "A-5"}},
-		{{0, "C#5"}, {4, "E-5"}, {8, "A-5"}, {10, "G-5"}, {12, "C#5"}, {14, "E-5"}},
+		{
+			{
+				row: 0,
+				note: "G-5",
+			},
+			{
+				row: 4,
+				note: "A#5",
+			},
+			{
+				row: 8,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "D-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "E-5",
+			},
+			{
+				row: 4,
+				note: "G-5",
+			},
+			{
+				row: 6,
+				note: "C-5",
+			},
+			{
+				row: 8,
+				note: "E-5",
+			},
+			{
+				row: 12,
+				note: "G-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "F-5",
+			},
+			{
+				row: 4,
+				note: "D-5",
+			},
+			{
+				row: 6,
+				note: "F-5",
+			},
+			{
+				row: 8,
+				note: "A#5",
+			},
+			{
+				row: 12,
+				note: "A-5",
+			},
+		},
+		{
+			{
+				row: 0,
+				note: "C#5",
+			},
+			{
+				row: 4,
+				note: "E-5",
+			},
+			{
+				row: 8,
+				note: "A-5",
+			},
+			{
+				row: 10,
+				note: "G-5",
+			},
+			{
+				row: 12,
+				note: "C#5",
+			},
+			{
+				row: 14,
+				note: "E-5",
+			},
+		},
 	}
-
 	// thirdBelow is the diatonic third under each lead note in D minor, so a harmony moves with the lead
 	thirdBelow = map[string]string{
 		"A#4": "G-4",
@@ -133,7 +475,10 @@ func harmonize(phrase [][]hit) [][]hit {
 				log.Fatalf("no third below %s", h.note)
 			}
 
-			out[b] = append(out[b], {h.row, note})
+			out[b] = append(out[b], {
+				row: h.row,
+				note: note,
+			})
 		}
 	}
 
@@ -195,7 +540,7 @@ func (w pattern) drums(b, style int) {
 	}
 
 	for r := 0; r < song.RowsPerBar; r += 2 {
-		vol := 0x1C
+		vol := 0x1c
 
 		if r%4 == 0 {
 			vol = 0x28
@@ -234,8 +579,8 @@ func (w pattern) line(b, ch int, ins *song.Instrument, phrase []hit, vol int, ex
 }
 
 // melody plays a phrase of lead notes in bar b, each held until the next note
-func (w pattern) melody(b int, phrase []hit, vol, pan int) {
-	w.line(b, chLead, w.k.lead, phrase, vol, song.Vibrato(4, 2), song.Pan(pan))
+func (p pattern) melody(b int, phrase []hit, vol, pan int) {
+	p.line(b, chLead, p.k.lead, phrase, vol, song.Vibrato(4, 2), song.Pan(pan))
 }
 
 // pads holds the chord of bar b on the three pad voices, spread across the stereo field
@@ -244,7 +589,7 @@ func (w pattern) pads(b int, chord string, vol int) {
 		return
 	}
 
-	pans := [3]int{0x20, 0x80, 0xE0}
+	pans := [3]int{0x20, 0x80, 0xe0}
 
 	for i, note := range song.Triad(chord, 3) {
 		w.p.Hit(song.At(b, 0), chPad+i, note, w.k.pad, song.VolOpts(vol, song.Pan(pans[i]))...)
@@ -265,14 +610,14 @@ func (w pattern) arrange(sec section) {
 	}
 
 	// the lead moves to the left when the counter answers it, and is centred otherwise
-	leadPan, counterPan := 0x80, 0xC0
+	leadPan, counterPan := 0x80, 0xc0
 
 	if counter != nil {
 		leadPan = 0x40
 	}
 
 	if sec.swapPan {
-		leadPan, counterPan = 0xC0, 0x40
+		leadPan, counterPan = 0xc0, 0x40
 	}
 
 	for b, chord := range chords {
@@ -303,7 +648,10 @@ func (w pattern) arrange(sec section) {
 
 // newSection starts a pattern of four bars and lays out the section in it
 func newSection(s *song.Song, k *kit, sec section) *song.Pattern {
-	w := pattern{s.Pattern(rows), k}
+	w := pattern{
+		p: s.Pattern(rows),
+		k: k,
+	}
 
 	w.arrange(sec)
 
@@ -324,7 +672,7 @@ func main() {
 			Volume: 28,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 24, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		bass: s.Instrument({
 			Name: "bass",
@@ -392,7 +740,7 @@ func main() {
 		bassVol: 0x40,
 		drumStyle: 1,
 		leadVol: 0x34,
-		counterVol: 0x3A,
+		counterVol: 0x3a,
 		phrase: verse,
 		harmony: true,
 	})
@@ -401,7 +749,7 @@ func main() {
 		bassVol: 0x48,
 		drumStyle: 2,
 		leadVol: 0x40,
-		counterVol: 0x3E,
+		counterVol: 0x3e,
 		phrase: chorus,
 		fill: true,
 		harmony: true,
@@ -422,7 +770,7 @@ func main() {
 		bassVol: 0x40,
 		drumStyle: 1,
 		leadVol: 0x34,
-		counterVol: 0x3A,
+		counterVol: 0x3a,
 		phrase: verse2,
 		harmony: true,
 	})
@@ -435,10 +783,10 @@ func main() {
 		phrase: bridge,
 	})
 	bridge2P := add({
-		padVol: 0x2C,
+		padVol: 0x2c,
 		bassVol: 0x48,
 		drumStyle: 2,
-		leadVol: 0x3C,
+		leadVol: 0x3c,
 		chords: bridgeChords,
 		phrase: bridge,
 		fill: true,
@@ -447,7 +795,7 @@ func main() {
 		padVol: 0x30,
 		bassVol: 0x40,
 		drumStyle: 2,
-		arpVol: 0x2C,
+		arpVol: 0x2c,
 		fill: true,
 	})
 	finalChorusP := add({
@@ -456,7 +804,7 @@ func main() {
 		drumStyle: 2,
 		leadVol: 0x44,
 		counterVol: 0x40,
-		arpVol: 0x2C,
+		arpVol: 0x2c,
 		phrase: chorus,
 		fill: true,
 		harmony: true,
@@ -471,11 +819,11 @@ func main() {
 		padVol: 0x24,
 		bassVol: 0x38,
 		drumStyle: 1,
-		leadVol: 0x2C,
+		leadVol: 0x2c,
 		phrase: chorus,
 	})
 	tail := add({
-		padVol: 0x1C,
+		padVol: 0x1c,
 		chords: {"Dm", "Dm", "Dm", "Dm"},
 		release: true,
 	})

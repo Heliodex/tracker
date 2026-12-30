@@ -49,14 +49,14 @@ const (
 )
 
 var (
-	malletRecipe = recipe.New(1024).Triangle(recipe.Note(1024, "C-4"), 0.34).Sine(recipe.Note(1024, "C-5"), 0.13).Sine(recipe.Note(1024, "C-3"), 0.08)
+	malletRecipe = recipe.New(1_024).Triangle(recipe.Note(1_024, "C-4"), 0.34).Sine(recipe.Note(1_024, "C-5"), 0.13).Sine(recipe.Note(1_024, "C-3"), 0.08)
 	arpRecipe = recipe.New(256).Square(recipe.Note(256, "C-4"), 0.15).Duty(0.25).Sine(recipe.Note(256, "C-5"), 0.07)
 	bassRecipe = recipe.New(512).Sine(recipe.Note(512, "C-4"), 0.43).Triangle(recipe.Note(512, "C-3"), 0.16)
 	padRecipe = recipe.New(512).Triangle(recipe.Note(512, "C-4"), 0.16).Sine(recipe.Note(512, "C-3"), 0.10).Saw(recipe.Note(512, "C-5"), 0.035)
-	kickRecipe = recipe.New(1800).Sine(150, 0.62).Sweep(48, 0.04).Sine(300, 0.14).Sweep(120, 0.035).Triangle(75, 0.14).NoiseLevel(0.08)
+	kickRecipe = recipe.New(1_800).Sine(150, 0.62).Sweep(48, 0.04).Sine(300, 0.14).Sweep(120, 0.035).Triangle(75, 0.14).NoiseLevel(0.08)
 	rimRecipe = recipe.New(900).NoiseLevel(0.42).Triangle(310, 0.18).Sine(620, 0.10).Sweep(480, 0.03)
-	shakerRecipe = recipe.New(1200).NoiseLevel(0.55).Sine(3100, 0.08).Triangle(2400, 0.06)
-	bellRecipe = recipe.New(4096).Sine(recipe.Note(4096, "C-4"), 0.30).Sine(recipe.Note(4096, "C-5"), 0.15).Sine(recipe.Note(4096, "G-5"), 0.06)
+	shakerRecipe = recipe.New(1_200).NoiseLevel(0.55).Sine(3_100, 0.08).Triangle(2_400, 0.06)
+	bellRecipe = recipe.New(4_096).Sine(recipe.Note(4_096, "C-4"), 0.30).Sine(recipe.Note(4_096, "C-5"), 0.15).Sine(recipe.Note(4_096, "G-5"), 0.06)
 	progression = []chord{
 		{
 			pad: {"C-3", "E-3", "B-3"},
@@ -105,7 +105,7 @@ func ending(s *song.Song, k *kit) *song.Pattern {
 		p.Hit(0, chPadLow+voice, note, k.pad, song.VolOpts(0x14, song.Pan(0x28+voice*0x58))...)
 	}
 
-	p.Hit(0, chBell, "E-5", k.bell, song.VolOpts(0x20, song.Pan(0xA8))...)
+	p.Hit(0, chBell, "E-5", k.bell, song.VolOpts(0x20, song.Pan(0xa8))...)
 	p.Hit(10, chLead, "C-5", k.mallet, song.VolOpts(0x26, song.Pan(0x90))...)
 
 	for voice := range 3 {
@@ -134,7 +134,7 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 			p.Hit(at(bar, 0), chBass, c.bass, k.bass, song.VolOpts(0x30+config.energy*3)...)
 
 			if config.energy >= 2 {
-				p.Hit(at(bar, 10), chBass, c.bass, k.bass, song.VolOpts(0x2C+config.energy*2)...)
+				p.Hit(at(bar, 10), chBass, c.bass, k.bass, song.VolOpts(0x2c+config.energy*2)...)
 				p.Hit(at(bar, 16), chBass, progression[(bar+1)%len(progression)].bass, k.bass, song.VolOpts(0x26+config.energy*2)...)
 			}
 
@@ -184,7 +184,7 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 
 			switch bar % 4 {
 			case 1:
-				p.Hit(at(bar, 17), chRim, "C-4", k.rim, song.VolOpts(0x12+config.energy*2, song.Pan(0xC8))...)
+				p.Hit(at(bar, 17), chRim, "C-4", k.rim, song.VolOpts(0x12+config.energy*2, song.Pan(0xc8))...)
 			case 2:
 				if config.energy >= 2 {
 					p.Hit(at(bar, 18), chKick, "C-4", k.kick, song.VolOpts(0x30+config.energy*3-14)...)
@@ -219,7 +219,7 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 				volume := 0x32 + config.energy*3
 
 				if config.energy == 0 {
-					volume = 0x2A
+					volume = 0x2a
 				}
 
 				if i == 4 {
@@ -231,7 +231,7 @@ func makeSection(s *song.Song, k *kit, config arrangement) *song.Pattern {
 		}
 
 		if config.bell && bar%2 == 1 {
-			p.Hit(at(bar, 16), chBell, c.pad[2], k.bell, song.VolOpts(0x26+config.energy*2, song.Pan(0xA8))...)
+			p.Hit(at(bar, 16), chBell, c.pad[2], k.bell, song.VolOpts(0x26+config.energy*2, song.Pan(0xa8))...)
 		}
 
 		if config.lift && bar == bars-1 {
@@ -279,7 +279,7 @@ func main() {
 			Volume: 30,
 			Pan: 128,
 			Envelope: song.Points(0, 0, 10, 64),
-			Fadeout: 1024,
+			Fadeout: 1_024,
 		}),
 		kick: s.Instrument({
 			Name: "soft thump",

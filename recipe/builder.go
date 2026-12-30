@@ -49,7 +49,7 @@ func (b *Builder) Noise(freq, amp float64) *Builder {
 
 // NoiseLevel adds a noise layer at amp, using a fixed in-range frequency. Use it for hiss and hats, where the frequency has no meaning
 func (b *Builder) NoiseLevel(amp float64) *Builder {
-	return b.layer("noise", 1000, amp)
+	return b.layer("noise", 1_000, amp)
 }
 
 // Saw adds a saw layer at freq Hz and amp from 0 to 1
