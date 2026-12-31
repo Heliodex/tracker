@@ -759,11 +759,11 @@ func (b *band) goodnight() *song.Pattern {
 	w.hit(song.At(1, 0), chPad1, w.padL, "D3", 14)
 	w.hit(song.At(1, 0), chPad2, w.padC, "A3", 14)
 	w.hit(song.At(1, 0), chPad3, w.padR, "F#4", 14)
-	w.off(song.At(1, 12), chPad1)
-	w.off(song.At(1, 12), chPad2)
-	w.off(song.At(1, 12), chPad3)
+	w.off(song.At(2, 0), chPad1)
+	w.off(song.At(2, 0), chPad2)
+	w.off(song.At(2, 0), chPad3)
 	w.playKalimba({"", ". . . . . . A5 . . . D6 . . . . ."}, 24)
-	w.hit(song.At(2, 8), chPeg, w.peg, "C4", 22)
+	w.hit(song.At(2, 10), chPeg, w.peg, "C4", 22)
 	w.hush()
 
 	return w.p

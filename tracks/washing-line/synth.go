@@ -185,7 +185,7 @@ func strike(hz, rate, seconds, attack float64, partials []partial) []float64 {
 		out[i] *= 0.5 - 0.5*math.Cos(math.Pi*float64(i)/(attack*rate))
 	}
 
-	return fadeOut(out, int(0.15*rate))
+	return fadeOut(out, len(out)/3)
 }
 
 // mix adds b, scaled by level, onto a
@@ -361,7 +361,7 @@ func nylon(hz float64) []float64 {
 		partials = append(partials, {ratio, amp, 1.9 + 0.55*n + 0.05*n*n}, {ratio * 1.0009, amp * 0.35, 1 + 0.4*n})
 	}
 
-	out := strike(hz, rateMid, 2.4, 0.003, partials)
+	out := strike(hz, rateMid, 3.4, 0.003, partials)
 	raw := noise(len(out), 0x52)
 	body := decay(mix(resonate(raw, 105, 4, rateMid), resonate(raw, 215, 5, rateMid), 0.8), 24, rateMid)
 	nail := decay(resonate(raw, 2_400, 1.2, rateMid), 160, rateMid)
@@ -383,7 +383,7 @@ func felt(hz float64) []float64 {
 		partials = append(partials, {ratio, amp, 0.8 + 0.55*n}, {ratio * 1.0011, amp * 0.6, 0.5 + 0.4*n})
 	}
 
-	out := strike(hz, rateMid, 3.2, 0.008, partials)
+	out := strike(hz, rateMid, 4.8, 0.008, partials)
 	hammer := decay(lowpass(noise(len(out), 0x53), 420, rateMid), 45, rateMid)
 
 	return normalise(mix(out, hammer, 0.9), 0.95)
@@ -398,7 +398,7 @@ func upright(hz float64) []float64 {
 		partials = append(partials, {n, math.Pow(n, -1.25), 0.55 + 0.95*(n-1)})
 	}
 
-	out := strike(hz, rateMid, 3, 0.005, partials)
+	out := strike(hz, rateMid, 4, 0.005, partials)
 
 	for i, v := range out {
 		out[i] = math.Tanh(1.3 * v)
