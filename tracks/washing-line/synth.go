@@ -424,7 +424,7 @@ func kick(float64) []float64 {
 	for i := range out {
 		t := float64(i) / rateMid
 		phase += (50 + 95*math.Exp(-t*34)) / rateMid
-		out[i] = math.Tanh(1.5*math.Sin(2*math.Pi*phase)) * math.Exp(-t*9)
+		out[i] = math.Tanh(2.2*math.Sin(2*math.Pi*phase)*math.Exp(-t*7))
 	}
 
 	click := decay(lowpass(noise(len(out), 0x61), 1_800, rateMid), 160, rateMid)

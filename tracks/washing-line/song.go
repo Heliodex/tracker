@@ -78,6 +78,8 @@ type (
 	sheet struct {
 		*band
 		p *song.Pattern
+		// busy marks the channels with a note on the first row
+		busy map[int]bool
 	}
 )
 
@@ -142,8 +144,8 @@ var (
 		turn: "F#2",
 	}
 	chG = chord{
-		guitar: {"B3", "D4", "G4", "D4"},
-		strum: {"G4", "B4", "D5"},
+		guitar: {"B3", "D4", "F#4", "D4"},
+		strum: {"F#4", "B4", "D5"},
 		felt: {"B3", "D4", "F#4"},
 		pad: {"G3", "B3", "F#4"},
 		bass: "G2",
@@ -165,9 +167,20 @@ var (
 		bass: "B1",
 		turn: "E2",
 	}
-	// chGLow, chALow and chFmLow are the same chords over the low roots of the chorus
-	chGLow = low(chG, "G1", "G#1")
+	// chGLow is a plain G, since the chorus sings a G that would rub against the F# of the verse's chord
+	chGLow = chord{
+		guitar: {"B3", "D4", "G4", "D4"},
+		strum: {"G4", "B4", "D5"},
+		felt: {"B3", "D4", "G4"},
+		pad: {"G3", "B3", "D4"},
+		bass: "G1",
+		turn: "G#1",
+	}
+	// the other chords of the chorus only change their bass, so that each bar leads into the next
 	chALow = low(chA, "A1", "G1")
+	chAHome = low(chA, "A1", "C#2")
+	chDStay = low(chD, "D2", "A1")
+	chDAway = low(chD, "D2", "F#1")
 	chFmLow = low(chFm, "F#1", "A1")
 	chBmLow = low(chBm, "B1", "A1")
 	// the chords of the bridge step down through notes from outside the key
@@ -204,7 +217,7 @@ var (
 		turn: "A1",
 	}
 	verse = []chord{chD, chFm, chG, chA, chBm, chFm, chG, chALow}
-	chorus = []chord{chGLow, chALow, chFmLow, chBmLow, chGLow, chALow, chD, chD}
+	chorus = []chord{chGLow, chALow, chFmLow, chBmLow, chGLow, chAHome, chDStay, chDAway}
 	bridge = []chord{chG, chGm, chFm, chB7, chEm, chGm, chAsus, chALow}
 	outro = []chord{chD, chFm, chG, chA, chG, chA}
 	// verseTune sways in threes against the beat. Its strong notes belong to the chorus chords as well as its own
@@ -385,6 +398,10 @@ func (w sheet) hit(row, ch int, v *voice, note string, vol int, opts ...song.Opt
 		}
 	}
 
+	if row == 0 {
+		w.busy[ch] = true
+	}
+
 	key := types.Note(number("C4") + 12*v.octaves + n - v.roots[best])
 	w.p.Hit(row, ch, key.String(), v.zones[best], append([]song.Opt{song.Vol(0x10 + min(vol, song.FullVolume))}, opts...)...)
 }
@@ -434,8 +451,8 @@ func (w sheet) playKalimba(notes phrase, vol int) {
 		v := accent(row, vol)
 
 		w.hit(row, chKalimba1+i%2, w.kalimba, note, v)
-		w.hit(row, chKalimbaL1+i%2, w.kalimbaL, note, v*3/8)
-		w.hit(row, chKalimbaR1+i%2, w.kalimbaR, note, v*3/8)
+		w.hit(row, chKalimbaL1+i%2, w.kalimbaL, note, v/4)
+		w.hit(row, chKalimbaR1+i%2, w.kalimbaR, note, v/4)
 	})
 }
 
@@ -490,6 +507,13 @@ func (w sheet) playReed(notes phrase, vol int) {
 	w.sing(chReed, w.reed, notes, vol)
 }
 
+// rest silences a channel from a row until the end of the bar
+func (w sheet) rest(bar, from, ch int) {
+	for row := from; row < song.RowsPerBar; row++ {
+		w.off(song.At(bar, row), ch)
+	}
+}
+
 // drums plays one bar of a beat
 func (w sheet) drums(bar int, b *beat, fill bool) {
 	for _, d := range []struct {
@@ -498,11 +522,11 @@ func (w sheet) drums(bar int, b *beat, fill bool) {
 		hits string
 		vol int
 	}{
-		{chKick, w.kick, b.kick[bar%2], 58},
-		{chSnap, w.snap, b.snap[bar%2], 40},
-		{chShaker, w.shaker, b.shaker[bar%2], 22},
-		{chPeg, w.peg, b.peg[bar%2], 30},
-		{chJingles, w.jingles, b.jingles[bar%2], 16},
+		{chKick, w.kick, b.kick[bar%2], 64},
+		{chSnap, w.snap, b.snap[bar%2], 62},
+		{chShaker, w.shaker, b.shaker[bar%2], 32},
+		{chPeg, w.peg, b.peg[bar%2], 42},
+		{chJingles, w.jingles, b.jingles[bar%2], 26},
 	} {
 		for row, c := range d.hits {
 			if c != '.' {
@@ -515,8 +539,11 @@ func (w sheet) drums(bar int, b *beat, fill bool) {
 		return
 	}
 
+	// the drums stop short, so the next section lands harder
+	w.rest(bar, 9, chKick)
+
 	for i, row := range []int{10, 12, 14, 15} {
-		w.hit(song.At(bar, row), chSnap, w.snap, "C4", 18+i*6)
+		w.hit(song.At(bar, row), chSnap, w.snap, "C4", 26+i*9)
 	}
 }
 
@@ -616,9 +643,18 @@ func (w sheet) sway() {
 	}
 }
 
+// hush releases the voices that hold their notes for ever, on every channel where nothing new starts the pattern. Notes carry over from one pattern to the next, so without it the chorus would never stop singing.
+func (w sheet) hush() {
+	for _, ch := range []int{chLead, chLeadL, chLeadR, chHarmony, chReed, chPad1, chPad2, chPad3, chBass} {
+		if !w.busy[ch] {
+			w.off(0, ch)
+		}
+	}
+}
+
 // section writes a part as a pattern of its own
 func (b *band) section(c part) *song.Pattern {
-	w := sheet{b, b.s.Pattern(song.At(len(c.chords), 0))}
+	w := sheet{b, b.s.Pattern(song.At(len(c.chords), 0)), map[int]bool{}}
 	last := len(c.chords) - 1
 
 	w.sway()
@@ -627,6 +663,11 @@ func (b *band) section(c part) *song.Pattern {
 		w.picking(bar, ch, c.line, c.fingers)
 		w.chords(bar, ch, c.felt, c.pad)
 		w.bassline(bar, ch, c.bass, c.walk)
+
+		if c.fill && bar == last {
+			w.rest(bar, 9, chBass)
+		}
+
 
 		if c.strum > 0 {
 			w.strums(bar, ch, c.strum)
@@ -649,12 +690,14 @@ func (b *band) section(c part) *song.Pattern {
 		w.hit(song.At(last, 0), chCymbal, w.swell, "C4", 24)
 	}
 
+	w.hush()
+
 	return w.p
 }
 
 // goodnight is the last line of the tune, slowing down onto a chord that is left to ring, and one peg to finish
 func (b *band) goodnight() *song.Pattern {
-	w := sheet{b, b.s.Pattern(song.At(4, 0))}
+	w := sheet{b, b.s.Pattern(song.At(4, 0)), map[int]bool{}}
 
 	w.sway()
 	w.picking(0, chD, 20, 24)
@@ -688,6 +731,7 @@ func (b *band) goodnight() *song.Pattern {
 	w.off(song.At(1, 8), chPad3)
 	w.playKalimba({"", ". . . . . . A5 . . . D6 . . . . ."}, 24)
 	w.hit(song.At(2, 8), chPeg, w.peg, "C4", 22)
+	w.hush()
 
 	return w.p
 }
@@ -837,12 +881,11 @@ func main() {
 	s.Play(
 		// the line goes up by itself, and then the rest of the guitar
 		b.section({
-			chords: verse[:4],
+			chords: verse[:2],
 			line: 30,
-			fingers: 0,
 		}),
 		b.section({
-			chords: verse[4:],
+			chords: verse[2:],
 			line: 30,
 			fingers: 30,
 			pad: 10,
@@ -871,7 +914,7 @@ func main() {
 			tunes: {
 				{verseTune, sheet.playKalimba, 48},
 				{answer, sheet.playKalimba, 30},
-				{pickup, sheet.playLead, 30},
+				{pickup, sheet.playLead, 46},
 			},
 		}),
 		b.section({
@@ -885,7 +928,7 @@ func main() {
 			beat: full,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 34},
+				{chorusTune, sheet.playLead, 56},
 				{chorusTune, sheet.playKalimba, 40},
 			},
 		}),
@@ -911,8 +954,8 @@ func main() {
 			tunes: {
 				{verseTune, sheet.playKalimba, 48},
 				{answer, sheet.playKalimba, 30},
-				{counter, sheet.playReed, 24},
-				{pickup, sheet.playLead, 30},
+				{counter, sheet.playReed, 28},
+				{pickup, sheet.playLead, 46},
 			},
 		}),
 		b.section({
@@ -926,9 +969,9 @@ func main() {
 			beat: full,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 34},
+				{chorusTune, sheet.playLead, 56},
 				{chorusTune, sheet.playKalimba, 40},
-				{chorusHarmony, sheet.playHarmony, 22},
+				{chorusHarmony, sheet.playHarmony, 36},
 			},
 		}),
 		// the line comes down
@@ -966,7 +1009,7 @@ func main() {
 			fill: true,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 34},
+				{chorusTune, sheet.playLead, 56},
 				{verseTune, sheet.playKalimba, 48},
 			},
 		}),
@@ -981,8 +1024,8 @@ func main() {
 			beat: sunny,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 36},
-				{chorusHarmony, sheet.playHarmony, 24},
+				{chorusTune, sheet.playLead, 58},
+				{chorusHarmony, sheet.playHarmony, 40},
 				{verseTune, sheet.playKalimba, 50},
 			},
 		}),
