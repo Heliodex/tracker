@@ -919,7 +919,7 @@ func main() {
 
 	s.Timing(speed, tempo)
 
-	s.Gain(2.5)
+	s.Gain(2)
 
 	b := newBand(s)
 
@@ -959,7 +959,7 @@ func main() {
 			tunes: {
 				{verseTune, sheet.playKalimba, 48},
 				{answer, sheet.playKalimba, 30},
-				{pickup, sheet.playLead, 46},
+				{pickup, sheet.playLead, 42},
 			},
 		}),
 		b.section({
@@ -973,7 +973,7 @@ func main() {
 			beat: full,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 56},
+				{chorusTune, sheet.playLead, 52},
 				{chorusTune, sheet.playKalimba, 40},
 			},
 		}),
@@ -999,8 +999,8 @@ func main() {
 			tunes: {
 				{verseAgain, sheet.playKalimba, 48},
 				{answer, sheet.playKalimba, 30},
-				{counter, sheet.playReed, 28},
-				{pickup, sheet.playLead, 46},
+				{counter, sheet.playReed, 21},
+				{pickup, sheet.playLead, 42},
 			},
 		}),
 		b.section({
@@ -1014,7 +1014,7 @@ func main() {
 			beat: full,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 56},
+				{chorusTune, sheet.playLead, 52},
 				{chorusTune, sheet.playKalimba, 40},
 				{chorusHarmony, sheet.playHarmony, 36},
 			},
@@ -1055,7 +1055,7 @@ func main() {
 			fill: true,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 56},
+				{chorusTune, sheet.playLead, 52},
 				{descant, sheet.playKalimba, 48},
 			},
 		}),
@@ -1070,7 +1070,7 @@ func main() {
 			beat: sunny,
 			crash: true,
 			tunes: {
-				{chorusTune, sheet.playLead, 58},
+				{chorusTune, sheet.playLead, 54},
 				{chorusHarmony, sheet.playHarmony, 40},
 				{descant, sheet.playKalimba, 50},
 			},

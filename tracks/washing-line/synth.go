@@ -136,6 +136,17 @@ func fadeOut(in []float64, frames int) []float64 {
 	return in
 }
 
+// saturate rounds off the peaks of a sample, which makes the rest of it louder and warmer
+func saturate(in []float64, drive float64) []float64 {
+	normalise(in, drive)
+
+	for i, v := range in {
+		in[i] = math.Tanh(v)
+	}
+
+	return in
+}
+
 // toWAV turns samples into a 16-bit mono WAV file
 func toWAV(in []float64) []byte {
 	pcm := make([]byte, len(in)*2)
@@ -273,8 +284,8 @@ func inverse(x []complex128) {
 	}
 }
 
-// ensemble is a looping sound of many players: each harmonic is a narrow cloud of partials with random phases, spread by a number of cents. It is built from whole cycles, so the loop has no seam.
-func ensemble(hz, rate, cents float64, harmonics []float64, seed uint64) []float64 {
+// ensemble is a looping sound of many players: each harmonic is a narrow cloud of partials with random phases, spread by a number of cents, around one steady player at the level of solo. The steady one keeps the sound from fading in and out as the others drift. It is built from whole cycles, so the loop has no seam.
+func ensemble(hz, rate, cents, solo float64, harmonics []float64, seed uint64) []float64 {
 	r := &rng{
 		state: seed,
 	}
@@ -297,6 +308,8 @@ func ensemble(hz, rate, cents float64, harmonics []float64, seed uint64) []float
 			d := (float64(k) - centre) / width
 			x[k] += cmplx.Rect(amp*math.Exp(-d*d)/math.Sqrt(width), math.Pi*r.next())
 		}
+
+		x[int(math.Round(centre))] += cmplx.Rect(amp*solo, math.Pi*r.next())
 	}
 
 	inverse(x)
@@ -399,20 +412,20 @@ func upright(hz float64) []float64 {
 // breeze is the pad, wide and dark
 func breeze(seed uint64) func(hz float64) []float64 {
 	return func(hz float64) []float64 {
-		return normalise(ensemble(hz, rateMid, 14, rolloff(14, 1.7), seed), 0.9)
+		return normalise(ensemble(hz, rateMid, 14, 1, rolloff(14, 1.7), seed), 0.9)
 	}
 }
 
 // sail is the sustained lead of the chorus, close to a small string section
 func sail(seed uint64) func(hz float64) []float64 {
 	return func(hz float64) []float64 {
-		return normalise(ensemble(hz, rateMid, 7, rolloff(16, 1.25), seed), 0.9)
+		return normalise(saturate(ensemble(hz, rateMid, 7, 2.2, rolloff(16, 1.25), seed), 1.6), 0.9)
 	}
 }
 
 // reed is a mellow squeezebox, strongest on its odd harmonics
 func reed(hz float64) []float64 {
-	return normalise(ensemble(hz, rateMid, 3.5, {1, 0.22, 0.42, 0.1, 0.16, 0.05, 0.07, 0.02, 0.02}, 0x57), 0.9)
+	return normalise(ensemble(hz, rateMid, 3.5, 2.5, {1, 0.22, 0.42, 0.1, 0.16, 0.05, 0.07, 0.02, 0.02}, 0x57), 0.9)
 }
 
 // kick is a soft drum whose pitch drops from a knock to a thump
@@ -442,7 +455,9 @@ func snap(float64) []float64 {
 	mix(out, wires, 0.62)
 	mix(out, fingers, 1.5)
 
-	return normalise(fadeOut(mix(out, reverb(out, 0.5, 0.45, rateHigh, 0x63), 0.1), 4_000), 0.95)
+	mix(out, reverb(out, 0.5, 0.45, rateHigh, 0x63), 0.1)
+
+	return normalise(fadeOut(saturate(out, 2.5), 4_000), 0.95)
 }
 
 // shaker is a handful of rice, thrown forward and then landing
