@@ -43,7 +43,7 @@ type (
 		kalimba, kalimbaL, kalimbaR *voice
 		lead, harmony, leadL, leadR *voice
 		reed *voice
-		line, fingers *voice
+		line, fingers, lineRoom, fingersRoom *voice
 		strum, felt *voice
 		padL, padC, padR *voice
 		bass *voice
@@ -88,6 +88,8 @@ const (
 	chSwing = iota
 	chLine
 	chFingers
+	chLineRoom
+	chFingersRoom
 	chKalimba1
 	chKalimba2
 	chKalimbaL1
@@ -231,6 +233,28 @@ var (
 		"B4 . . A4 . . F#4 . . . B4 . . . . .",
 		"A4 . . . . . . . . . . . . . . .",
 	}
+	// verseAgain is the tune the second time around, with a few extra notes between the old ones
+	verseAgain = phrase{
+		verseTune[0],
+		verseTune[1],
+		"A4 . . B4 . . A4 . . . F#4 . A4 . . .",
+		verseTune[3],
+		"A4 . . B4 . . D5 . . . E5 . F#5 . . .",
+		verseTune[5],
+		"B4 . . A4 . . F#4 . . . A4 . B4 . . .",
+		verseTune[7],
+	}
+	// descant is the verse tune as it goes under the last chorus, with the notes that rub against the chorus moved out of the way
+	descant = phrase{
+		verseTune[0],
+		verseTune[1],
+		verseTune[2],
+		"A4 . . . . . B4 . . . . . A4 . . .",
+		verseTune[4],
+		"E5 . . . . . E5 . . . C#5 . . . . .",
+		verseTune[6],
+		"A4 . . B4 . . A4 . . . F#4 . . . . .",
+	}
 	// chorusTune falls down the scale from a leap of a sixth, then climbs to the top and comes home
 	chorusTune = phrase{
 		"B5 . . . . . A5 . . . F#5 . . . A5 .",
@@ -267,7 +291,7 @@ var (
 		"F#4 . . . . . . . . . . . . . . .",
 		"E4 . . . . . . . . . . . C#4 . . .",
 		"D4 . . . . . . . . . . . . . . .",
-		"C#4 . . . . . . . D4 . . . E4 . . .",
+		"C#4 . . . . . . . E4 . . . . . . .",
 		"F#4 . . . . . . . . . . . . . . .",
 		"E4 . . . . . . . C#4 . . . . . . .",
 		"B3 . . . . . . . D4 . . . . . . .",
@@ -291,6 +315,7 @@ var (
 		"B4 . . A4 . . F#4 . . . B4 . . . . .",
 		"A4 . . . . . B4 . . . C#5 . . . . .",
 	}
+	outroCounter = phrase{counter[0], counter[1], counter[2], counter[3], counter[6], counter[7]}
 	light = &beat{
 		shaker: {"5...7...5...7..3", "5...7...5...7.4."},
 		peg: {"......6.........", "......6.......4."},
@@ -557,11 +582,15 @@ func (w sheet) picking(bar int, c chord, line, fingers int) {
 		// a quick extra pluck, late with the swing, gives the line its sway
 		w.hit(song.At(bar, 7), chLine, w.line, "A3", line/2)
 		w.hit(song.At(bar, 15), chLine, w.line, "A3", line*5/8)
+		// the room only answers every other pluck, so it has time to fade
+		w.hit(song.At(bar, 2), chLineRoom, w.lineRoom, "A3", line/3)
+		w.hit(song.At(bar, 10), chLineRoom, w.lineRoom, "A3", line/3)
 	}
 
 	if fingers > 0 {
 		for i, note := range c.guitar {
 			w.hit(song.At(bar, i*4), chFingers, w.fingers, note, accent(i*4, fingers))
+			w.hit(song.At(bar, i*4), chFingersRoom, w.fingersRoom, note, fingers/3)
 		}
 	}
 }
@@ -591,8 +620,8 @@ func (w sheet) strums(bar int, c chord, vol int) {
 	}
 }
 
-// chords lays the piano and the pad under a bar
-func (w sheet) chords(bar int, c chord, felt, pad int) {
+// chords lays the piano and the pad under a bar, given the chord of the bar before
+func (w sheet) chords(bar int, c, before chord, felt, pad int) {
 	for i, ch := range []int{chFelt1, chFelt2, chFelt3} {
 		if felt > 0 {
 			// the hand rolls very slightly from the bottom, and the chord comes back softer on the way out of the bar
@@ -601,8 +630,13 @@ func (w sheet) chords(bar int, c chord, felt, pad int) {
 		}
 	}
 
+	if pad == 0 {
+		return
+	}
+
 	for i, v := range []*voice{w.padL, w.padC, w.padR} {
-		if pad > 0 {
+		// a note shared with the bar before is held over, so the pad breathes instead of pulsing
+		if bar == 0 || c.pad[i] != before.pad[i] {
 			w.hit(song.At(bar, 0), chPad1+i, v, c.pad[i], pad)
 		}
 	}
@@ -661,13 +695,12 @@ func (b *band) section(c part) *song.Pattern {
 
 	for bar, ch := range c.chords {
 		w.picking(bar, ch, c.line, c.fingers)
-		w.chords(bar, ch, c.felt, c.pad)
+		w.chords(bar, ch, c.chords[max(bar-1, 0)], c.felt, c.pad)
 		w.bassline(bar, ch, c.bass, c.walk)
 
 		if c.fill && bar == last {
 			w.rest(bar, 9, chBass)
 		}
-
 
 		if c.strum > 0 {
 			w.strums(bar, ch, c.strum)
@@ -697,7 +730,7 @@ func (b *band) section(c part) *song.Pattern {
 
 // goodnight is the last line of the tune, slowing down onto a chord that is left to ring, and one peg to finish
 func (b *band) goodnight() *song.Pattern {
-	w := sheet{b, b.s.Pattern(song.At(4, 0)), map[int]bool{}}
+	w := sheet{b, b.s.Pattern(song.At(3, 0)), map[int]bool{}}
 
 	w.sway()
 	w.picking(0, chD, 20, 24)
@@ -726,9 +759,9 @@ func (b *band) goodnight() *song.Pattern {
 	w.hit(song.At(1, 0), chPad1, w.padL, "D3", 14)
 	w.hit(song.At(1, 0), chPad2, w.padC, "A3", 14)
 	w.hit(song.At(1, 0), chPad3, w.padR, "F#4", 14)
-	w.off(song.At(1, 8), chPad1)
-	w.off(song.At(1, 8), chPad2)
-	w.off(song.At(1, 8), chPad3)
+	w.off(song.At(1, 12), chPad1)
+	w.off(song.At(1, 12), chPad2)
+	w.off(song.At(1, 12), chPad3)
 	w.playKalimba({"", ". . . . . . A5 . . . D6 . . . . ."}, 24)
 	w.hit(song.At(2, 8), chPeg, w.peg, "C4", 22)
 	w.hush()
@@ -742,7 +775,7 @@ func newBand(s *song.Song) *band {
 		s: s,
 	}
 	// attack and fade for the voices that hold their notes
-	soft := song.Points(0, 0, 40, 64)
+	soft := song.Points(0, 0, 6, 34, 20, 64)
 	sung := song.Points(0, 0, 4, 50, 12, 64, 60, 54)
 
 	b.kalimba = b.voice(thumbPiano, "F#4", "D6", 2, {
@@ -804,6 +837,16 @@ func newBand(s *song.Song) *band {
 		Name: "guitar",
 		Pan: 84,
 		Fadeout: 2_000,
+	})
+	b.lineRoom = b.voice(room(nylon, rateMid, 0x7a), "G#3", "G#3", 1, {
+		Name: "the line, room",
+		Pan: 220,
+		Fadeout: 1_000,
+	})
+	b.fingersRoom = b.voice(room(nylon, rateMid, 0x7b), "A#3", "G4", 1, {
+		Name: "guitar room",
+		Pan: 236,
+		Fadeout: 1_000,
 	})
 	b.strum = b.voice(nylon, "E4", "E5", 1, {
 		Name: "ukulele",
@@ -875,6 +918,8 @@ func main() {
 	s := song.New("washing line", "Claude Opus 5.6", numChannels)
 
 	s.Timing(speed, tempo)
+
+	s.Gain(2.5)
 
 	b := newBand(s)
 
@@ -952,7 +997,7 @@ func main() {
 			fill: true,
 			swell: true,
 			tunes: {
-				{verseTune, sheet.playKalimba, 48},
+				{verseAgain, sheet.playKalimba, 48},
 				{answer, sheet.playKalimba, 30},
 				{counter, sheet.playReed, 28},
 				{pickup, sheet.playLead, 46},
@@ -994,6 +1039,7 @@ func main() {
 			line: 26,
 			felt: 22,
 			pad: 16,
+			bass: 24,
 			swell: true,
 			tunes: {{chorusTune, sheet.playKalimba, 46}},
 		}),
@@ -1010,7 +1056,7 @@ func main() {
 			crash: true,
 			tunes: {
 				{chorusTune, sheet.playLead, 56},
-				{verseTune, sheet.playKalimba, 48},
+				{descant, sheet.playKalimba, 48},
 			},
 		}),
 		b.section({
@@ -1026,15 +1072,19 @@ func main() {
 			tunes: {
 				{chorusTune, sheet.playLead, 58},
 				{chorusHarmony, sheet.playHarmony, 40},
-				{verseTune, sheet.playKalimba, 50},
+				{descant, sheet.playKalimba, 50},
 			},
 		}),
 		b.section({
 			chords: outro,
+			crash: true,
 			line: 26,
 			fingers: 28,
 			pad: 12,
-			tunes: {{outroTune, sheet.playKalimba, 40}},
+			tunes: {
+				{outroTune, sheet.playKalimba, 40},
+				{outroCounter, sheet.playReed, 18},
+			},
 		}),
 		b.goodnight(),
 	)

@@ -353,7 +353,7 @@ func nylon(hz float64) []float64 {
 	body := decay(mix(resonate(raw, 105, 4, rateMid), resonate(raw, 215, 5, rateMid), 0.8), 24, rateMid)
 	nail := decay(resonate(raw, 2_400, 1.2, rateMid), 160, rateMid)
 
-	mix(out, body, 0.7)
+	mix(out, body, 0.45)
 	mix(out, nail, 0.35)
 
 	return normalise(out, 0.95)
@@ -424,7 +424,7 @@ func kick(float64) []float64 {
 	for i := range out {
 		t := float64(i) / rateMid
 		phase += (50 + 95*math.Exp(-t*34)) / rateMid
-		out[i] = math.Tanh(2.2*math.Sin(2*math.Pi*phase)*math.Exp(-t*7))
+		out[i] = math.Tanh(2.2 * math.Sin(2*math.Pi*phase) * math.Exp(-t*7))
 	}
 
 	click := decay(lowpass(noise(len(out), 0x61), 1_800, rateMid), 160, rateMid)
